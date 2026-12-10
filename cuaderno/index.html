@@ -51,26 +51,61 @@
 
     <main class="cuaderno">
 
-        <!-- ===== INICIO =====
-             La lista de salidas y la copia de seguridad. -->
+        <!-- ===== INICIO: EL LIBRO DE REGISTROS =====
+             Cuatro tarjetas grandes, una por tipo. Tocar una abre su
+             sección para tomar la foto. Las rutas van más abajo. -->
         <section class="pantalla" data-pantalla="inicio" aria-labelledby="titulo-inicio">
-            <p class="rotulo rotulo--naturaleza">Solo para mí</p>
-            <h1 class="titulo-seccion" id="titulo-inicio">El cuaderno</h1>
-            <p class="pantalla__intro">
-                Lo que anote aquí se guarda en este celular, aunque no haya señal.
-                Después lo paso al blog.
-            </p>
+            <p class="rotulo rotulo--naturaleza">Libro de registros</p>
+            <h1 class="titulo-seccion" id="titulo-inicio">Mis registros</h1>
+            <p class="libro__cuenta" data-libro-cuenta></p>
 
             <!-- Aviso para instalarlo (js/instalar.js decide si se muestra) -->
             <div class="instalar" data-instalar hidden>
                 <p class="instalar__titulo">Instálelo en la pantalla de inicio</p>
                 <p class="instalar__texto" data-instalar-iphone hidden>
                     En Safari toque <strong>Compartir</strong> y luego
-                    <strong>Agregar a inicio</strong>. Si no lo instala, el iPhone
-                    puede borrar los borradores cuando lleve días sin abrirlo.
+                    <strong>Agregar a inicio</strong>.
                 </p>
                 <button class="boton boton--secundario" type="button" data-instalar-boton hidden>Instalar</button>
             </div>
+
+            <!-- Ruta en curso: los registros nuevos quedan en ella -->
+            <a class="ruta-activa" data-ruta-activa hidden>
+                <span class="ruta-activa__punto" aria-hidden="true"></span>
+                <span class="ruta-activa__texto">
+                    <span class="ruta-activa__titulo">Ruta en curso</span>
+                    <span class="ruta-activa__nombre" data-ruta-activa-nombre></span>
+                </span>
+                <span class="ruta-activa__flecha" aria-hidden="true">→</span>
+            </a>
+
+            <!-- Las cuatro tarjetas; js/libro.js pone la cuenta y la última foto -->
+            <nav class="categorias" aria-label="Registrar">
+                <a class="categoria" href="#/tipo/planta" data-tipo="planta">
+                    <span class="categoria__foto" data-categoria-foto></span>
+                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42V22"/><path d="M24 26c-9 0-14-6-14-14 9 0 14 6 14 14z"/><path d="M24 22c0-8 5-13 14-13 0 8-5 13-14 13z"/></svg>
+                    <span class="categoria__nombre">Plantas</span>
+                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
+                </a>
+                <a class="categoria" href="#/tipo/animal" data-tipo="animal">
+                    <span class="categoria__foto" data-categoria-foto></span>
+                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 26c4-8 12-11 20-9l8-7 2 9c4 3 4 9 0 12-6 5-20 5-27 0"/><circle cx="33" cy="19" r="1.5"/><path d="M20 35l-2 7M28 35l2 7"/></svg>
+                    <span class="categoria__nombre">Animales</span>
+                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
+                </a>
+                <a class="categoria" href="#/tipo/lugar" data-tipo="lugar">
+                    <span class="categoria__foto" data-categoria-foto></span>
+                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 40l13-20 9 12 6-8 12 16z"/><circle cx="35" cy="11" r="4"/></svg>
+                    <span class="categoria__nombre">Lugares</span>
+                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
+                </a>
+                <a class="categoria" href="#/tipo/curiosa" data-tipo="curiosa">
+                    <span class="categoria__foto" data-categoria-foto></span>
+                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="11"/><path d="M28 28l12 12"/><path d="M16 17a5 5 0 0 1 6-3"/></svg>
+                    <span class="categoria__nombre">Cosas</span>
+                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
+                </a>
+            </nav>
 
             <!-- Repaso: tarjetas con las fotos de lo que ya conozco (js/repaso.js) -->
             <a class="repaso-entrada" href="#/repaso" data-repaso-entrada hidden>
@@ -81,21 +116,21 @@
                 <span class="repaso-entrada__flecha" aria-hidden="true">→</span>
             </a>
 
-            <h2 class="subtitulo">Mis salidas</h2>
-            <ul class="lista" data-lista-salidas></ul>
-            <p class="lista__vacia" data-salidas-vacio>
-                Todavía no hay salidas. Cuando vaya a caminar, toque el botón.
-            </p>
+            <section data-ultimos-bloque hidden>
+                <h2 class="subtitulo">Lo último</h2>
+                <ul class="coleccion" data-ultimos></ul>
+            </section>
 
-            <div class="pie-fijo">
-                <button class="boton boton--principal" type="button" data-accion="nueva-salida">Nueva salida</button>
-            </div>
+            <section>
+                <h2 class="subtitulo">Rutas</h2>
+                <ul class="lista" data-lista-salidas></ul>
+                <button class="boton boton--secundario boton--ancho" type="button" data-accion="nueva-salida">Empezar una ruta</button>
+            </section>
 
             <details class="copia">
                 <summary class="copia__resumen">Copia de seguridad</summary>
                 <p class="copia__texto">
-                    Guarda todo (salidas, fotos y dibujos) en un archivo. Sirve para
-                    no perder nada si cambia de celular.
+                    Guarda todo en un archivo, por si cambia de celular.
                 </p>
                 <div class="copia__botones">
                     <button class="boton boton--secundario" type="button" data-accion="guardar-copia">Guardar copia</button>
@@ -106,6 +141,32 @@
                 </div>
                 <p class="copia__espacio" data-espacio></p>
             </details>
+        </section>
+
+
+        <!-- ===== UNA SECCIÓN (plantas, animales, lugares o cosas) =====
+             Arriba la colección en tarjetas; abajo el botón grande de
+             la cámara. Al tomar la foto se crea el registro y se abre. -->
+        <section class="pantalla" data-pantalla="tipo" aria-labelledby="titulo-tipo" hidden>
+            <p class="rotulo rotulo--naturaleza" data-tipo-cuenta></p>
+            <h1 class="titulo-seccion" id="titulo-tipo" data-tipo-titulo>Plantas</h1>
+
+            <ul class="coleccion" data-coleccion></ul>
+            <div class="coleccion__vacia" data-coleccion-vacia hidden>
+                <span class="coleccion__carta" aria-hidden="true">?</span>
+                <p data-coleccion-vacia-texto>Todavía no hay nada aquí. Tome la primera foto.</p>
+            </div>
+
+            <div class="pie-fijo pie-fijo--doble">
+                <label class="boton boton--secundario">
+                    Galería
+                    <input class="solo-lector" type="file" accept="image/*" data-registrar-foto>
+                </label>
+                <label class="boton boton--principal">
+                    <span data-registrar-texto>Escanear planta</span>
+                    <input class="solo-lector" type="file" accept="image/*" capture="environment" data-registrar-foto>
+                </label>
+            </div>
         </section>
 
 
@@ -248,16 +309,93 @@
         </section>
 
 
-        <!-- ===== UN HALLAZGO =====
-             Qué es, las fotos, dónde estaba, el dibujo y el dato curioso.
-             La ubicación y la hora se toman solas al crearlo. -->
-        <section class="pantalla" data-pantalla="hallazgo" aria-labelledby="titulo-hallazgo" hidden>
+        <!-- ===== UN REGISTRO =====
+             Primero la foto en grande, después "¿Qué es?" (reconocer),
+             el nombre, el dibujo y la nota. Dónde y cuándo se llenan
+             solos y quedan plegados al final. -->
+        <section class="pantalla pantalla--registro" data-pantalla="hallazgo" aria-labelledby="titulo-hallazgo" hidden>
             <form class="formulario" data-formulario="hallazgo" autocomplete="off">
 
-                <fieldset class="grupo">
-                    <legend class="grupo__titulo" id="titulo-hallazgo">El hallazgo</legend>
+                <!-- Fotos: la portada sale en grande -->
+                <div class="registro__fotos">
+                    <ul class="fotos" data-lista-fotos></ul>
+                    <p class="fotos__estado" data-fotos-estado aria-live="polite"></p>
+                    <div class="fotos__botones">
+                        <label class="boton boton--secundario">
+                            <span data-tomar-foto-texto>Tomar foto</span>
+                            <input class="solo-lector" type="file" accept="image/*" capture="environment" data-fotos>
+                        </label>
+                        <label class="boton-texto">
+                            De la galería
+                            <input class="solo-lector" type="file" accept="image/*" multiple data-fotos>
+                        </label>
+                    </div>
+                </div>
 
-                    <div class="tipos" role="radiogroup" aria-label="Tipo de hallazgo">
+                <!-- Solo plantas: una foto por parte. Pl@ntNet acierta mucho
+                     más con hoja + flor + tallo que con una sola foto. -->
+                <section class="partes" data-partes hidden>
+                    <p class="partes__titulo" data-partes-titulo>Tome más partes para reconocerla mejor</p>
+                    <div class="partes__lista">
+                        <label class="parte" data-parte="hoja">
+                            <span class="parte__imagen" data-parte-imagen>
+                                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40C8 20 20 8 40 8c0 20-12 32-32 32z"/><path d="M8 40L30 18"/></svg>
+                            </span>
+                            <span class="parte__nombre">Hoja</span>
+                            <input class="solo-lector" type="file" accept="image/*" capture="environment" data-parte-foto="hoja">
+                        </label>
+                        <label class="parte" data-parte="flor">
+                            <span class="parte__imagen" data-parte-imagen>
+                                <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="4"/><circle cx="24" cy="12" r="6"/><circle cx="24" cy="36" r="6"/><circle cx="12" cy="24" r="6"/><circle cx="36" cy="24" r="6"/></svg>
+                            </span>
+                            <span class="parte__nombre">Flor</span>
+                            <input class="solo-lector" type="file" accept="image/*" capture="environment" data-parte-foto="flor">
+                        </label>
+                        <label class="parte" data-parte="fruto">
+                            <span class="parte__imagen" data-parte-imagen>
+                                <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="28" r="13"/><path d="M24 15c0-5 3-8 8-9"/></svg>
+                            </span>
+                            <span class="parte__nombre">Fruto</span>
+                            <input class="solo-lector" type="file" accept="image/*" capture="environment" data-parte-foto="fruto">
+                        </label>
+                        <label class="parte" data-parte="tallo">
+                            <span class="parte__imagen" data-parte-imagen>
+                                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 44V4M30 44V4"/><path d="M18 14l5 3M30 24l-5 3M18 32l5 3"/></svg>
+                            </span>
+                            <span class="parte__nombre">Tallo</span>
+                            <input class="solo-lector" type="file" accept="image/*" capture="environment" data-parte-foto="tallo">
+                        </label>
+                        <label class="parte" data-parte="planta">
+                            <span class="parte__imagen" data-parte-imagen>
+                                <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V22"/><circle cx="24" cy="15" r="11"/><path d="M14 44h20"/></svg>
+                            </span>
+                            <span class="parte__nombre">Entera</span>
+                            <input class="solo-lector" type="file" accept="image/*" capture="environment" data-parte-foto="planta">
+                        </label>
+                    </div>
+                </section>
+
+                <!-- ¿Qué es? Adivinar primero y después reconocer con la foto
+                     (js/aprender.js). Sin señal queda en fila. -->
+                <fieldset class="grupo aprender" data-aprender>
+                    <legend class="grupo__titulo">Aprender</legend>
+
+                    <label class="campo">
+                        <span class="campo__nombre">¿Qué cree que es?</span>
+                        <input class="campo__entrada" type="text" maxlength="80" placeholder="Adivine antes de ver" data-aprender-adivinanza>
+                    </label>
+
+                    <button class="boton boton--principal boton--ancho" type="button" data-accion="reconocer">Reconocer con la foto</button>
+                    <p class="aprender__estado" data-aprender-estado aria-live="polite"></p>
+                    <button class="boton boton--secundario boton--ancho" type="button" data-accion="ver-ficha" hidden>Ya está lista: ver qué es</button>
+
+                    <article class="ficha" data-ficha hidden></article>
+                </fieldset>
+
+                <fieldset class="grupo">
+                    <legend class="grupo__titulo" id="titulo-hallazgo">Nombre</legend>
+
+                    <div class="tipos" role="radiogroup" aria-label="Tipo de registro">
                         <label class="tipos__opcion">
                             <input class="solo-lector" type="radio" name="tipo" value="planta">
                             <span class="tipo tipo--planta">Planta</span>
@@ -272,108 +410,75 @@
                         </label>
                         <label class="tipos__opcion">
                             <input class="solo-lector" type="radio" name="tipo" value="curiosa">
-                            <span class="tipo tipo--curiosa">Curiosa</span>
+                            <span class="tipo tipo--curiosa">Cosa</span>
                         </label>
                     </div>
 
                     <label class="campo">
-                        <span class="campo__nombre">Nombre</span>
-                        <input class="campo__entrada" type="text" name="nombre" maxlength="60" placeholder="Ej.: Guayacán amarillo">
+                        <span class="solo-lector">Nombre</span>
+                        <input class="campo__entrada campo__entrada--grande" type="text" name="nombre" maxlength="60" placeholder="¿Cómo se llama?">
                     </label>
-
-                    <div class="campos-juntos">
-                        <label class="campo campo--crece">
-                            <span class="campo__nombre">Nombre científico <small>(si lo sé)</small></span>
-                            <input class="campo__entrada" type="text" name="cientifico" maxlength="80" lang="la">
-                        </label>
-                        <label class="campo">
-                            <span class="campo__nombre">Hora</span>
-                            <input class="campo__entrada" type="time" name="hora">
-                        </label>
-                    </div>
-                </fieldset>
-
-                <fieldset class="grupo">
-                    <legend class="grupo__titulo">Fotos</legend>
-
-                    <div class="fotos__botones">
-                        <label class="boton boton--principal">
-                            Tomar foto
-                            <input class="solo-lector" type="file" accept="image/*" capture="environment" data-fotos>
-                        </label>
-                        <label class="boton boton--secundario">
-                            De la galería
-                            <input class="solo-lector" type="file" accept="image/*" multiple data-fotos>
-                        </label>
-                    </div>
-                    <p class="fotos__estado" data-fotos-estado aria-live="polite"></p>
-                    <ul class="fotos" data-lista-fotos></ul>
-                </fieldset>
-
-                <!-- ¿Qué es? Adivinar primero y después reconocer con la foto
-                     (js/aprender.js). Sin señal queda en fila. -->
-                <fieldset class="grupo aprender" data-aprender>
-                    <legend class="grupo__titulo">Aprender</legend>
-
                     <label class="campo">
-                        <span class="campo__nombre">¿Qué cree que es? <small>(adivine antes de ver)</small></span>
-                        <input class="campo__entrada" type="text" maxlength="80" placeholder="Ej.: un guayacán" data-aprender-adivinanza>
-                    </label>
-
-                    <button class="boton boton--principal boton--ancho" type="button" data-accion="reconocer">Reconocer con la foto</button>
-                    <p class="aprender__estado" data-aprender-estado aria-live="polite"></p>
-                    <button class="boton boton--secundario boton--ancho" type="button" data-accion="ver-ficha" hidden>Ya está lista: ver qué es</button>
-
-                    <article class="ficha" data-ficha hidden></article>
-                </fieldset>
-
-                <fieldset class="grupo" data-lugar="hallazgo">
-                    <legend class="grupo__titulo">El sitio exacto</legend>
-
-                    <div class="punto">
-                        <p class="punto__estado" data-punto-texto>Todavía sin marcar</p>
-                        <a class="punto__mapa" data-punto-mapa target="_blank" rel="noopener" hidden>Ver en el mapa</a>
-                    </div>
-                    <button class="boton-texto" type="button" data-accion="marcar-punto">Volver a tomar la ubicación</button>
-
-                    <label class="interruptor">
-                        <input class="interruptor__caja" type="checkbox" name="esconderUbicacion">
-                        <span class="interruptor__texto">
-                            Esconder dónde está
-                            <small>Para nidos o plantas delicadas: en el blog no sale el punto.</small>
-                        </span>
+                        <span class="solo-lector">Nombre científico</span>
+                        <input class="campo__entrada campo__entrada--cientifico" type="text" name="cientifico" maxlength="80" lang="la" placeholder="Nombre científico (si lo sabe)">
                     </label>
                 </fieldset>
 
                 <fieldset class="grupo">
-                    <legend class="grupo__titulo">El dibujo</legend>
+                    <legend class="grupo__titulo">Dibujo</legend>
 
                     <div class="dibujo-vista" data-dibujo-vista>
                         <p class="dibujo-vista__vacio">Sin dibujo todavía</p>
                     </div>
                     <div class="dibujo-vista__botones">
-                        <button class="boton boton--principal" type="button" data-accion="dibujar">Dibujar</button>
+                        <button class="boton boton--secundario" type="button" data-accion="dibujar">Dibujar</button>
                         <button class="boton-texto" type="button" data-accion="ver-dibujarse" hidden>Ver cómo se dibuja</button>
                     </div>
                 </fieldset>
 
                 <fieldset class="grupo">
-                    <legend class="grupo__titulo">Lo que cuento</legend>
+                    <legend class="grupo__titulo">Nota</legend>
+                    <label class="campo">
+                        <span class="solo-lector">Nota</span>
+                        <textarea class="campo__entrada" name="nota" rows="3" placeholder="Lo que vio, cómo lo encontró…"></textarea>
+                    </label>
                     <label class="campo">
                         <span class="campo__nombre">Dato curioso</span>
-                        <textarea class="campo__entrada" name="dato" rows="3" placeholder="Lo que va al reverso de la carta."></textarea>
-                    </label>
-                    <label class="campo">
-                        <span class="campo__nombre">Nota</span>
-                        <textarea class="campo__entrada" name="nota" rows="3" placeholder="Cómo lo encontré, qué estaba haciendo…"></textarea>
+                        <textarea class="campo__entrada" name="dato" rows="2" placeholder="Va al reverso de la carta"></textarea>
                     </label>
                 </fieldset>
+
+                <!-- Se llenan solos; aquí se corrigen -->
+                <details class="grupo detalles" data-lugar="hallazgo">
+                    <summary class="detalles__resumen">Dónde y cuándo</summary>
+
+                    <div class="detalles__punto">
+                        <div class="punto">
+                            <p class="punto__estado" data-punto-texto>Todavía sin marcar</p>
+                            <a class="punto__mapa" data-punto-mapa target="_blank" rel="noopener" hidden>Ver en el mapa</a>
+                        </div>
+                        <button class="boton-texto" type="button" data-accion="marcar-punto">Volver a tomar la ubicación</button>
+                    </div>
+
+                    <label class="interruptor">
+                        <input class="interruptor__caja" type="checkbox" name="esconderUbicacion">
+                        <span class="interruptor__texto">
+                            Esconder dónde está
+                            <small>Para nidos o plantas delicadas.</small>
+                        </span>
+                    </label>
+
+                    <label class="campo">
+                        <span class="campo__nombre">Hora</span>
+                        <input class="campo__entrada" type="time" name="hora">
+                    </label>
+                </details>
             </form>
 
-            <button class="boton-borrar" type="button" data-accion="borrar-hallazgo">Borrar este hallazgo</button>
+            <button class="boton-borrar" type="button" data-accion="borrar-hallazgo">Borrar este registro</button>
 
             <div class="pie-fijo">
-                <button class="boton boton--principal" type="button" data-accion="guardar-hallazgo">Guardar hallazgo</button>
+                <button class="boton boton--principal" type="button" data-accion="guardar-hallazgo">Listo</button>
             </div>
         </section>
 

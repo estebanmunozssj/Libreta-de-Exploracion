@@ -87,15 +87,19 @@ function base64De(blob) {
     });
 }
 
-// Manda la foto al servidor y devuelve { ficha, fuente } (js/aprender.js)
-export async function reconocer({ foto, tipo, adivinanza, nota, fecha }, clave) {
+// Manda las fotos (cada una con su parte: hoja, flor…) al servidor
+// y devuelve { ficha, fuente } (js/aprender.js)
+export async function reconocer({ fotos, tipo, adivinanza, nota, fecha }, clave) {
     return llamar('/reconocer', {
         tipo,
         adivinanza,
         nota,
         fecha,
-        formato: foto.type,
-        foto: await base64De(foto)
+        fotos: await Promise.all(fotos.map(async (cada) => ({
+            formato: cada.foto.type,
+            foto: await base64De(cada.foto),
+            parte: cada.parte || ''
+        })))
     }, clave);
 }
 

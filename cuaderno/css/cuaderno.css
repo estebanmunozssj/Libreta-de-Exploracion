@@ -622,6 +622,392 @@ textarea.campo__entrada {
 }
 
 
+/* ===== LIBRO DE REGISTROS =====
+   Inicio con cuatro tarjetas por tipo, la sección de cada tipo
+   y las tarjetas de cada registro (js/libro.js). */
+
+/* Color de cada tipo, para todo lo que tenga data-tipo */
+[data-tipo="planta"] {
+    --color-tipo: var(--lima);
+}
+
+[data-tipo="animal"] {
+    --color-tipo: var(--cereza);
+}
+
+[data-tipo="lugar"] {
+    --color-tipo: var(--texto);
+}
+
+[data-tipo="curiosa"] {
+    --color-tipo: var(--oro);
+}
+
+.libro__cuenta {
+    margin-top: var(--esp-2);
+    color: var(--texto-suave);
+}
+
+.categorias {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--esp-3);
+    margin-top: var(--esp-5);
+}
+
+/* Cada tarjeta: el color de su tipo, la última foto de fondo
+   (oscurecida) y abajo el nombre con la cuenta */
+.categoria {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--esp-2);
+    min-height: 8.5rem;
+    padding: var(--esp-3);
+    overflow: hidden;
+    border: 2px solid var(--color-tipo);
+    border-radius: 0.75rem;
+    background:
+        repeating-linear-gradient(45deg, rgb(242 244 236 / 0.04) 0 6px, transparent 6px 12px),
+        var(--tarjeta);
+    box-shadow: 0.25rem 0.25rem 0 var(--color-tipo);
+    color: var(--texto);
+    text-decoration: none;
+    transition: transform var(--transicion), box-shadow var(--transicion);
+}
+
+.categoria:active {
+    transform: translate(0.25rem, 0.25rem);
+    box-shadow: none;
+}
+
+.categoria__foto {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-size: cover;
+    opacity: 0;
+}
+
+/* Ícono de línea del tipo, arriba a la derecha (se va cuando hay foto) */
+.categoria__icono {
+    position: absolute;
+    top: var(--esp-3);
+    right: var(--esp-3);
+    width: 3rem;
+    height: 3rem;
+    fill: none;
+    stroke: var(--color-tipo);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+}
+
+.categoria--con-foto .categoria__icono {
+    display: none;
+}
+
+.categoria--con-foto .categoria__foto {
+    opacity: 0.45;
+}
+
+/* Degradado para que el nombre se lea sobre la foto */
+.categoria::after {
+    position: absolute;
+    inset: 40% 0 0;
+    background: linear-gradient(transparent, rgb(8 9 10 / 0.9));
+    content: "";
+}
+
+.categoria__nombre,
+.categoria__cuenta {
+    position: relative;
+    z-index: 1;
+}
+
+.categoria__nombre {
+    font-family: var(--letra-titulo);
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
+}
+
+.categoria__cuenta {
+    min-width: 1.75rem;
+    padding: var(--esp-1) var(--esp-2);
+    border-radius: 999px;
+    background-color: var(--color-tipo);
+    color: var(--fondo);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    text-align: center;
+}
+
+/* Ruta en curso: franja con punto que late */
+.ruta-activa {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    margin-top: var(--esp-4);
+    padding: var(--esp-3) var(--esp-4);
+    border: 1px solid var(--lima);
+    border-radius: var(--radio);
+    background-color: rgb(180 255 0 / 0.08);
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.ruta-activa__punto {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background-color: var(--lima);
+    animation: latir 1.4s ease-in-out infinite;
+}
+
+@keyframes latir {
+    50% {
+        opacity: 0.3;
+    }
+}
+
+.ruta-activa__texto {
+    display: grid;
+    flex: 1;
+}
+
+.ruta-activa__titulo {
+    color: var(--lima);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ruta-activa__flecha {
+    color: var(--lima);
+}
+
+/* Colección: tarjetas de dos en dos, con la foto arriba */
+.coleccion {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--esp-3);
+    margin-top: var(--esp-4);
+    list-style: none;
+}
+
+.tarjeta {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border: 2px solid var(--color-tipo);
+    border-radius: 0.625rem;
+    background-color: var(--tarjeta);
+    box-shadow: 0.1875rem 0.1875rem 0 var(--color-tipo);
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.tarjeta:active {
+    transform: translate(0.1875rem, 0.1875rem);
+    box-shadow: none;
+}
+
+.tarjeta__imagen {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1;
+    background:
+        repeating-linear-gradient(45deg, rgb(242 244 236 / 0.04) 0 6px, transparent 6px 12px),
+        var(--fondo);
+    color: var(--color-tipo);
+    font-family: var(--letra-juego);
+    font-size: 1.25rem;
+}
+
+.tarjeta__imagen img,
+.tarjeta__imagen svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tarjeta__nombre {
+    padding: var(--esp-2) var(--esp-3);
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tarjeta__marca {
+    position: absolute;
+    top: var(--esp-2);
+    right: var(--esp-2);
+    padding: 0.125rem var(--esp-2);
+    border-radius: 999px;
+    background-color: var(--lima);
+    color: var(--fondo);
+    font-size: 0.6875rem;
+    font-weight: 700;
+}
+
+/* Sección vacía: una carta boca abajo */
+.coleccion__vacia {
+    display: grid;
+    justify-items: center;
+    gap: var(--esp-4);
+    margin-top: var(--esp-6);
+    color: var(--texto-suave);
+    text-align: center;
+}
+
+.coleccion__carta {
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 6.75rem;
+    border: 2px solid var(--color-tipo);
+    border-radius: 0.625rem;
+    background:
+        repeating-linear-gradient(45deg, rgb(242 244 236 / 0.05) 0 6px, transparent 6px 12px),
+        var(--tarjeta);
+    box-shadow: 0.25rem 0.25rem 0 var(--color-tipo);
+    color: var(--color-tipo);
+    font-family: var(--letra-juego);
+    font-size: 1.5rem;
+    rotate: -6deg;
+}
+
+/* El título de la sección toma el color del tipo */
+.pantalla[data-pantalla="tipo"] .titulo-seccion {
+    color: var(--color-tipo);
+}
+
+
+/* ===== UN REGISTRO =====
+   La foto de portada ocupa todo el ancho, arriba. */
+
+.registro__fotos {
+    display: grid;
+    gap: var(--esp-3);
+}
+
+.registro__fotos .fotos {
+    grid-template-columns: 1fr 1fr;
+}
+
+.registro__fotos .foto--portada {
+    grid-column: 1 / -1;
+    order: -1;
+}
+
+.registro__fotos .foto--portada .foto__imagen {
+    aspect-ratio: 1 / 1;
+}
+
+.registro__fotos .fotos__botones {
+    align-items: center;
+}
+
+.campo__entrada--grande {
+    min-height: 3.5rem;
+    font-family: var(--letra-titulo);
+    font-size: 1.75rem;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.campo__entrada--grande::placeholder {
+    text-transform: none;
+    font-family: var(--letra-texto);
+    font-size: 1.125rem;
+    font-weight: 400;
+}
+
+.campo__entrada--cientifico {
+    font-style: italic;
+}
+
+
+/* Partes de la planta: cinco casillas que se llenan con su foto */
+.partes {
+    display: grid;
+    gap: var(--esp-3);
+}
+
+.partes__titulo {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+}
+
+.partes__lista {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--esp-2);
+}
+
+.parte {
+    display: grid;
+    justify-items: center;
+    gap: var(--esp-1);
+    cursor: pointer;
+}
+
+.parte__imagen {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 2px dashed var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--tarjeta);
+}
+
+.parte__imagen svg {
+    width: 55%;
+    height: 55%;
+    fill: none;
+    stroke: var(--texto-suave);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+}
+
+.parte__imagen img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.parte__nombre {
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+}
+
+/* Ya tiene foto: borde lima y chulito */
+.parte--lista .parte__imagen {
+    border-style: solid;
+    border-color: var(--lima);
+}
+
+.parte--lista .parte__nombre {
+    color: var(--lima);
+    font-weight: 600;
+}
+
+.parte--lista .parte__nombre::after {
+    content: " ✓";
+}
+
+.parte:active .parte__imagen {
+    transform: scale(0.95);
+}
+
+
 /* ===== ¿QUÉ ES? =====
    Adivinar, reconocer y la ficha para aprender (js/aprender.js). */
 

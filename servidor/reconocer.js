@@ -17,6 +17,24 @@ import Anthropic from '@anthropic-ai/sdk';
 /* ===== LÍMITES ===== */
 
 const MAX_BYTES_FOTO = 4 * 1024 * 1024;
+const MAX_FOTOS = 5;
+
+// Las partes de la planta, como las llama Pl@ntNet
+const PARTES = {
+    hoja: 'leaf',
+    flor: 'flower',
+    fruto: 'fruit',
+    tallo: 'bark',
+    planta: 'habit'
+};
+
+const NOMBRE_PARTE = {
+    hoja: 'la hoja',
+    flor: 'la flor',
+    fruto: 'el fruto',
+    tallo: 'el tallo o la corteza',
+    planta: 'la planta entera'
+};
 const FORMATOS = ['image/webp', 'image/jpeg', 'image/png'];
 const TIPOS = ['planta', 'animal', 'lugar', 'curiosa'];
 const MODELO = 'claude-opus-5-5';
@@ -106,12 +124,16 @@ function bytesDe(base64) {
 
 
 /* ===== PL@NTNET =====
-   Devuelve hasta 3 especies con qué tanto se parecen (0 a 1). */
+   Recibe hasta 5 fotos, cada una con su parte (hoja, flor…): con
+   varias partes acierta mucho más. Devuelve hasta 3 especies con
+   qué tanto se parecen (0 a 1). */
 
-async function preguntarAPlantNet(bytes, formato, llave) {
+async function preguntarAPlantNet(fotos, llave) {
     const formulario = new FormData();
-    formulario.append('images', new Blob([bytes], { type: formato }), 'foto');
-    formulario.append('organs', 'auto');
+    fotos.forEach((cada, posicion) => {
+        formulario.append('images', new Blob([cada.bytes], { type: cada.formato }), `foto-${posicion}`);
+        formulario.append('organs', PARTES[cada.parte] || 'auto');
+    });
 
     const direccion = new URL('https://my-api.plantnet.org/v2/identify/all');
     direccion.searchParams.set('api-key', llave);
@@ -286,7 +308,10 @@ async function preguntarAClaude(pedido, candidatos, llave) {
         messages: [{
             role: 'user',
             content: [
-                { type: 'image', source: { type: 'base64', media_type: pedido.formato, data: pedido.foto } },
+                ...pedido.fotos.flatMap((cada, posicion) => [
+                    { type: 'text', text: `Foto ${posicion + 1}: ${NOMBRE_PARTE[cada.parte] || 'sin decir qué parte'}.` },
+                    { type: 'image', source: { type: 'base64', media_type: cada.formato, data: cada.base64 } }
+                ]),
                 { type: 'text', text: contexto }
             ]
         }]
@@ -314,34 +339,47 @@ export async function reconocer(datos, entorno) {
         throw falla('Al servidor le faltan las llaves para reconocer (ver INSTALAR.md).', 503);
     }
 
+    // Varias fotos: [{ foto, formato, parte }]. Una sola (versión
+    // anterior del cuaderno): { foto, formato }.
+    const llegaron = Array.isArray(datos.fotos)
+        ? datos.fotos
+        : [{ foto: datos.foto, formato: datos.formato, parte: '' }];
+
+    const fotos = llegaron.slice(0, MAX_FOTOS).map((cada) => {
+        const formato = FORMATOS.includes(cada?.formato) ? cada.formato : '';
+        const base64 = typeof cada?.foto === 'string' ? cada.foto : '';
+        if (!formato || !base64) {
+            throw falla('Falta la foto');
+        }
+        let bytes;
+        try {
+            bytes = bytesDe(base64);
+        } catch (error) {
+            throw falla('La foto llegó dañada');
+        }
+        if (bytes.length > MAX_BYTES_FOTO) {
+            throw falla('La foto es muy pesada');
+        }
+        return { formato, base64, bytes, parte: PARTES[cada.parte] ? cada.parte : '' };
+    });
+
+    if (!fotos.length) {
+        throw falla('Falta la foto');
+    }
+
     const pedido = {
         tipo: TIPOS.includes(datos.tipo) ? datos.tipo : 'curiosa',
-        formato: FORMATOS.includes(datos.formato) ? datos.formato : '',
-        foto: typeof datos.foto === 'string' ? datos.foto : '',
+        fotos,
         adivinanza: texto(datos.adivinanza, 80),
         nota: texto(datos.nota, 300),
         fecha: texto(datos.fecha, 10)
     };
 
-    if (!pedido.formato || !pedido.foto) {
-        throw falla('Falta la foto');
-    }
-
-    let bytes;
-    try {
-        bytes = bytesDe(pedido.foto);
-    } catch (error) {
-        throw falla('La foto llegó dañada');
-    }
-    if (bytes.length > MAX_BYTES_FOTO) {
-        throw falla('La foto es muy pesada');
-    }
-
     // Pl@ntNet solo para plantas; si falla, se sigue sin él
     let candidatos = [];
     if (pedido.tipo === 'planta' && entorno.PLANTNET_KEY) {
         try {
-            candidatos = await preguntarAPlantNet(bytes, pedido.formato, entorno.PLANTNET_KEY);
+            candidatos = await preguntarAPlantNet(fotos, entorno.PLANTNET_KEY);
         } catch (error) {
             candidatos = [];
         }

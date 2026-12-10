@@ -16,7 +16,8 @@ import { abrirEditor } from './dibujo.js';
 import { avisar, confirmar, pedirClave } from './avisos.js';
 import { guardarCopia, recuperarCopia } from './copia.js';
 import * as blog from './publicar.js';
-import { iniciarAprender, mostrarAprender, procesarFila } from './aprender.js';
+import { iniciarAprender, mostrarAprender, procesarFila, reconocerSiSePuede, reconocerDeNuevo } from './aprender.js';
+import { abrirTipo, pintarLibro, soltarLibro, tipoActual } from './libro.js';
 import { abrirRepaso, cerrarRepaso, pintarEntradaRepaso } from './repaso.js';
 
 const pantallas = {};
@@ -182,6 +183,7 @@ botonVolver.addEventListener('click', async () => {
 
 async function abrirRuta() {
     soltarDirecciones();
+    soltarLibro();
     cerrarRepaso();
     const [ruta, id] = location.hash.replace(/^#\/?/, '').split('/');
 
@@ -192,6 +194,9 @@ async function abrirRuta() {
             await abrirHallazgo(id);
         } else if (ruta === 'dibujo' && id) {
             await abrirDibujo(id);
+        } else if (ruta === 'tipo' && id) {
+            const datos = await abrirTipo(id);
+            mostrar('tipo', datos.plural, '#/');
         } else if (ruta === 'repaso') {
             mostrar('repaso', 'Repaso', '#/');
             await abrirRepaso();
@@ -211,11 +216,17 @@ async function abrirRuta() {
 /* ===== INICIO ===== */
 
 const listaSalidas = document.querySelector('[data-lista-salidas]');
-const salidasVacio = document.querySelector('[data-salidas-vacio]');
+
+// La ruta que va "caminando" ahora (o null): los registros nuevos quedan en ella
+async function rutaActiva() {
+    const salidas = await guardado.todos('salidas');
+    return salidas.find((cada) => etapaDe(cada) === 'caminando') || null;
+}
 
 async function abrirInicio() {
-    mostrar('inicio', 'El cuaderno', null);
+    mostrar('inicio', 'Registros', null);
     pintarEntradaRepaso();
+    await pintarLibro(await rutaActiva());
 
     const salidas = await guardado.todos('salidas');
     const hallazgos = await guardado.todos('hallazgos');
@@ -241,7 +252,7 @@ async function abrirInicio() {
         const detalle = document.createElement('span');
         detalle.className = 'renglon__detalle';
         const enCurso = etapaDe(cada) === 'caminando' ? ' · caminando' : '';
-        detalle.textContent = `${fechaCorta(cada.fecha)} · ${plural(cuantos, 'hallazgo', 'hallazgos')}${enCurso}`;
+        detalle.textContent = `${fechaCorta(cada.fecha)} · ${plural(cuantos, 'registro', 'registros')}${enCurso}`;
 
         const flecha = document.createElement('span');
         flecha.className = 'renglon__flecha';
@@ -254,7 +265,6 @@ async function abrirInicio() {
         return item;
     }));
 
-    salidasVacio.hidden = salidas.length > 0;
     mostrarEspacio();
 }
 
@@ -654,22 +664,7 @@ async function pintarHallazgos() {
 }
 
 document.querySelector('[data-accion="nuevo-hallazgo"]').addEventListener('click', async () => {
-    const nuevo = await guardado.guardar('hallazgos', {
-        id: guardado.nuevoId(),
-        salidaId: salida.id,
-        creado: Date.now(),
-        hora: horaActual(),
-        tipo: 'planta',
-        nombre: '',
-        cientifico: '',
-        fotos: [],
-        portada: null,
-        ubicacion: null,
-        esconderUbicacion: false,
-        dibujo: null,
-        dato: '',
-        nota: ''
-    });
+    const nuevo = await guardado.guardar('hallazgos', registroNuevo('planta', salida.id));
 
     location.hash = `#/hallazgo/${nuevo.id}`;
 
@@ -850,9 +845,10 @@ async function abrirHallazgo(id) {
     if (!hallazgo) {
         throw new Error('No existe ese hallazgo');
     }
-    salida = await guardado.leer('salidas', hallazgo.salidaId);
+    // Un registro puede ser suelto (sin ruta)
+    salida = hallazgo.salidaId ? await guardado.leer('salidas', hallazgo.salidaId) : null;
 
-    mostrar('hallazgo', hallazgo.nombre || 'Hallazgo', `#/salida/${hallazgo.salidaId}`);
+    mostrar('hallazgo', hallazgo.nombre || '¿Qué será?', arribaDe(hallazgo));
 
     CAMPOS_HALLAZGO.forEach((campo) => {
         formHallazgo.elements[campo].value = hallazgo[campo] || '';
@@ -863,7 +859,82 @@ async function abrirHallazgo(id) {
     pintarPunto(bloqueUbicacion, hallazgo.ubicacion, ubicacionesBuscando.has(hallazgo.id));
     await pintarFotos();
     pintarDibujo();
+
+    // Recién escaneado: se reconoce solo
+    if (reconocerAlAbrir === hallazgo.id) {
+        reconocerAlAbrir = null;
+        reconocerSiSePuede();
+    }
 }
+
+// A dónde vuelve un registro: a su ruta o a la sección de su tipo
+function arribaDe(cada) {
+    return cada.salidaId ? `#/salida/${cada.salidaId}` : `#/tipo/${cada.tipo}`;
+}
+
+
+/* ===== REGISTRAR CON LA FOTO =====
+   Desde la sección de un tipo: la foto crea el registro, se abre,
+   toma la ubicación y (si es planta y hay señal) se reconoce solo. */
+
+let reconocerAlAbrir = null;
+
+function registroNuevo(tipo, salidaId) {
+    return {
+        id: guardado.nuevoId(),
+        salidaId,
+        creado: Date.now(),
+        hora: horaActual(),
+        tipo,
+        nombre: '',
+        cientifico: '',
+        fotos: [],
+        portada: null,
+        ubicacion: null,
+        esconderUbicacion: false,
+        dibujo: null,
+        dato: '',
+        nota: ''
+    };
+}
+
+document.querySelectorAll('[data-registrar-foto]').forEach((entrada) => {
+    entrada.addEventListener('change', async () => {
+        const archivo = entrada.files[0];
+        entrada.value = '';
+        if (!archivo) {
+            return;
+        }
+
+        const tipo = tipoActual();
+        const ruta = await rutaActiva();
+        const nuevo = registroNuevo(tipo, ruta ? ruta.id : null);
+        avisar('Guardando la foto…');
+
+        try {
+            const reducida = await reducirFoto(archivo);
+            const foto = await guardado.guardar('fotos', {
+                id: guardado.nuevoId(),
+                hallazgoId: nuevo.id,
+                ...reducida
+            });
+            nuevo.fotos.push(foto.id);
+            nuevo.portada = foto.id;
+        } catch (error) {
+            avisar('Esa foto no se pudo abrir');
+            return;
+        }
+
+        await guardado.guardar('hallazgos', nuevo);
+        guardado.pedirQueNoSeBorre();
+
+        if (tipo === 'planta') {
+            reconocerAlAbrir = nuevo.id;
+        }
+        location.hash = `#/hallazgo/${nuevo.id}`;
+        tomarUbicacionDe(nuevo);
+    });
+});
 
 // "Usar este nombre" de la ficha: llena nombre y científico,
 // y el dato curioso solo si estaba vacío
@@ -887,7 +958,7 @@ iniciarAprender({
 
 const guardarHallazgo = guardarLuego(async () => {
     await guardado.guardar('hallazgos', hallazgo);
-    tituloBarra.textContent = hallazgo.nombre || 'Hallazgo';
+    tituloBarra.textContent = hallazgo.nombre || '¿Qué será?';
 });
 
 formHallazgo.addEventListener('input', (evento) => {
@@ -899,8 +970,12 @@ formHallazgo.addEventListener('input', (evento) => {
     CAMPOS_HALLAZGO.forEach((campo) => {
         hallazgo[campo] = formHallazgo.elements[campo].value;
     });
+    const tipoAntes = hallazgo.tipo;
     hallazgo.tipo = formHallazgo.elements.tipo.value;
     hallazgo.esconderUbicacion = formHallazgo.elements.esconderUbicacion.checked;
+    if (hallazgo.tipo !== tipoAntes) {
+        pintarPartes();
+    }
     guardarHallazgo();
 });
 
@@ -909,7 +984,7 @@ formHallazgo.addEventListener('input', (evento) => {
 document.querySelector('[data-accion="guardar-hallazgo"]').addEventListener('click', async () => {
     await guardarHallazgo.ahora();
     await guardado.guardar('hallazgos', hallazgo);
-    avisar(`«${hallazgo.nombre || 'Hallazgo'}» guardado ✓`);
+    avisar(`«${hallazgo.nombre || 'Registro'}» guardado ✓`);
     volver();
 });
 
@@ -951,8 +1026,12 @@ bloqueUbicacion.querySelector('[data-accion="marcar-punto"]').addEventListener('
 
 /* ===== FOTOS DEL HALLAZGO ===== */
 
+const textoTomarFoto = document.querySelector('[data-tomar-foto-texto]');
+
 async function pintarFotos() {
     mostrarAprender(hallazgo);
+    textoTomarFoto.textContent = hallazgo.fotos.length ? 'Otra foto' : 'Tomar foto';
+    pintarPartes();
     const fotos = await Promise.all(hallazgo.fotos.map((id) => guardado.leer('fotos', id)));
 
     listaFotos.replaceChildren(...fotos.filter(Boolean).map((foto, posicion) => {
@@ -1006,38 +1085,101 @@ async function pintarFotos() {
     }));
 }
 
+// Guarda las fotos en el registro; parte = 'hoja', 'flor'… o '' (sin decir)
+async function guardarFotosEn(este, archivos, parte = '') {
+    for (let i = 0; i < archivos.length; i += 1) {
+        estadoFotos.textContent = archivos.length > 1
+            ? `Guardando foto ${i + 1} de ${archivos.length}…`
+            : 'Guardando la foto…';
+
+        try {
+            const reducida = await reducirFoto(archivos[i]);
+            const foto = await guardado.guardar('fotos', {
+                id: guardado.nuevoId(),
+                hallazgoId: este.id,
+                parte,
+                ...reducida
+            });
+            este.fotos.push(foto.id);
+            if (!este.portada) {
+                este.portada = foto.id;
+            }
+            await guardado.guardar('hallazgos', este);
+        } catch (error) {
+            avisar('Esa foto no se pudo abrir');
+        }
+    }
+
+    estadoFotos.textContent = '';
+    if (hallazgo === este) {
+        soltarDirecciones();
+        await pintarFotos();
+    }
+}
+
 document.querySelectorAll('[data-fotos]').forEach((entrada) => {
     entrada.addEventListener('change', async () => {
         const archivos = Array.from(entrada.files);
         entrada.value = '';
-        const este = hallazgo;
+        await guardarFotosEn(hallazgo, archivos);
+    });
+});
 
-        for (let i = 0; i < archivos.length; i += 1) {
-            estadoFotos.textContent = archivos.length > 1
-                ? `Guardando foto ${i + 1} de ${archivos.length}…`
-                : 'Guardando la foto…';
 
-            try {
-                const reducida = await reducirFoto(archivos[i]);
-                const foto = await guardado.guardar('fotos', {
-                    id: guardado.nuevoId(),
-                    hallazgoId: este.id,
-                    ...reducida
-                });
-                este.fotos.push(foto.id);
-                if (!este.portada) {
-                    este.portada = foto.id;
-                }
-                await guardado.guardar('hallazgos', este);
-            } catch (error) {
-                avisar('Esa foto no se pudo abrir');
-            }
+/* ===== PARTES DE LA PLANTA =====
+   Cinco casillas (hoja, flor, fruto, tallo, entera). Cada foto queda
+   marcada con su parte y se manda así a Pl@ntNet, que acierta mucho
+   más con varias partes. Al agregar una, se vuelve a reconocer. */
+
+const bloquePartes = document.querySelector('[data-partes]');
+const tituloPartes = document.querySelector('[data-partes-titulo]');
+const casillasPartes = bloquePartes.querySelectorAll('[data-parte]');
+
+async function pintarPartes() {
+    bloquePartes.hidden = hallazgo.tipo !== 'planta';
+    if (bloquePartes.hidden) {
+        return;
+    }
+
+    const registros = (await Promise.all(hallazgo.fotos.map((id) => guardado.leer('fotos', id)))).filter(Boolean);
+    let listas = 0;
+
+    casillasPartes.forEach((casilla) => {
+        const ultima = registros.filter((cada) => cada.parte === casilla.dataset.parte).pop();
+        const caja = casilla.querySelector('[data-parte-imagen]');
+        const vieja = caja.querySelector('img');
+        if (vieja) {
+            vieja.remove();
         }
+        caja.querySelector('svg').style.display = ultima ? 'none' : '';
+        if (ultima) {
+            const imagen = document.createElement('img');
+            imagen.src = direccionDe(ultima.miniatura);
+            imagen.alt = '';
+            caja.append(imagen);
+            listas += 1;
+        }
+        casilla.classList.toggle('parte--lista', Boolean(ultima));
+    });
 
-        estadoFotos.textContent = '';
+    tituloPartes.textContent = listas === 0
+        ? 'Tome más partes para reconocerla mejor'
+        : listas < 3
+            ? `${listas} ${listas === 1 ? 'parte' : 'partes'}: con 2 o 3 acierta mucho más`
+            : `${listas} partes: buena identificación`;
+}
+
+bloquePartes.querySelectorAll('[data-parte-foto]').forEach((entrada) => {
+    entrada.addEventListener('change', async () => {
+        const archivos = Array.from(entrada.files);
+        entrada.value = '';
+        if (!archivos.length) {
+            return;
+        }
+        const este = hallazgo;
+        await guardarFotosEn(este, archivos, entrada.dataset.parteFoto);
         if (hallazgo === este) {
-            soltarDirecciones();
-            pintarFotos();
+            reconocerDeNuevo();
         }
     });
 });
@@ -1126,10 +1268,10 @@ document.querySelector('[data-accion="borrar-hallazgo"]').addEventListener('clic
     if (!seguro) {
         return;
     }
-    const salidaId = hallazgo.salidaId;
+    const arriba = arribaDe(hallazgo);
     await borrarHallazgoCompleto(hallazgo);
-    avisar('Hallazgo borrado');
-    reemplazar(`#/salida/${salidaId}`);
+    avisar('Registro borrado');
+    reemplazar(arriba);
 });
 
 

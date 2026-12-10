@@ -68,10 +68,25 @@ function apartado(titulo, contenido) {
     return caja;
 }
 
-async function fotoDe(hallazgo) {
-    const id = hallazgo.portada || hallazgo.fotos[0];
-    const registro = id ? await guardado.leer('fotos', id) : null;
-    return registro ? registro.foto : null;
+// Hasta 5 fotos para reconocer: la última de cada parte (hoja, flor…)
+// y, si queda espacio, las demás, empezando por la portada
+async function fotosParaReconocer(hallazgo) {
+    const registros = (await Promise.all(hallazgo.fotos.map((id) => guardado.leer('fotos', id)))).filter(Boolean);
+    const porParte = new Map();
+    const sueltas = [];
+
+    registros.forEach((cada) => {
+        if (cada.parte) {
+            porParte.set(cada.parte, cada);
+        } else {
+            sueltas.push(cada);
+        }
+    });
+    sueltas.sort((a, b) => (b.id === hallazgo.portada) - (a.id === hallazgo.portada));
+
+    return [...sueltas.slice(0, 1), ...porParte.values(), ...sueltas.slice(1)]
+        .slice(0, 5)
+        .map((cada) => ({ foto: cada.foto, parte: cada.parte || '' }));
 }
 
 
@@ -204,11 +219,11 @@ async function cambiar(id, cambios) {
 }
 
 async function reconocerHallazgo(hallazgo, clave) {
-    const foto = await fotoDe(hallazgo);
-    if (!foto) {
+    const fotos = await fotosParaReconocer(hallazgo);
+    if (!fotos.length) {
         throw new Error('Tome una foto primero');
     }
-    const salida = await guardado.leer('salidas', hallazgo.salidaId);
+    const salida = hallazgo.salidaId ? await guardado.leer('salidas', hallazgo.salidaId) : null;
 
     enCamino.add(hallazgo.id);
     if (actual && actual.id === hallazgo.id) {
@@ -217,7 +232,7 @@ async function reconocerHallazgo(hallazgo, clave) {
 
     try {
         const { ficha, fuente } = await blog.reconocer({
-            foto,
+            fotos,
             tipo: hallazgo.tipo,
             adivinanza: hallazgo.adivinanza || '',
             nota: hallazgo.nota || '',
@@ -233,6 +248,12 @@ async function reconocerHallazgo(hallazgo, clave) {
             fichaVista: mirando,
             reconocer: null
         });
+
+        // Si él la está viendo y no le había puesto nombre, se pone solo
+        // (con poca seguridad no: mejor que él decida)
+        if (mirando && !actual.nombre && ficha.encontrado && ficha.seguridad !== 'baja') {
+            await alUsar(ficha);
+        }
         return ficha;
     } catch (error) {
         enCamino.delete(hallazgo.id);
@@ -326,6 +347,23 @@ window.addEventListener('online', procesarFila);
 
 
 /* ===== DESDE CUADERNO.JS ===== */
+
+// Agregó una parte nueva (hoja, flor…): se vuelve a reconocer para afinar
+export function reconocerDeNuevo() {
+    if (actual && actual.fotos.length && navigator.onLine && !enCamino.has(actual.id)
+        && blog.hayServidor() && blog.claveGuardada()) {
+        botonReconocer.click();
+    }
+}
+
+// Recién escaneado: si hay foto, señal y clave guardada, se reconoce solo
+export function reconocerSiSePuede() {
+    if (actual && actual.fotos.length && !actual.ficha && navigator.onLine
+        && blog.hayServidor() && blog.claveGuardada()) {
+        botonReconocer.click();
+    }
+}
+
 
 export function iniciarAprender(opciones) {
     alUsar = opciones.alUsar;

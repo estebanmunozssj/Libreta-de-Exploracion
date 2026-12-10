@@ -138,7 +138,7 @@ function plantnetFalso() {
 
 async function claudeFalso(opciones) {
     const cuerpo = JSON.parse(opciones.body);
-    const pista = cuerpo.messages[0].content[1].text;
+    const pista = cuerpo.messages[0].content.at(-1).text;
     console.log(`Claude falso recibió: ${pista.replace(/\n/g, ' | ')}`);
     await new Promise((resolver) => setTimeout(resolver, 1200));
 
