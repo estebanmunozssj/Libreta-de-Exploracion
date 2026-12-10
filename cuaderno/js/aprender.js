@@ -152,6 +152,9 @@ function pintarFicha(ficha) {
         ficha.pistas.forEach((pista) => lista.append(crear('li', '', pista)));
         partes.push(apartado('Para reconocerla solo', lista));
     }
+    if (ficha.sobre) {
+        partes.push(apartado('Sobre esta planta', ficha.sobre));
+    }
     if (ficha.datoCurioso) {
         partes.push(apartado('Dato curioso', ficha.datoCurioso));
     }
@@ -171,7 +174,13 @@ function pintarFicha(ficha) {
     usar.addEventListener('click', () => alUsar(ficha));
     partes.push(usar);
 
-    const fuente = ficha.fuente === 'plantnet' ? 'Pl@ntNet' : ficha.fuente === 'claude' ? 'Claude' : 'Pl@ntNet y Claude';
+    const FUENTES = {
+        plantnet: 'Pl@ntNet',
+        'plantnet+wikipedia': 'Pl@ntNet y Wikipedia',
+        claude: 'Claude',
+        'plantnet+claude': 'Pl@ntNet y Claude'
+    };
+    const fuente = FUENTES[ficha.fuente] || 'Pl@ntNet';
     partes.push(crear('p', 'ficha__fuente', `Según ${fuente}. Puede equivocarse: confírmelo con lo que vio.`));
 
     cajaFicha.replaceChildren(...partes);

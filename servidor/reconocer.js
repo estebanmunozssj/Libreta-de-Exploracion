@@ -6,7 +6,8 @@
       se parecen (es muy bueno con plantas y gratis hasta 500 al día).
    2. Claude mira la foto (y lo que dijo Pl@ntNet) y arma la ficha:
       nombre, cómo reconocerla, dato curioso, si es nativa, cuidados…
-   Si falta la llave de Claude pero hay Pl@ntNet, sale una ficha corta.
+   Si falta la llave de Claude pero hay Pl@ntNet, la ficha sale de
+   Pl@ntNet + el resumen de Wikipedia (solo plantas).
 
    Secrets (ver INSTALAR.md): ANTHROPIC_API_KEY, PLANTNET_KEY */
 
@@ -136,29 +137,123 @@ async function preguntarAPlantNet(bytes, formato, llave) {
     }));
 }
 
-// Ficha corta cuando solo está Pl@ntNet
-function fichaDePlantNet(candidatos) {
+/* ===== SIN CLAUDE: PL@NTNET + WIKIPEDIA =====
+   Mientras no haya llave de Claude, la ficha se arma con lo que dice
+   Pl@ntNet, el resumen de Wikipedia en español (gratis, sin llave) y
+   una comparación sencilla con lo que él adivinó. */
+
+// "Guayacán" → "guayacan" (sin tildes, minúsculas, sin "un", "el"…)
+function normalizar(valor) {
+    return String(valor || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/\b(un|una|el|la|los|las|de|del)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function nombresDe(candidato) {
+    return [candidato.cientifico, ...candidato.comunes].map(normalizar).filter(Boolean);
+}
+
+// ¿Lo que adivinó se parece al nombre? (en cualquiera de los dos sentidos)
+function coincide(adivinanza, nombres) {
+    return nombres.some((nombre) => nombre.includes(adivinanza) || adivinanza.includes(nombre));
+}
+
+function comentarAdivinanza(adivinanzaOriginal, candidatos) {
+    const adivinanza = normalizar(adivinanzaOriginal);
+    if (!adivinanza) {
+        return '';
+    }
+    const [primero, ...otros] = candidatos;
+    const nombre = primero.comunes[0] || primero.cientifico;
+
+    // Mismo género (la primera palabra del científico)
+    const genero = normalizar(primero.cientifico.split(' ')[0]);
+    if (adivinanza === genero) {
+        return `¡Bien! Le atinó al género (${primero.cientifico.split(' ')[0]}). La especie es ${primero.cientifico}: ${nombre}.`;
+    }
+    if (coincide(adivinanza, nombresDe(primero))) {
+        return `¡Le atinó! Es ${nombre}.`;
+    }
+
+    // Lo que dijo es otra de las que Pl@ntNet consideró
+    const otra = otros.find((cada) => coincide(adivinanza, nombresDe(cada)));
+    if (otra) {
+        return `Pl@ntNet también pensó en ${otra.comunes[0] || otra.cientifico} (${otra.parecido} %), pero se parece más a ${nombre}.`;
+    }
+
+    const palabras = adivinanza.split(' ').filter((palabra) => palabra.length > 3);
+    const compartida = palabras.find((palabra) => nombresDe(primero).some((cada) => cada.includes(palabra)));
+    if (adivinanza.includes(genero) || compartida) {
+        return `Estuvo cerca: es ${nombre}. Es pariente de lo que usted pensó.`;
+    }
+
+    return `No era «${adivinanzaOriginal.trim()}»: es ${nombre}. Mírele las pistas para la próxima.`;
+}
+
+// Primeras frases del artículo de Wikipedia en español (o '' si no hay)
+async function resumenDeWikipedia(cientifico) {
+    if (!cientifico) {
+        return '';
+    }
+    const titulo = encodeURIComponent(cientifico.replace(/ /g, '_'));
+
+    try {
+        const respuesta = await fetch(`https://es.wikipedia.org/api/rest_v1/page/summary/${titulo}`, {
+            headers: { 'Api-User-Agent': 'LibretaDeCampo/1.0 (cuaderno personal)' }
+        });
+        if (!respuesta.ok) {
+            return '';
+        }
+        const datos = await respuesta.json();
+        if (datos.type !== 'standard' || !datos.extract) {
+            return '';
+        }
+        // Máximo tres frases
+        const frases = datos.extract.match(/[^.!?]+[.!?]+/g) || [datos.extract];
+        return frases.slice(0, 3).join('').trim().slice(0, 600);
+    } catch (error) {
+        return '';
+    }
+}
+
+async function fichaDePlantNet(candidatos, adivinanza) {
     const [primero, ...otros] = candidatos;
     if (!primero) {
         return null;
     }
+
+    const pistas = [];
+    if (primero.familia) {
+        pistas.push(`Es de la familia ${primero.familia}: mire qué tiene en común con otras de esa familia que ya conozca.`);
+    }
+    if (primero.comunes.length > 1) {
+        pistas.push(`También le dicen: ${primero.comunes.slice(1).join(', ')}.`);
+    }
+
     return {
         encontrado: true,
         nombre: primero.comunes[0] || primero.cientifico,
         cientifico: primero.cientifico,
         familia: primero.familia,
         seguridad: primero.parecido >= 60 ? 'alta' : primero.parecido >= 25 ? 'media' : 'baja',
-        porQue: `Pl@ntNet dice que se parece en un ${primero.parecido} %.`,
-        pistas: [],
+        porQue: primero.parecido >= 25
+            ? `Pl@ntNet dice que se parece en un ${primero.parecido} %.`
+            : `Pl@ntNet no está muy seguro (${primero.parecido} %). Tome la hoja o la flor de cerca y pruebe otra vez.`,
+        pistas,
+        sobre: await resumenDeWikipedia(primero.cientifico),
         datoCurioso: '',
         origen: 'no se sabe',
         cuidado: '',
         otrasOpciones: otros.map((cada) => ({
             nombre: cada.comunes[0] || cada.cientifico,
             cientifico: cada.cientifico,
-            diferencia: `Se parece en un ${cada.parecido} %.`
+            diferencia: `Pl@ntNet dice que se parece en un ${cada.parecido} %.`
         })),
-        sobreSuAdivinanza: ''
+        sobreSuAdivinanza: comentarAdivinanza(adivinanza, candidatos)
     };
 }
 
@@ -253,13 +348,14 @@ export async function reconocer(datos, entorno) {
     }
 
     if (!entorno.ANTHROPIC_API_KEY) {
-        const ficha = fichaDePlantNet(candidatos);
-        if (!ficha) {
-            throw falla(pedido.tipo === 'planta'
-                ? 'Pl@ntNet no reconoció la planta. Tome la hoja o la flor de cerca.'
-                : 'Para animales y cosas falta la llave de Claude (ver INSTALAR.md).', 422);
+        if (pedido.tipo !== 'planta') {
+            throw falla('Por ahora solo se reconocen plantas. Para animales y cosas falta la llave de Claude.', 422);
         }
-        return { ficha, fuente: 'plantnet' };
+        const ficha = await fichaDePlantNet(candidatos, pedido.adivinanza);
+        if (!ficha) {
+            throw falla('Pl@ntNet no vio una planta. Tome la hoja o la flor de cerca y pruebe otra vez.', 422);
+        }
+        return { ficha, fuente: ficha.sobre ? 'plantnet+wikipedia' : 'plantnet' };
     }
 
     try {

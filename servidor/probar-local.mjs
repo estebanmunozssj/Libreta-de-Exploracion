@@ -22,7 +22,8 @@ const entorno = {
     ORIGENES: 'http://localhost:8776',
     GITHUB_TOKEN: 'token-de-mentiras',
     CLAVE: 'clave-de-prueba',
-    ANTHROPIC_API_KEY: 'llave-de-mentiras',
+    // SIN_CLAUDE=1 prueba el modo de solo Pl@ntNet + Wikipedia
+    ANTHROPIC_API_KEY: process.env.SIN_CLAUDE ? '' : 'llave-de-mentiras',
     PLANTNET_KEY: 'llave-de-mentiras'
 };
 
@@ -182,6 +183,12 @@ globalThis.fetch = (direccion, opciones) => {
     }
     if (texto.startsWith('https://my-api.plantnet.org/')) {
         return Promise.resolve(plantnetFalso());
+    }
+    if (texto.startsWith('https://es.wikipedia.org/')) {
+        return Promise.resolve(json({
+            type: 'standard',
+            extract: 'Handroanthus chrysanthus, el guayacán amarillo, es un árbol de la familia Bignoniaceae nativo de América tropical. Pierde las hojas en la época seca y florece de amarillo intenso. Es el árbol nacional de Venezuela. Su madera es muy dura.'
+        }));
     }
     if (texto.startsWith('https://api.anthropic.com/')) {
         return claudeFalso(opciones);

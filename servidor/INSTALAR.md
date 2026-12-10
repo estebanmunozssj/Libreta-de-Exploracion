@@ -56,7 +56,9 @@ npx wrangler secret put CLAVE
 
 ## 6. Llaves para reconocer plantas y animales
 El botón **Reconocer con la foto** usa dos servicios. Con uno solo también funciona,
-pero con los dos sale mejor:
+pero con los dos sale mejor. **Solo con Pl@ntNet** reconoce plantas, y la ficha trae
+el resumen de Wikipedia y si le atinó a lo que adivinó; los animales esperan a Claude.
+Si todavía no tiene la llave de Claude, sáltese esa parte y su `secret put`.
 
 - **Pl@ntNet** (gratis, hasta 500 fotos al día): solo plantas, y es muy bueno.
 - **Claude** (se paga por uso, más o menos 4 centavos de dólar por foto): plantas,
