@@ -18,7 +18,7 @@ import * as guardado from './guardado.js';
 import { redondear } from './ubicacion.js';
 
 // La dirección del servidor la da Cloudflare al instalarlo (INSTALAR.md, paso 4)
-const SERVIDOR_PUBLICO = '';
+const SERVIDOR_PUBLICO = 'https://libreta-cuaderno.estebandev.workers.dev';
 
 // En el computador se prueba con el servidor de pruebas
 const SERVIDOR = location.hostname === 'localhost'

@@ -9,7 +9,7 @@ compatibility_date = "2026-12-01"
 [vars]
 # El repositorio del blog en GitHub
 DUENO = "estebanmunozssj"
-REPO = "libreta-de-campo"
+REPO = "Libreta-de-Exploracion"
 RAMA = "main"
 
 # Desde dónde se puede llamar al servidor (la dirección del cuaderno)
