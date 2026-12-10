@@ -1,0 +1,16 @@
+# ===== SERVIDOR DEL CUADERNO EN CLOUDFLARE =====
+# Lo lee "npx wrangler deploy". Las claves NO van aquí:
+# se guardan aparte con "npx wrangler secret put" (ver INSTALAR.md).
+
+name = "libreta-cuaderno"
+main = "publicar.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# El repositorio del blog en GitHub
+DUENO = "estebanmunozssj"
+REPO = "libreta-de-campo"
+RAMA = "main"
+
+# Desde dónde se puede llamar al servidor (la dirección del cuaderno)
+ORIGENES = "https://estebanmunozssj.github.io"

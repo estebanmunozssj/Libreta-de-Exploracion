@@ -1,0 +1,444 @@
+/* ===== FICHAS · LA COLECCIÓN =====
+   Solo para fichas.html. Lo compartido (colores, botones,
+   etiquetas de tipo, menú, pie) está en estilos.css. */
+
+
+/* ===== PÁGINA ===== */
+
+.pagina {
+    display: grid;
+    gap: var(--esp-5);
+    padding: var(--esp-7) var(--esp-4);
+}
+
+@media (min-width: 48rem) {
+    .pagina {
+        padding-inline: var(--esp-6);
+    }
+}
+
+@media (min-width: 64rem) {
+    .pagina {
+        padding-inline: max(var(--esp-6), (100% - var(--ancho-maximo)) / 2);
+    }
+}
+
+
+/* ===== CABEZA DE LA COLECCIÓN ===== */
+
+.coleccion__titulo {
+    margin-top: var(--esp-3);
+    font-family: var(--letra-titulo);
+    font-size: clamp(3rem, 14vw, 6rem);
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
+}
+
+.coleccion__entrada {
+    max-width: 44ch;
+    margin-top: var(--esp-4);
+    color: #C9CEC4;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+}
+
+
+/* ===== FILTROS =====
+   Buscador y fichitas de tipo. Las fichitas son botones de radio
+   escondidos (solo-lector): se toca la etiqueta y queda marcada. */
+
+.filtros {
+    display: grid;
+    gap: var(--esp-5);
+    padding: var(--esp-4);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background: var(--tarjeta);
+}
+
+.filtros__etiqueta {
+    display: block;
+    margin-bottom: var(--esp-2);
+    padding: 0;
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.filtros__grupo {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* 1rem de letra: en el iPhone el campo no hace zoom al tocarlo */
+.filtros__entrada {
+    width: 100%;
+    min-height: 3rem;
+    padding-inline: var(--esp-4);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    background: var(--fondo);
+    color: var(--texto);
+    font: inherit;
+    font-size: 1rem;
+    transition: border-color var(--transicion);
+}
+
+.filtros__entrada::placeholder {
+    color: var(--texto-suave);
+}
+
+.filtros__entrada:focus {
+    border-color: var(--cereza);
+}
+
+.filtros__tipos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+}
+
+/* Cada tipo con su color; marcado se rellena */
+.filtro-tipo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--esp-4);
+    border: 2px solid var(--linea-fuerte);
+    border-radius: 999px;
+    color: var(--texto);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+        background-color var(--transicion),
+        border-color var(--transicion),
+        color var(--transicion);
+}
+
+.filtro-tipo--planta {
+    color: var(--lima);
+}
+
+.filtro-tipo--animal {
+    color: var(--cereza-texto);
+}
+
+.filtro-tipo--curiosa {
+    color: var(--oro);
+}
+
+.filtro-tipo:has(:checked) {
+    border-color: var(--texto);
+    background: var(--texto);
+    color: var(--fondo);
+}
+
+.filtro-tipo--planta:has(:checked) {
+    border-color: var(--lima);
+    background: var(--lima);
+}
+
+.filtro-tipo--animal:has(:checked) {
+    border-color: var(--cereza);
+    background: var(--cereza);
+    color: #FFFFFF;
+}
+
+.filtro-tipo--curiosa:has(:checked) {
+    border-color: var(--oro);
+    background: var(--oro);
+}
+
+/* El radio está escondido: el contorno de teclado va en la fichita */
+.filtro-tipo:has(:focus-visible) {
+    outline: 2px solid var(--texto);
+    outline-offset: 2px;
+}
+
+.filtros__botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-3);
+}
+
+.filtros__borrar {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cereza-texto);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.filtros__resultado {
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+/* Computador: buscador, tipos y botones en una fila */
+@media (min-width: 64rem) {
+    .filtros {
+        grid-template-columns: minmax(0, 18rem) 1fr auto;
+        align-items: end;
+        column-gap: var(--esp-6);
+    }
+}
+
+
+/* ===== CARTAS =====
+   Sin JS: frente y reverso uno debajo del otro.
+   Con JS (clase fichas--volteables): los dos en el mismo sitio
+   y la carta gira en 3D al tocar "Ver el reverso". */
+
+.fichas {
+    display: grid;
+    gap: var(--esp-5);
+    list-style: none;
+}
+
+@media (min-width: 48rem) {
+    .fichas {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 64rem) {
+    .fichas {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Al llegar desde el inicio (fichas.html#iguana) no queda debajo del encabezado */
+.ficha {
+    scroll-margin-top: calc(var(--alto-encabezado) + var(--esp-4));
+}
+
+.ficha__carta {
+    display: grid;
+    gap: var(--esp-2);
+    perspective: 70rem;
+}
+
+.ficha__caras {
+    display: grid;
+    gap: var(--esp-3);
+}
+
+/* Carta coleccionable: borde grueso y sombra sólida del color del tipo */
+.ficha__cara {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--color-tipo);
+    border-radius: 0.875rem;
+    background: var(--tarjeta);
+    box-shadow: var(--sombra-carta) var(--sombra-carta) 0 var(--color-tipo);
+}
+
+/* La carta a la que se llegó con un enlace (fichas.html#iguana) se resalta */
+.ficha:target .ficha__cara {
+    outline: 2px dashed var(--texto);
+    outline-offset: 0.5rem;
+}
+
+.ficha__imagen {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-bottom: 2px solid var(--color-tipo);
+}
+
+/* Esquinas de visor de cámara (igual que en las cartas del inicio) */
+.ficha__cara--frente::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0.625rem;
+    background:
+        linear-gradient(var(--texto), var(--texto)) top left / 1rem 2px,
+        linear-gradient(var(--texto), var(--texto)) top left / 2px 1rem,
+        linear-gradient(var(--texto), var(--texto)) top right / 1rem 2px,
+        linear-gradient(var(--texto), var(--texto)) top right / 2px 1rem,
+        linear-gradient(var(--texto), var(--texto)) bottom left / 1rem 2px,
+        linear-gradient(var(--texto), var(--texto)) bottom left / 2px 1rem,
+        linear-gradient(var(--texto), var(--texto)) bottom right / 1rem 2px,
+        linear-gradient(var(--texto), var(--texto)) bottom right / 2px 1rem;
+    background-origin: content-box;
+    background-clip: content-box;
+    background-repeat: no-repeat;
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+.ficha__texto {
+    display: grid;
+    justify-items: start;
+    gap: var(--esp-2);
+    padding: var(--esp-4);
+}
+
+.ficha__nombre {
+    font-family: var(--letra-titulo);
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.ficha__detalle {
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+/* Reverso: fondo de curvas, datos y el dato curioso */
+.ficha__cara--reverso {
+    display: grid;
+    align-content: start;
+    gap: var(--esp-4);
+    padding: var(--esp-5) var(--esp-4);
+    background: var(--tarjeta) url("../img/fondo-curvas.svg");
+}
+
+.ficha__reverso-titulo {
+    font-family: var(--letra-titulo);
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.ficha__datos {
+    display: grid;
+    gap: var(--esp-3);
+}
+
+.ficha__dato dt {
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.ficha__dato dd {
+    margin-top: var(--esp-1);
+    line-height: 1.4;
+}
+
+.sabia {
+    display: grid;
+    gap: var(--esp-2);
+    padding: var(--esp-4);
+    border: 1px dashed var(--linea-fuerte);
+    border-radius: var(--radio);
+    background: var(--tarjeta);
+}
+
+.sabia__rotulo {
+    color: var(--cereza-texto);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.sabia__texto {
+    color: #C9CEC4;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+/* Botón para voltear (lo muestra js/fichas.js) */
+.ficha__voltear {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    justify-self: start;
+    min-height: 2.75rem;
+    margin-top: var(--esp-2);
+    padding-inline: var(--esp-4);
+    border: 2px solid var(--texto);
+    border-radius: 999px;
+    background: var(--fondo);
+    box-shadow: 0 0.25rem 0 var(--texto);
+    color: var(--texto);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+        transform 120ms ease-out,
+        box-shadow 120ms ease-out;
+}
+
+/* Al tocarlo se hunde, igual que los botones grandes */
+.ficha__voltear:active {
+    transform: translateY(0.25rem);
+    box-shadow: 0 0 0 transparent;
+}
+
+.ficha__voltear::before {
+    content: "↻";
+    font-family: var(--letra-texto);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.ficha__voltear[aria-pressed="true"] {
+    border-color: var(--cereza);
+    box-shadow: 0 0.25rem 0 var(--cereza);
+    color: var(--cereza-texto);
+}
+
+/* Con JS: las dos caras en el mismo sitio y giro en 3D */
+.fichas--volteables .ficha__caras {
+    gap: 0;
+    transform-style: preserve-3d;
+    transition: transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.fichas--volteables .ficha__cara {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+}
+
+/* Al girar, la sombra quedaría al revés; se pone del otro lado para que
+   al voltear siga cayendo abajo a la derecha */
+.fichas--volteables .ficha__cara--reverso {
+    transform: rotateY(180deg);
+    box-shadow: calc(var(--sombra-carta) * -1) var(--sombra-carta) 0 var(--color-tipo);
+}
+
+.fichas--volteables .esta-volteada .ficha__caras {
+    transform: rotateY(180deg);
+}
+
+.fichas__vacio {
+    padding: var(--esp-6) var(--esp-4);
+    border: 1px dashed var(--linea-fuerte);
+    border-radius: var(--radio);
+    color: var(--texto-suave);
+    text-align: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .filtro-tipo:hover {
+        border-color: var(--cereza);
+    }
+}

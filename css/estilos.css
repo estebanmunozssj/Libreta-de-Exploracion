@@ -1,0 +1,1138 @@
+/* ===== LIBRETA DE CAMPO · ESTILOS GENERALES =====
+   Se escribe pensando primero en el celular; las pantallas
+   grandes se ajustan al final de cada sección con @media. */
+
+
+/* ===== VARIABLES =====
+   Todos los colores, letras y espacios salen de aquí.
+   Si mañana cambia un color, se cambia en un solo lugar. */
+
+:root {
+    /* Colores de fondo */
+    --fondo: #08090A;
+    --tarjeta: #101214;
+    --linea: #1B1F22;
+    --linea-fuerte: #2C322A;
+
+    /* Colores de texto */
+    --texto: #F2F4EC;
+    --texto-suave: #9BA39A;
+
+    /* Acentos: cereza = la página (botones, menú, alertas);
+       lima = solo lo que tiene que ver con naturaleza */
+    --lima: #B4FF00;
+    --cereza: #E0103A;
+    /* El cereza puro no se lee bien como letra sobre negro;
+       para textos se usa esta versión más clara */
+    --cereza-texto: #FF4D6A;
+    /* Sombra sólida de los botones rojos (el "canto" del botón) */
+    --cereza-sombra: #7A0820;
+    /* Oro = cartas de "cosa curiosa", las más raras de la colección */
+    --oro: #FFC21A;
+
+    /* Color de la carta según su tipo (cada carta cambia esta variable) */
+    --color-tipo: var(--linea-fuerte);
+    /* Sombra sólida de las cartas coleccionables */
+    --sombra-carta: 0.375rem;
+
+    /* Letras */
+    --letra-titulo: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    --letra-juego: "Press Start 2P", ui-monospace, monospace;
+    --letra-texto: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    /* Espacios (múltiplos de 4 px) */
+    --esp-1: 0.25rem;
+    --esp-2: 0.5rem;
+    --esp-3: 0.75rem;
+    --esp-4: 1rem;
+    --esp-5: 1.5rem;
+    --esp-6: 2rem;
+    --esp-7: 3rem;
+
+    /* Otros */
+    --ancho-maximo: 72rem;
+    --alto-encabezado: 4rem;
+    --radio: 0.5rem;
+    --transicion: 200ms ease;
+}
+
+
+/* ===== REINICIO =====
+   Quita las diferencias entre navegadores. */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Al saltar a un #ancla, que el menú fijo no tape el título */
+    scroll-padding-top: calc(var(--alto-encabezado) + var(--esp-4));
+    /* Sin el destello gris que pone el celular al tocar un enlace o botón */
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Botones y enlaces responden al toque al instante (sin esperar doble toque) */
+a,
+button,
+label {
+    touch-action: manipulation;
+}
+
+/* Dejar el dedo sobre un botón no selecciona su texto */
+button {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+figure,
+dl,
+dd {
+    margin: 0;
+}
+
+ul,
+ol {
+    margin: 0;
+    padding: 0;
+}
+
+img,
+svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+button,
+input,
+select {
+    font: inherit;
+    color: inherit;
+}
+
+/* Lo que tiene hidden se oculta siempre, aunque otra regla diga lo contrario */
+[hidden] {
+    display: none !important;
+}
+
+
+/* ===== BASE ===== */
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    /* Fondo: tapete de mesa de juego, una rejilla de puntos donde se
+       "ponen" las cartas. Las curvas de nivel quedan solo para el mapa
+       y el reverso de las fichas. */
+    background-color: var(--fondo);
+    background-image: radial-gradient(circle, rgb(242 244 236 / 0.09) 1px, transparent 1.5px);
+    background-size: 1.5rem 1.5rem;
+    color: var(--texto);
+    font-family: var(--letra-texto);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Resplandor rojo arriba y abajo.
+   Va en una capa fija aparte para que no se mueva al hacer scroll
+   (background-attachment: fixed falla en iPhone). */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(120% 55% at 50% 0%, rgb(224 16 58 / 0.30), transparent 70%),
+        radial-gradient(circle at 100% 0%, rgb(224 16 58 / 0.25), transparent 40%),
+        radial-gradient(circle at 0% 100%, rgb(224 16 58 / 0.14), transparent 45%);
+}
+
+a {
+    color: var(--cereza-texto);
+}
+
+/* Contorno visible al navegar con teclado (Tab) */
+:focus-visible {
+    outline: 2px solid var(--texto);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+/* Nombres científicos */
+i[lang="la"] {
+    font-style: italic;
+}
+
+
+/* Texto que solo leen los lectores de pantalla (no se ve, pero existe).
+   Ej.: los botones de radio de los filtros, que se ven como fichitas. */
+.solo-lector {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+
+/* ===== SALTAR AL CONTENIDO =====
+   Oculto hasta que alguien llega con Tab. */
+
+.saltar {
+    position: absolute;
+    top: var(--esp-2);
+    left: var(--esp-2);
+    z-index: 100;
+    padding: var(--esp-2) var(--esp-4);
+    background-color: var(--cereza);
+    color: #FFFFFF;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radio);
+    transform: translateY(-200%);
+    transition: transform var(--transicion);
+}
+
+.saltar:focus {
+    transform: translateY(0);
+}
+
+
+/* ===== BOTONES =====
+   Redondos y con "canto": una sombra sólida debajo que hace ver el botón
+   alto. Al tocarlo se hunde (baja y el canto desaparece), como uno de verdad.
+   Principal: rojo. Secundario: blanco. */
+
+.boton {
+    --canto: 0.3125rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--esp-2);
+    min-height: 3rem;
+    margin-bottom: var(--canto);
+    padding: 0 var(--esp-5);
+    border: 0;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+        background-color var(--transicion),
+        transform 120ms ease-out,
+        box-shadow 120ms ease-out;
+}
+
+.boton:active {
+    transform: translateY(var(--canto));
+    box-shadow: 0 0 0 transparent;
+}
+
+/* Flecha que se corre un poquito al pasar el mouse */
+.boton::after {
+    content: "→";
+    transition: transform var(--transicion);
+}
+
+.boton--principal {
+    background-color: var(--cereza);
+    box-shadow: 0 var(--canto) 0 var(--cereza-sombra);
+    color: #FFFFFF;
+}
+
+.boton--secundario {
+    background-color: var(--texto);
+    box-shadow: 0 var(--canto) 0 #8A9086;
+    color: var(--fondo);
+}
+
+
+/* ===== ALERTA =====
+   Etiqueta roja en letra de juego con un punto que parpadea. */
+
+.alerta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    padding: var(--esp-1) var(--esp-2);
+    background-color: var(--cereza);
+    color: #FFFFFF;
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.8;
+    text-transform: uppercase;
+    border-radius: 0.25rem;
+}
+
+.alerta__punto {
+    width: 0.375rem;
+    height: 0.375rem;
+    background-color: #FFFFFF;
+    border-radius: 50%;
+    animation: parpadear 1.6s ease-in-out infinite;
+}
+
+@keyframes parpadear {
+    50% {
+        opacity: 0.2;
+    }
+}
+
+
+/* ===== RÓTULOS Y TÍTULOS DE SECCIÓN =====
+   El rótulo es la etiquetita "// ALGO" que va encima de cada título.
+   Rojo para lo de la página, verde para lo de naturaleza. */
+
+.rotulo {
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.8;
+    text-transform: uppercase;
+}
+
+.rotulo::before {
+    content: "// ";
+}
+
+.rotulo--alerta {
+    color: var(--cereza-texto);
+}
+
+.rotulo--naturaleza {
+    color: var(--lima);
+}
+
+.titulo-seccion {
+    margin-top: var(--esp-3);
+    font-family: var(--letra-titulo);
+    font-size: clamp(2.5rem, 11vw, 4.5rem);
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
+}
+
+
+/* ===== ETIQUETAS DE TIPO =====
+   Dicen qué es cada hallazgo. Se usan en el inicio y en las fichas.
+   Verde solo para plantas; rojo para animales. */
+
+.tipo {
+    display: inline-block;
+    padding: var(--esp-1) var(--esp-2);
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.tipo--planta {
+    color: var(--lima);
+}
+
+.tipo--animal {
+    border-color: var(--cereza);
+    background: var(--cereza);
+    color: #FFFFFF;
+}
+
+.tipo--lugar {
+    color: var(--texto);
+}
+
+.tipo--curiosa {
+    color: var(--oro);
+}
+
+
+/* Cada carta toma el color de su tipo: verde planta, rojo animal,
+   blanco lugar y oro cosa curiosa. Lo usan las cartas del inicio,
+   y las fichas. */
+.carta:has(.tipo--planta),
+.ficha[data-tipo="planta"] {
+    --color-tipo: var(--lima);
+}
+
+.carta:has(.tipo--animal),
+.ficha[data-tipo="animal"] {
+    --color-tipo: var(--cereza);
+}
+
+.carta:has(.tipo--lugar),
+.ficha[data-tipo="lugar"] {
+    --color-tipo: var(--texto);
+}
+
+.carta:has(.tipo--curiosa),
+.ficha[data-tipo="curiosa"] {
+    --color-tipo: var(--oro);
+}
+
+
+/* ===== VACÍO =====
+   Lo que se ve mientras el blog está en blanco: cartas boca abajo
+   con "?" y un mensaje que anuncia la primera salida.
+   Se usa en Recién encontrado, en el diario y en Hallazgos. */
+
+.vacio {
+    display: grid;
+    justify-items: start;
+    gap: var(--esp-4);
+    max-width: 36rem;
+    padding: var(--esp-6) var(--esp-5);
+    border: 2px dashed var(--linea-fuerte);
+    border-radius: 0.875rem;
+    background: rgb(16 18 20 / 0.7);
+}
+
+.vacio__cartas {
+    display: flex;
+    margin-bottom: var(--esp-2);
+    padding-left: var(--esp-3);
+}
+
+/* Reverso de carta: rayitas en diagonal y el "?" en el centro */
+.vacio__carta {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 4.75rem;
+    margin-left: calc(var(--esp-3) * -1);
+    border: 2px solid var(--color-tipo);
+    border-radius: 0.5rem;
+    background:
+        repeating-linear-gradient(45deg, rgb(242 244 236 / 0.05) 0 6px, transparent 6px 12px),
+        var(--tarjeta);
+    box-shadow: 0.1875rem 0.1875rem 0 var(--color-tipo);
+    color: var(--color-tipo);
+    font-family: var(--letra-juego);
+    font-size: 1rem;
+    rotate: -8deg;
+    animation: flotar 3s ease-in-out infinite alternate;
+}
+
+.vacio__carta--planta {
+    --color-tipo: var(--lima);
+}
+
+.vacio__carta--animal {
+    --color-tipo: var(--cereza);
+    rotate: 2deg;
+    animation-delay: -1s;
+}
+
+.vacio__carta--curiosa {
+    --color-tipo: var(--oro);
+    rotate: 10deg;
+    animation-delay: -2s;
+}
+
+@keyframes flotar {
+    to {
+        translate: 0 -0.375rem;
+    }
+}
+
+/* En el diario: una hoja rayada en vez de cartas */
+.vacio__hoja {
+    width: 4rem;
+    height: 5rem;
+    margin-bottom: var(--esp-2);
+    border: 2px solid var(--texto);
+    border-radius: 0.375rem;
+    background:
+        linear-gradient(90deg, transparent 0.75rem, rgb(224 16 58 / 0.7) 0.75rem 0.875rem, transparent 0.875rem),
+        repeating-linear-gradient(transparent 0 0.6rem, rgb(242 244 236 / 0.18) 0.6rem 0.6875rem),
+        var(--tarjeta);
+    box-shadow: 0.1875rem 0.1875rem 0 var(--texto);
+    rotate: -4deg;
+}
+
+.vacio__titulo {
+    font-family: var(--letra-titulo);
+    font-size: clamp(1.75rem, 7vw, 2.5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    text-transform: uppercase;
+}
+
+.vacio__texto {
+    max-width: 40ch;
+    color: var(--texto-suave);
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+.vacio__texto strong {
+    color: var(--texto);
+    font-weight: 600;
+}
+
+
+/* ===== ENCABEZADO =====
+   Barra fija arriba, semitransparente, con desenfoque detrás. */
+
+.encabezado {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    /* En iPhone con notch, el contenido no queda debajo de la cámara */
+    padding-top: env(safe-area-inset-top, 0px);
+    background-color: rgb(8 9 10 / 0.85);
+    border-bottom: 1px solid var(--linea);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.encabezado__contenido {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+    max-width: var(--ancho-maximo);
+    min-height: var(--alto-encabezado);
+    margin-inline: auto;
+    padding-inline: var(--esp-4);
+}
+
+
+/* Barra roja de progreso: crece de izquierda a derecha al bajar.
+   Usa animación ligada al scroll (solo CSS); donde no existe, no aparece. */
+@supports (animation-timeline: scroll()) {
+    .encabezado::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        bottom: -1px;
+        left: 0;
+        height: 3px;
+        background: var(--cereza);
+        box-shadow: 0 0 12px var(--cereza);
+        transform-origin: left;
+        animation: progreso-lectura linear both;
+        animation-timeline: scroll(root);
+    }
+}
+
+@keyframes progreso-lectura {
+    from {
+        transform: scaleX(0);
+    }
+
+    to {
+        transform: scaleX(1);
+    }
+}
+
+
+/* ===== MARCA ===== */
+
+.marca {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-3);
+    min-height: 2.75rem;
+    color: var(--texto);
+    text-decoration: none;
+}
+
+/* Punto rojo que "respira", como la luz de grabar de una cámara */
+.marca__punto {
+    width: 0.625rem;
+    height: 0.625rem;
+    flex-shrink: 0;
+    background-color: var(--cereza);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--cereza);
+    animation: respirar 2.4s ease-in-out infinite;
+}
+
+.marca__texto {
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+    /* En una sola línea aunque al lado estén los dos botones */
+    white-space: nowrap;
+}
+
+@keyframes respirar {
+    50% {
+        opacity: 0.35;
+    }
+}
+
+
+/* ===== BOTÓN DE DÍA Y NOCHE =====
+   Muestra el momento actual: luna de noche, sol de día. */
+
+.encabezado__acciones {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+}
+
+.momento {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    background-color: transparent;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    cursor: pointer;
+    transition: border-color var(--transicion);
+}
+
+.momento__icono::before {
+    content: "☾";
+    color: var(--texto);
+    font-size: 1.125rem;
+    line-height: 1;
+}
+
+[data-momento="dia"] .momento__icono::before {
+    content: "☀";
+    color: #FFD23F;
+}
+
+
+/* ===== MENÚ =====
+   En celular: botón que abre un panel debajo del encabezado.
+   En computador: enlaces en fila. */
+
+.menu__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-1) var(--esp-4);
+    list-style: none;
+}
+
+.menu__enlace {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--transicion);
+}
+
+/* Página en la que está: blanca con una barra pixelada roja debajo */
+.menu__enlace[aria-current="page"] {
+    color: var(--texto);
+}
+
+.menu__enlace[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0.5rem;
+    width: 100%;
+    height: 3px;
+    background-image: linear-gradient(90deg, var(--cereza) 50%, transparent 50%);
+    background-size: 6px 3px;
+}
+
+/* Botón de celular: icono de tres rayas + MENÚ en letra de juego */
+.menu__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: 2.75rem;
+    padding: 0 var(--esp-3);
+    background-color: transparent;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    cursor: pointer;
+    transition: border-color var(--transicion);
+}
+
+.menu__boton-texto {
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+/* Las tres rayas: la del medio es el span, las otras dos son ::before y ::after */
+.menu__icono {
+    position: relative;
+    width: 1rem;
+    height: 2px;
+    background-color: var(--cereza-texto);
+    transition: background-color var(--transicion);
+}
+
+.menu__icono::before,
+.menu__icono::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--cereza-texto);
+    transition: transform var(--transicion);
+}
+
+.menu__icono::before {
+    transform: translateY(-5px);
+}
+
+.menu__icono::after {
+    transform: translateY(5px);
+}
+
+/* Abierto: borde rojo y las rayas se cruzan en una X */
+.menu__boton[aria-expanded="true"] {
+    border-color: var(--cereza);
+}
+
+.menu__boton[aria-expanded="true"] .menu__icono {
+    background-color: transparent;
+}
+
+.menu__boton[aria-expanded="true"] .menu__icono::before {
+    transform: rotate(45deg);
+}
+
+.menu__boton[aria-expanded="true"] .menu__icono::after {
+    transform: rotate(-45deg);
+}
+
+/* Celular con JS: la lista se vuelve un panel que baja.
+   Sin JS la clase no existe y los enlaces se ven normales. */
+@media (max-width: 47.99rem) {
+    .menu--plegable .menu__lista {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        gap: 0;
+        padding: var(--esp-2) var(--esp-4) var(--esp-5);
+        background-color: var(--fondo);
+        border-bottom: 1px solid var(--linea);
+        counter-reset: enlace;
+        /* Cerrado: escondido arriba y sin poder tocarlo */
+        visibility: hidden;
+        opacity: 0;
+        transform: translateY(-0.5rem);
+        transition:
+            opacity var(--transicion),
+            transform var(--transicion),
+            visibility 0s linear 200ms;
+    }
+
+    .menu--plegable.esta-abierto .menu__lista {
+        visibility: visible;
+        opacity: 1;
+        transform: translateY(0);
+        transition:
+            opacity var(--transicion),
+            transform var(--transicion);
+    }
+
+    .menu--plegable .menu__enlace {
+        gap: var(--esp-4);
+        min-height: 3.25rem;
+        font-family: var(--letra-titulo);
+        font-size: 2rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--linea);
+        counter-increment: enlace;
+    }
+
+    /* Número 01, 02, 03 en letra de juego antes de cada enlace */
+    .menu--plegable .menu__enlace::before {
+        content: counter(enlace, decimal-leading-zero);
+        font-family: var(--letra-juego);
+        font-size: 0.625rem;
+        font-weight: 400;
+        color: var(--cereza-texto);
+    }
+
+    .menu--plegable .menu__enlace[aria-current="page"]::after {
+        display: none;
+    }
+}
+
+/* Computador y tableta: no hace falta el botón */
+@media (min-width: 48rem) {
+    .encabezado__contenido {
+        padding-inline: var(--esp-6);
+    }
+
+    .marca__texto {
+        font-size: 0.75rem;
+    }
+
+    .menu__boton {
+        display: none;
+    }
+
+    .menu__lista {
+        gap: var(--esp-6);
+    }
+
+    .encabezado__acciones {
+        gap: var(--esp-5);
+    }
+}
+
+/* Solo con mouse: el hover no se queda "pegado" en pantallas táctiles */
+@media (hover: hover) and (pointer: fine) {
+    .menu__enlace:hover {
+        color: var(--texto);
+    }
+
+    .menu__boton:hover,
+    .momento:hover {
+        border-color: var(--cereza);
+    }
+
+    .boton--principal:hover {
+        background-color: #F5163F;
+    }
+
+    .boton--secundario:hover {
+        background-color: #FFFFFF;
+    }
+
+    .boton:hover::after {
+        transform: translateX(3px);
+    }
+}
+
+/* ===== PIE DE PÁGINA =====
+   Igual en todas las páginas. Celular: todo en una columna.
+   Computador: frase a la izquierda y accesos a la derecha. */
+
+.pie {
+    padding: var(--esp-7) var(--esp-4) calc(var(--esp-6) + env(safe-area-inset-bottom, 0px));
+}
+
+.pie__contenido {
+    display: grid;
+    gap: var(--esp-5);
+    max-width: var(--ancho-maximo);
+    margin-inline: auto;
+}
+
+/* Loma con la cruz y el sendero que llega hasta ella */
+.pie__dibujo {
+    width: min(100%, 26rem);
+}
+
+.pie__loma {
+    fill: none;
+    stroke: #4A5148;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.pie__sendero {
+    fill: none;
+    stroke: var(--lima);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+    stroke-linecap: round;
+    opacity: 0.8;
+}
+
+.pie__cruz {
+    fill: none;
+    stroke: var(--texto);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+}
+
+.pie__fin {
+    fill: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 8px;
+}
+
+.pie__frase {
+    font-family: var(--letra-titulo);
+    font-size: clamp(3rem, 14vw, 5.5rem);
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
+}
+
+.pie__resalte {
+    display: block;
+    color: var(--cereza-texto);
+}
+
+.pie__texto {
+    max-width: 40ch;
+    color: #C9CEC4;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+}
+
+/* Accesos rápidos: botones de letra de juego, fáciles de tocar */
+.pie__lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    list-style: none;
+}
+
+.pie__enlace {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: var(--esp-4);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 0.25rem;
+    color: var(--texto);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: border-color var(--transicion);
+}
+
+/* Coordenadas, firma y volver arriba */
+.pie__base {
+    display: grid;
+    justify-items: start;
+    gap: var(--esp-3);
+    padding-top: var(--esp-5);
+    border-top: 1px dashed var(--linea-fuerte);
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+}
+
+.pie__coordenadas {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+/* Punto rojo, el mismo de la marca */
+.pie__coordenadas::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--cereza);
+    animation: respirar 2.4s ease-in-out infinite;
+}
+
+/* Firma: "Hecho por (iguana) Esteban Muñoz", igual que en Mundos en Lienzos */
+.pie__autor {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: 2.75rem;
+    padding: 0 0.875rem 0 0.375rem;
+    border-radius: 999px;
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+    text-decoration: none;
+    transition: background-color var(--transicion);
+}
+
+.pie__autor strong {
+    color: var(--texto);
+    font-weight: 600;
+}
+
+/* Círculo oscuro con la iguana adentro */
+.pie__insignia {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: #0A0A12;
+    box-shadow: 0 0 0 2px rgb(180 255 0 / 0.35);
+    transition:
+        transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        box-shadow 250ms ease;
+}
+
+.pie__iguana {
+    width: 1.4375rem;
+    height: auto;
+    margin-left: 1px;
+    overflow: visible;
+}
+
+/* La iguana parpadea cada 5 segundos, como en el portafolio */
+.pie__iguana-parpado {
+    transform-box: fill-box;
+    transform-origin: top;
+    transform: scaleY(0);
+    animation: iguana-parpadeo 5s infinite;
+}
+
+@keyframes iguana-parpadeo {
+    0%,
+    92%,
+    100% {
+        transform: scaleY(0);
+    }
+
+    96% {
+        transform: scaleY(1);
+    }
+}
+
+.pie__subir {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: 2.75rem;
+    color: var(--cereza-texto);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.pie__subir::after {
+    content: "↑";
+    font-family: var(--letra-texto);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Tableta: coordenadas, firma y subir en una sola fila */
+@media (min-width: 48rem) {
+    .pie {
+        padding-inline: var(--esp-6);
+    }
+
+    .pie__base {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+    }
+}
+
+/* Computador: frase a la izquierda, accesos abajo a la derecha */
+@media (min-width: 64rem) {
+    .pie__contenido {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "dibujo dibujo"
+            "frase menu"
+            "texto menu"
+            "base base";
+        column-gap: var(--esp-7);
+    }
+
+    .pie__dibujo {
+        grid-area: dibujo;
+    }
+
+    .pie__frase {
+        grid-area: frase;
+    }
+
+    .pie__texto {
+        grid-area: texto;
+    }
+
+    .pie__menu {
+        grid-area: menu;
+        align-self: end;
+    }
+
+    .pie__base {
+        grid-area: base;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .pie__enlace:hover {
+        border-color: var(--cereza);
+    }
+
+    .pie__autor:hover {
+        background: rgb(242 244 236 / 0.08);
+    }
+
+    .pie__autor:hover .pie__insignia {
+        transform: rotate(-10deg) scale(1.1);
+        box-shadow: 0 0 0 2px var(--lima);
+    }
+
+    .pie__subir:hover {
+        color: var(--texto);
+    }
+}
+
+
+/* ===== SCROLL SUAVE (LENIS) Y CAMBIO ENTRE PÁGINAS =====
+   Lenis suaviza la rueda del mouse en computador (js/movimiento.js).
+   En el celular el scroll sigue siendo el normal del teléfono. */
+
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+/* Al pasar de una página a otra, la foto viaja a su sitio nuevo
+   (View Transitions). Navegadores sin soporte cambian de página normal. */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-group(*) {
+    animation-duration: 450ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+
+/* Quien pidió menos movimiento en su teléfono no ve animaciones */
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

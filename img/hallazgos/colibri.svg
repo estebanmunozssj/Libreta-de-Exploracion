@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <title>Dibujo de un colibrí volando junto a una heliconia</title>
+  <rect width="400" height="300" fill="#101214"/>
+  <g fill="none" stroke="#1B1F22" stroke-width="1.2"><path d="M-10 40C80 10 160 60 240 30S360 0 420 35" /><path d="M-10 74C80 44 160 94 240 64S360 34 420 69" /><path d="M-10 108C80 78 160 128 240 98S360 68 420 103" /><path d="M-10 142C80 112 160 162 240 132S360 102 420 137" /><path d="M-10 176C80 146 160 196 240 166S360 136 420 171" /><path d="M-10 210C80 180 160 230 240 200S360 170 420 205" /><path d="M-10 244C80 214 160 264 240 234S360 204 420 239" /><path d="M-10 278C80 248 160 298 240 268S360 238 420 273" /><path d="M-10 312C80 282 160 332 240 302S360 272 420 307" /></g>
+  <circle cx="300" cy="80" r="48" fill="#E0103A" opacity=".85"/>
+  <path d="M110 300C112 240 104 190 112 150" stroke="#4E7300" stroke-width="5" fill="none"/>
+  <g fill="#E0103A" stroke="#7A0A20" stroke-width="1">
+    <path d="M112 160L150 150L120 176Z"/><path d="M112 190L74 180L104 206Z"/><path d="M112 220L150 210L120 236Z"/>
+  </g>
+  <g fill="#FFD23F"><path d="M146 151l4 -1l-3 4z"/><path d="M78 181l-4 -1l3 4z"/><path d="M146 211l4 -1l-3 4z"/></g>
+  <g transform="translate(228 150)">
+    <ellipse cx="0" cy="0" rx="26" ry="13" fill="#00C2A8" transform="rotate(-18)"/>
+    <path d="M18 -6C30 -4 40 2 46 10C34 8 24 6 16 2Z" fill="#008C7A"/>
+    <circle cx="-22" cy="-12" r="10" fill="#00C2A8"/>
+    <path d="M-30 -14L-78 -4L-30 -9Z" fill="#111214"/>
+    <circle cx="-24" cy="-14" r="2.2" fill="#08090A"/>
+    <path d="M-12 2C-6 10 4 12 12 8" stroke="#E0103A" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="2" cy="-30" rx="30" ry="9" fill="#9BE7DC" opacity=".55" transform="rotate(-30 2 -30)"/>
+    <ellipse cx="10" cy="-26" rx="26" ry="7" fill="#9BE7DC" opacity=".35" transform="rotate(-10 10 -26)"/>
+  </g>
+</svg>

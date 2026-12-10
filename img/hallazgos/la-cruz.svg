@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <title>Dibujo de una loma con una cruz blanca en la punta</title>
+  <rect width="400" height="300" fill="#101214"/>
+  <g fill="none" stroke="#1B1F22" stroke-width="1.2"><path d="M-10 40C80 10 160 60 240 30S360 0 420 35" /><path d="M-10 74C80 44 160 94 240 64S360 34 420 69" /><path d="M-10 108C80 78 160 128 240 98S360 68 420 103" /><path d="M-10 142C80 112 160 162 240 132S360 102 420 137" /><path d="M-10 176C80 146 160 196 240 166S360 136 420 171" /><path d="M-10 210C80 180 160 230 240 200S360 170 420 205" /><path d="M-10 244C80 214 160 264 240 234S360 204 420 239" /><path d="M-10 278C80 248 160 298 240 268S360 238 420 273" /><path d="M-10 312C80 282 160 332 240 302S360 272 420 307" /></g>
+  <circle cx="300" cy="80" r="50" fill="#E0103A" opacity=".85"/>
+  <path d="M0 230L90 160L170 120L230 150L300 110L400 170V300H0Z" fill="#17191B" stroke="#3A2A30" stroke-width="2"/>
+  <g fill="none" stroke="#2A1F24" stroke-width="1.5"><path d="M0 250L90 182L170 144L230 172L300 134L400 192"/><path d="M0 270L90 204L170 168L230 194L300 158L400 214"/></g>
+  <path d="M170 120V84M159 95H181" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 300C80 260 120 240 170 230" stroke="#F2F4EC" stroke-width="2" stroke-dasharray="6 6" fill="none" opacity=".6"/>
+</svg>

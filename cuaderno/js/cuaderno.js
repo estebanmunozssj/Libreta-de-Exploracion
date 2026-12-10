@@ -1,0 +1,942 @@
+/* ===== EL CUADERNO: PANTALLAS =====
+   Une todo: muestra la pantalla que toca, llena los formularios
+   y guarda cada cambio apenas se escribe (no hay botón "Guardar").
+   Las pantallas van por la dirección (#/salida/abc), así el botón
+   "atrás" del celular funciona como uno espera:
+   #/                 inicio, la lista de salidas
+   #/salida/ID        una salida
+   #/hallazgo/ID      un hallazgo
+   #/dibujo/ID        el recuadro para dibujar ese hallazgo */
+
+import * as guardado from './guardado.js';
+import { pedirUbicacion, textoPunto, enlaceMaps, buscarClima } from './ubicacion.js';
+import { reducirFoto } from './fotos.js';
+import { crearSvg } from './dibujo-svg.js';
+import { abrirEditor } from './dibujo.js';
+import { avisar, confirmar, pedirClave } from './avisos.js';
+import { guardarCopia, recuperarCopia } from './copia.js';
+import * as blog from './publicar.js';
+
+const pantallas = {};
+document.querySelectorAll('[data-pantalla]').forEach((pantalla) => {
+    pantallas[pantalla.dataset.pantalla] = pantalla;
+});
+
+const tituloBarra = document.querySelector('[data-barra-titulo]');
+const botonVolver = document.querySelector('[data-accion="volver"]');
+const formSalida = document.querySelector('[data-formulario="salida"]');
+const formHallazgo = document.querySelector('[data-formulario="hallazgo"]');
+
+// Lo que está abierto ahora
+let salida = null;
+let hallazgo = null;
+let padre = '#/';
+
+
+/* ===== AYUDANTES ===== */
+
+function hoy() {
+    const fecha = new Date();
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+    const dia = String(fecha.getDate()).padStart(2, '0');
+    return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
+function horaActual() {
+    return new Date().toTimeString().slice(0, 5);
+}
+
+// "2026-12-09" → "mié 9 dic"
+function fechaCorta(texto) {
+    if (!texto) {
+        return 'Sin fecha';
+    }
+    const [anio, mes, dia] = texto.split('-').map(Number);
+    return new Date(anio, mes - 1, dia)
+        .toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' })
+        .replace(/\./g, '');
+}
+
+function plural(cantidad, una, varias) {
+    return `${cantidad} ${cantidad === 1 ? una : varias}`;
+}
+
+// Las fotos se muestran con direcciones temporales (blob:);
+// al cambiar de pantalla se sueltan para no llenar la memoria
+let direcciones = [];
+
+function direccionDe(blob) {
+    const direccion = URL.createObjectURL(blob);
+    direcciones.push(direccion);
+    return direccion;
+}
+
+function soltarDirecciones() {
+    direcciones.forEach((direccion) => URL.revokeObjectURL(direccion));
+    direcciones = [];
+}
+
+// Guarda un rato después de la última tecla (no en cada letra)
+function guardarLuego(guardar) {
+    let espera = null;
+    return () => {
+        clearTimeout(espera);
+        espera = setTimeout(guardar, 400);
+    };
+}
+
+
+/* ===== CAMBIAR DE PANTALLA ===== */
+
+function mostrar(nombre, titulo, volverA) {
+    Object.entries(pantallas).forEach(([clave, pantalla]) => {
+        pantalla.hidden = clave !== nombre;
+    });
+
+    tituloBarra.textContent = titulo;
+    padre = volverA;
+    botonVolver.hidden = !volverA;
+    document.documentElement.classList.toggle('editor-abierto', nombre === 'dibujo');
+}
+
+// Para saber si "volver" puede usar el atrás del navegador
+let pasos = 0;
+
+window.addEventListener('hashchange', () => {
+    pasos += 1;
+    abrirRuta();
+});
+
+// Cambia de pantalla sin dejar la anterior en el historial
+// (por ejemplo después de borrar algo: no se puede volver a ello)
+function reemplazar(direccion) {
+    pasos -= 1;
+    location.replace(direccion);
+}
+
+botonVolver.addEventListener('click', () => {
+    if (pasos > 0) {
+        pasos -= 2;
+        history.back();
+    } else {
+        reemplazar(padre);
+    }
+});
+
+async function abrirRuta() {
+    soltarDirecciones();
+    const [ruta, id] = location.hash.replace(/^#\/?/, '').split('/');
+
+    try {
+        if (ruta === 'salida' && id) {
+            await abrirSalida(id);
+        } else if (ruta === 'hallazgo' && id) {
+            await abrirHallazgo(id);
+        } else if (ruta === 'dibujo' && id) {
+            await abrirDibujo(id);
+        } else {
+            await abrirInicio();
+        }
+    } catch (error) {
+        // Si lo que se buscaba ya no existe (lo borré), vuelve al inicio
+        console.error(error);
+        reemplazar('#/');
+    }
+
+    window.scrollTo(0, 0);
+}
+
+
+/* ===== INICIO ===== */
+
+const listaSalidas = document.querySelector('[data-lista-salidas]');
+const salidasVacio = document.querySelector('[data-salidas-vacio]');
+
+async function abrirInicio() {
+    mostrar('inicio', 'El cuaderno', null);
+
+    const salidas = await guardado.todos('salidas');
+    const hallazgos = await guardado.todos('hallazgos');
+
+    // La más reciente arriba
+    salidas.sort((a, b) => (b.fecha + b.creada).localeCompare(a.fecha + a.creada));
+
+    listaSalidas.replaceChildren(...salidas.map((cada) => {
+        const cuantos = hallazgos.filter((h) => h.salidaId === cada.id).length;
+
+        const item = document.createElement('li');
+        const enlace = document.createElement('a');
+        enlace.className = 'renglon';
+        enlace.href = `#/salida/${cada.id}`;
+
+        const texto = document.createElement('span');
+        texto.className = 'renglon__texto';
+
+        const nombre = document.createElement('span');
+        nombre.className = 'renglon__nombre';
+        nombre.textContent = cada.nombre || 'Salida sin nombre';
+
+        const detalle = document.createElement('span');
+        detalle.className = 'renglon__detalle';
+        detalle.textContent = `${fechaCorta(cada.fecha)} · ${plural(cuantos, 'hallazgo', 'hallazgos')}`;
+
+        const flecha = document.createElement('span');
+        flecha.className = 'renglon__flecha';
+        flecha.setAttribute('aria-hidden', 'true');
+        flecha.textContent = '→';
+
+        texto.append(nombre, detalle);
+        enlace.append(texto, flecha);
+        item.append(enlace);
+        return item;
+    }));
+
+    salidasVacio.hidden = salidas.length > 0;
+    mostrarEspacio();
+}
+
+document.querySelector('[data-accion="nueva-salida"]').addEventListener('click', async () => {
+    const salidas = await guardado.todos('salidas');
+    const numero = salidas.reduce((mayor, cada) => Math.max(mayor, cada.numero || 0), 0) + 1;
+
+    const nueva = await guardado.guardar('salidas', {
+        id: guardado.nuevoId(),
+        numero,
+        nombre: `Salida ${numero}`,
+        fecha: hoy(),
+        horaSalida: horaActual(),
+        horaRegreso: '',
+        partida: null,
+        nombrePartida: '',
+        esconderPartida: true,
+        destino: null,
+        nombreDestino: '',
+        clima: null,
+        diario: '',
+        creada: Date.now()
+    });
+
+    // Es lo primero que se guarda: se pide que el navegador no lo borre
+    guardado.pedirQueNoSeBorre();
+    location.hash = `#/salida/${nueva.id}`;
+});
+
+const textoEspacio = document.querySelector('[data-espacio]');
+
+async function mostrarEspacio() {
+    const megas = await guardado.espacioUsado();
+    textoEspacio.textContent = megas === null ? '' : `Ocupa ${megas.toFixed(1)} MB en este celular.`;
+}
+
+document.querySelector('[data-accion="guardar-copia"]').addEventListener('click', async () => {
+    try {
+        await guardarCopia();
+    } catch (error) {
+        if (error.name !== 'AbortError') {
+            avisar('No se pudo guardar la copia');
+        }
+    }
+});
+
+document.querySelector('[data-recuperar-copia]').addEventListener('change', async (evento) => {
+    const archivo = evento.target.files[0];
+    evento.target.value = '';
+    if (!archivo) {
+        return;
+    }
+
+    const seguir = await confirmar('Lo que haya en la copia se agrega a este celular. Si algo ya existe, queda la versión de la copia.', 'Recuperar');
+    if (!seguir) {
+        return;
+    }
+
+    try {
+        const cuantas = await recuperarCopia(archivo);
+        avisar(`Listo: ${plural(cuantas, 'salida recuperada', 'salidas recuperadas')}`);
+        abrirInicio();
+    } catch (error) {
+        avisar('Ese archivo no es una copia del cuaderno');
+    }
+});
+
+
+/* ===== PUNTOS DEL MAPA =====
+   Muestra lo que dijo el GPS en un bloque [data-lugar]. */
+
+function pintarPunto(bloque, punto, buscando) {
+    const texto = bloque.querySelector('[data-punto-texto]');
+    const mapa = bloque.querySelector('[data-punto-mapa]');
+
+    if (buscando) {
+        texto.textContent = 'Buscando la ubicación…';
+        texto.dataset.estado = 'buscando';
+        mapa.hidden = true;
+        return;
+    }
+
+    if (!punto) {
+        texto.textContent = 'Todavía sin marcar';
+        texto.dataset.estado = 'vacio';
+        mapa.hidden = true;
+        return;
+    }
+
+    texto.textContent = textoPunto(punto);
+    texto.dataset.estado = 'listo';
+    mapa.href = enlaceMaps(punto);
+    mapa.hidden = false;
+}
+
+// Pide el GPS y lo deja en objeto[campo]; devuelve true si lo logró
+async function marcarPunto(bloque, objeto, campo, almacen) {
+    const anterior = objeto[campo];
+    pintarPunto(bloque, null, true);
+
+    try {
+        objeto[campo] = await pedirUbicacion();
+        await guardado.guardar(almacen, objeto);
+        avisar(`Ubicación guardada (±${objeto[campo].precision} m)`);
+        pintarPunto(bloque, objeto[campo]);
+        return true;
+    } catch (error) {
+        avisar(error.message);
+        pintarPunto(bloque, anterior);
+        return false;
+    }
+}
+
+
+/* ===== UNA SALIDA ===== */
+
+const listaHallazgos = document.querySelector('[data-lista-hallazgos]');
+const hallazgosVacio = document.querySelector('[data-hallazgos-vacio]');
+const cuentaHallazgos = document.querySelector('[data-cuenta-hallazgos]');
+const textoClima = document.querySelector('[data-clima]');
+const botonClima = document.querySelector('[data-accion="buscar-clima"]');
+const bloquePartida = formSalida.querySelector('[data-lugar="partida"]');
+const bloqueDestino = formSalida.querySelector('[data-lugar="destino"]');
+
+const CAMPOS_SALIDA = ['nombre', 'fecha', 'horaSalida', 'horaRegreso', 'nombrePartida', 'nombreDestino', 'diario'];
+
+async function abrirSalida(id) {
+    salida = await guardado.leer('salidas', id);
+    if (!salida) {
+        throw new Error('No existe esa salida');
+    }
+
+    mostrar('salida', salida.nombre || 'Salida', '#/');
+
+    CAMPOS_SALIDA.forEach((campo) => {
+        formSalida.elements[campo].value = salida[campo] || '';
+    });
+    formSalida.elements.esconderPartida.checked = salida.esconderPartida;
+
+    pintarPunto(bloquePartida, salida.partida);
+    pintarPunto(bloqueDestino, salida.destino);
+    pintarClima();
+    await pintarHallazgos();
+    pintarPublicacion();
+
+    // Si hay señal y punto pero falta el clima, se busca solo
+    if (!salida.clima && navigator.onLine && (salida.partida || salida.destino)) {
+        llenarClima(false);
+    }
+}
+
+const guardarSalida = guardarLuego(async () => {
+    await guardado.guardar('salidas', salida);
+    tituloBarra.textContent = salida.nombre || 'Salida';
+    pintarPublicacion();
+});
+
+formSalida.addEventListener('input', () => {
+    CAMPOS_SALIDA.forEach((campo) => {
+        salida[campo] = formSalida.elements[campo].value;
+    });
+    salida.esconderPartida = formSalida.elements.esconderPartida.checked;
+    guardarSalida();
+});
+
+// Los formularios no se envían: todo se guarda solo
+formSalida.addEventListener('submit', (evento) => evento.preventDefault());
+formHallazgo.addEventListener('submit', (evento) => evento.preventDefault());
+
+bloquePartida.querySelector('[data-accion="marcar-punto"]').addEventListener('click', async () => {
+    const listo = await marcarPunto(bloquePartida, salida, 'partida', 'salidas');
+
+    // Al marcar la salida se pone también la hora, si no estaba
+    if (listo && !salida.horaSalida) {
+        salida.horaSalida = horaActual();
+        formSalida.elements.horaSalida.value = salida.horaSalida;
+        await guardado.guardar('salidas', salida);
+    }
+    if (listo && !salida.clima && navigator.onLine) {
+        llenarClima(false);
+    }
+});
+
+bloqueDestino.querySelector('[data-accion="marcar-punto"]').addEventListener('click', () => {
+    marcarPunto(bloqueDestino, salida, 'destino', 'salidas');
+});
+
+
+/* ===== CLIMA ===== */
+
+function pintarClima() {
+    if (salida.clima) {
+        const { temperatura, descripcion, hora } = salida.clima;
+        textoClima.textContent = `${temperatura} °C · ${descripcion} (a las ${hora})`;
+        textoClima.dataset.lleno = '';
+        botonClima.textContent = 'Buscar otra vez';
+    } else {
+        textoClima.textContent = 'Se llena solo cuando haya señal y un punto marcado.';
+        delete textoClima.dataset.lleno;
+        botonClima.textContent = 'Buscar el clima';
+    }
+}
+
+async function llenarClima(avisarErrores) {
+    const punto = salida.partida || salida.destino;
+
+    if (!punto) {
+        if (avisarErrores) {
+            avisar('Primero marque de dónde salió');
+        }
+        return;
+    }
+    if (!navigator.onLine) {
+        if (avisarErrores) {
+            avisar('Sin señal: búsquelo cuando vuelva');
+        }
+        return;
+    }
+
+    const esta = salida;
+    botonClima.disabled = true;
+
+    try {
+        esta.clima = await buscarClima(punto, esta.fecha || hoy(), esta.horaSalida);
+        await guardado.guardar('salidas', esta);
+        if (salida === esta) {
+            pintarClima();
+        }
+    } catch (error) {
+        if (avisarErrores) {
+            avisar('No se pudo traer el clima');
+        }
+    } finally {
+        botonClima.disabled = false;
+    }
+}
+
+botonClima.addEventListener('click', () => llenarClima(true));
+
+
+/* ===== HALLAZGOS DE LA SALIDA ===== */
+
+async function pintarHallazgos() {
+    const hallazgos = await guardado.buscar('hallazgos', 'salidaId', salida.id);
+    hallazgos.sort((a, b) => a.creado - b.creado);
+
+    const items = await Promise.all(hallazgos.map(async (cada) => {
+        const item = document.createElement('li');
+        const enlace = document.createElement('a');
+        enlace.className = 'renglon';
+        enlace.dataset.tipo = cada.tipo;
+        enlace.href = `#/hallazgo/${cada.id}`;
+
+        // Miniatura: la foto de portada; si no hay, el dibujo; si no, "?"
+        const imagen = document.createElement('span');
+        imagen.className = 'renglon__imagen';
+        const portada = cada.portada ? await guardado.leer('fotos', cada.portada) : null;
+
+        if (portada) {
+            const foto = document.createElement('img');
+            foto.src = direccionDe(portada.miniatura);
+            foto.alt = '';
+            imagen.append(foto);
+        } else if (cada.dibujo) {
+            imagen.innerHTML = cada.dibujo.svg;
+        } else {
+            imagen.textContent = '?';
+        }
+
+        const texto = document.createElement('span');
+        texto.className = 'renglon__texto';
+
+        const nombre = document.createElement('span');
+        nombre.className = 'renglon__nombre';
+        nombre.textContent = cada.nombre || 'Sin nombre todavía';
+
+        const detalle = document.createElement('span');
+        detalle.className = 'renglon__detalle';
+        const partes = [cada.hora, plural(cada.fotos.length, 'foto', 'fotos')];
+        if (cada.dibujo) {
+            partes.push('dibujo');
+        }
+        detalle.textContent = partes.join(' · ');
+
+        texto.append(nombre, detalle);
+        enlace.append(imagen, texto);
+        item.append(enlace);
+        return item;
+    }));
+
+    listaHallazgos.replaceChildren(...items);
+    hallazgosVacio.hidden = hallazgos.length > 0;
+    cuentaHallazgos.textContent = hallazgos.length;
+}
+
+document.querySelector('[data-accion="nuevo-hallazgo"]').addEventListener('click', async () => {
+    const nuevo = await guardado.guardar('hallazgos', {
+        id: guardado.nuevoId(),
+        salidaId: salida.id,
+        creado: Date.now(),
+        hora: horaActual(),
+        tipo: 'planta',
+        nombre: '',
+        cientifico: '',
+        fotos: [],
+        portada: null,
+        ubicacion: null,
+        esconderUbicacion: false,
+        dibujo: null,
+        dato: '',
+        nota: ''
+    });
+
+    location.hash = `#/hallazgo/${nuevo.id}`;
+
+    // La ubicación se toma sola apenas se crea el hallazgo
+    tomarUbicacionDe(nuevo);
+});
+
+document.querySelector('[data-accion="borrar-salida"]').addEventListener('click', async () => {
+    // Si está en el blog, primero se quita de allá (si no, quedaría huérfana)
+    if (salida.publicacion) {
+        await confirmar('Esta salida está en el blog. Primero toque «Quitar del blog» y después sí la puede borrar.', 'Entendido');
+        return;
+    }
+
+    const hallazgos = await guardado.buscar('hallazgos', 'salidaId', salida.id);
+    const seguro = await confirmar(
+        `¿Borrar «${salida.nombre}» y sus ${plural(hallazgos.length, 'hallazgo', 'hallazgos')}? No se puede deshacer.`
+    );
+    if (!seguro) {
+        return;
+    }
+
+    for (const cada of hallazgos) {
+        await borrarHallazgoCompleto(cada);
+    }
+    await guardado.borrar('salidas', salida.id);
+    avisar('Salida borrada');
+    reemplazar('#/');
+});
+
+
+/* ===== EN EL BLOG =====
+   Publicar la salida, ver si hay cambios sin publicar y quitarla. */
+
+const estadoPublicacion = document.querySelector('[data-publicacion-estado]');
+const progresoPublicacion = document.querySelector('[data-publicacion-progreso]');
+const botonPublicar = document.querySelector('[data-accion="publicar"]');
+const botonDespublicar = document.querySelector('[data-accion="despublicar"]');
+
+const TEXTOS_ESTADO = {
+    'sin-publicar': 'Todavía no está en el blog.',
+    'al-dia': 'Publicada',
+    'con-cambios': 'Hay cambios que todavía no están en el blog.'
+};
+
+async function pintarPublicacion() {
+    const esta = salida;
+    const estado = await blog.estadoEnElBlog(esta);
+    if (salida !== esta) {
+        return;
+    }
+
+    let texto = TEXTOS_ESTADO[estado];
+    if (estado === 'al-dia') {
+        const cuando = new Date(esta.publicacion.cuando).toLocaleString('es-CO', {
+            day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'
+        });
+        // "9 dic., 3:40 p. m." → "9 dic, 3:40 p. m." (solo se quita el punto del mes)
+        texto = `Publicada el ${cuando.replace(/^(\d+ \p{L}+)\./u, '$1')}, al día.`;
+    }
+
+    estadoPublicacion.textContent = texto;
+    estadoPublicacion.dataset.estado = estado;
+    botonPublicar.textContent = estado === 'sin-publicar' ? 'Publicar en el blog' : 'Actualizar en el blog';
+    botonPublicar.disabled = estado === 'al-dia';
+    botonDespublicar.hidden = estado === 'sin-publicar';
+}
+
+// Consigue la clave: la guardada, o la pide (y la prueba)
+async function conseguirClave(fallo = false) {
+    const guardada = fallo ? null : blog.claveGuardada();
+    if (guardada) {
+        return guardada;
+    }
+
+    const respuesta = await pedirClave(fallo);
+    if (!respuesta) {
+        return null;
+    }
+    if (respuesta.recordar) {
+        blog.guardarClave(respuesta.clave);
+    }
+    return respuesta.clave;
+}
+
+// Hace algo con el servidor; si la clave estaba mala, la vuelve a pedir
+async function conClave(accion) {
+    let clave = await conseguirClave();
+    while (clave) {
+        try {
+            return await accion(clave);
+        } catch (error) {
+            if (!error.claveMala) {
+                throw error;
+            }
+            blog.olvidarClave();
+            clave = await conseguirClave(true);
+        }
+    }
+    return null;
+}
+
+function puedePublicar() {
+    if (!blog.hayServidor()) {
+        avisar('Falta conectar el servidor (INSTALAR.md, paso 4)');
+        return false;
+    }
+    if (!navigator.onLine) {
+        avisar('Sin señal: publíquela cuando vuelva');
+        return false;
+    }
+    return true;
+}
+
+botonPublicar.addEventListener('click', async () => {
+    if (!puedePublicar()) {
+        return;
+    }
+    const esta = salida;
+    botonPublicar.disabled = true;
+
+    try {
+        const hecho = await conClave((clave) => blog.publicar(esta, clave, (texto) => {
+            progresoPublicacion.textContent = texto;
+        }));
+        if (hecho) {
+            avisar('¡Publicada! En un minuto se ve en el blog');
+        }
+    } catch (error) {
+        avisar(error.message);
+    } finally {
+        progresoPublicacion.textContent = '';
+        botonPublicar.disabled = false;
+        if (salida === esta) {
+            pintarPublicacion();
+        }
+    }
+});
+
+botonDespublicar.addEventListener('click', async () => {
+    if (!puedePublicar()) {
+        return;
+    }
+    const seguro = await confirmar('¿Quitar esta salida del blog? Aquí en el cuaderno sigue guardada.', 'Quitar');
+    if (!seguro) {
+        return;
+    }
+    const esta = salida;
+
+    try {
+        const hecho = await conClave((clave) => blog.despublicar(esta, clave));
+        if (hecho !== null) {
+            avisar('Quitada del blog');
+        }
+    } catch (error) {
+        avisar(error.message);
+    } finally {
+        if (salida === esta) {
+            pintarPublicacion();
+        }
+    }
+});
+
+
+/* ===== UN HALLAZGO ===== */
+
+const bloqueUbicacion = formHallazgo.querySelector('[data-lugar="hallazgo"]');
+const listaFotos = document.querySelector('[data-lista-fotos]');
+const estadoFotos = document.querySelector('[data-fotos-estado]');
+const vistaDibujo = document.querySelector('[data-dibujo-vista]');
+const botonDibujar = document.querySelector('[data-accion="dibujar"]');
+const botonVerDibujarse = document.querySelector('[data-accion="ver-dibujarse"]');
+
+const CAMPOS_HALLAZGO = ['nombre', 'cientifico', 'hora', 'dato', 'nota'];
+
+async function abrirHallazgo(id) {
+    hallazgo = await guardado.leer('hallazgos', id);
+    if (!hallazgo) {
+        throw new Error('No existe ese hallazgo');
+    }
+    salida = await guardado.leer('salidas', hallazgo.salidaId);
+
+    mostrar('hallazgo', hallazgo.nombre || 'Hallazgo', `#/salida/${hallazgo.salidaId}`);
+
+    CAMPOS_HALLAZGO.forEach((campo) => {
+        formHallazgo.elements[campo].value = hallazgo[campo] || '';
+    });
+    formHallazgo.elements.tipo.value = hallazgo.tipo;
+    formHallazgo.elements.esconderUbicacion.checked = hallazgo.esconderUbicacion;
+
+    pintarPunto(bloqueUbicacion, hallazgo.ubicacion, ubicacionesBuscando.has(hallazgo.id));
+    await pintarFotos();
+    pintarDibujo();
+}
+
+const guardarHallazgo = guardarLuego(async () => {
+    await guardado.guardar('hallazgos', hallazgo);
+    tituloBarra.textContent = hallazgo.nombre || 'Hallazgo';
+});
+
+formHallazgo.addEventListener('input', (evento) => {
+    // Las fotos tienen su propio manejo
+    if (evento.target.matches('[data-fotos]')) {
+        return;
+    }
+
+    CAMPOS_HALLAZGO.forEach((campo) => {
+        hallazgo[campo] = formHallazgo.elements[campo].value;
+    });
+    hallazgo.tipo = formHallazgo.elements.tipo.value;
+    hallazgo.esconderUbicacion = formHallazgo.elements.esconderUbicacion.checked;
+    guardarHallazgo();
+});
+
+
+/* ===== UBICACIÓN DEL HALLAZGO =====
+   Se toma sola al crearlo. Si me salgo de la pantalla antes de que
+   llegue, igual se guarda en el hallazgo correcto. */
+
+const ubicacionesBuscando = new Set();
+
+async function tomarUbicacionDe(objeto) {
+    ubicacionesBuscando.add(objeto.id);
+    if (hallazgo && hallazgo.id === objeto.id) {
+        pintarPunto(bloqueUbicacion, null, true);
+    }
+
+    try {
+        const punto = await pedirUbicacion();
+        // Se relee por si mientras tanto cambié el nombre u otra cosa
+        const actual = (hallazgo && hallazgo.id === objeto.id) ? hallazgo : await guardado.leer('hallazgos', objeto.id);
+        if (actual) {
+            actual.ubicacion = punto;
+            await guardado.guardar('hallazgos', actual);
+        }
+    } catch (error) {
+        avisar(error.message);
+    } finally {
+        ubicacionesBuscando.delete(objeto.id);
+        if (hallazgo && hallazgo.id === objeto.id) {
+            pintarPunto(bloqueUbicacion, hallazgo.ubicacion);
+        }
+    }
+}
+
+bloqueUbicacion.querySelector('[data-accion="marcar-punto"]').addEventListener('click', () => {
+    marcarPunto(bloqueUbicacion, hallazgo, 'ubicacion', 'hallazgos');
+});
+
+
+/* ===== FOTOS DEL HALLAZGO ===== */
+
+async function pintarFotos() {
+    const fotos = await Promise.all(hallazgo.fotos.map((id) => guardado.leer('fotos', id)));
+
+    listaFotos.replaceChildren(...fotos.filter(Boolean).map((foto, posicion) => {
+        const esPortada = foto.id === hallazgo.portada;
+
+        const item = document.createElement('li');
+        item.className = esPortada ? 'foto foto--portada' : 'foto';
+
+        const imagen = document.createElement('img');
+        imagen.className = 'foto__imagen';
+        imagen.src = direccionDe(foto.miniatura);
+        imagen.alt = `Foto ${posicion + 1}`;
+
+        const botones = document.createElement('div');
+        botones.className = 'foto__botones';
+
+        const portada = document.createElement('button');
+        portada.type = 'button';
+        portada.className = 'foto__boton';
+        portada.textContent = esPortada ? '★ Portada' : '☆ Portada';
+        portada.setAttribute('aria-pressed', String(esPortada));
+        portada.addEventListener('click', async () => {
+            hallazgo.portada = foto.id;
+            await guardado.guardar('hallazgos', hallazgo);
+            soltarDirecciones();
+            pintarFotos();
+        });
+
+        const quitar = document.createElement('button');
+        quitar.type = 'button';
+        quitar.className = 'foto__boton';
+        quitar.textContent = 'Quitar';
+        quitar.addEventListener('click', async () => {
+            const seguro = await confirmar('¿Quitar esta foto?', 'Quitar');
+            if (!seguro) {
+                return;
+            }
+            hallazgo.fotos = hallazgo.fotos.filter((id) => id !== foto.id);
+            if (hallazgo.portada === foto.id) {
+                hallazgo.portada = hallazgo.fotos[0] || null;
+            }
+            await guardado.borrar('fotos', foto.id);
+            await guardado.guardar('hallazgos', hallazgo);
+            soltarDirecciones();
+            pintarFotos();
+        });
+
+        botones.append(portada, quitar);
+        item.append(imagen, botones);
+        return item;
+    }));
+}
+
+document.querySelectorAll('[data-fotos]').forEach((entrada) => {
+    entrada.addEventListener('change', async () => {
+        const archivos = Array.from(entrada.files);
+        entrada.value = '';
+        const este = hallazgo;
+
+        for (let i = 0; i < archivos.length; i += 1) {
+            estadoFotos.textContent = archivos.length > 1
+                ? `Guardando foto ${i + 1} de ${archivos.length}…`
+                : 'Guardando la foto…';
+
+            try {
+                const reducida = await reducirFoto(archivos[i]);
+                const foto = await guardado.guardar('fotos', {
+                    id: guardado.nuevoId(),
+                    hallazgoId: este.id,
+                    ...reducida
+                });
+                este.fotos.push(foto.id);
+                if (!este.portada) {
+                    este.portada = foto.id;
+                }
+                await guardado.guardar('hallazgos', este);
+            } catch (error) {
+                avisar('Esa foto no se pudo abrir');
+            }
+        }
+
+        estadoFotos.textContent = '';
+        if (hallazgo === este) {
+            soltarDirecciones();
+            pintarFotos();
+        }
+    });
+});
+
+
+/* ===== DIBUJO DEL HALLAZGO ===== */
+
+function pintarDibujo() {
+    if (hallazgo.dibujo && hallazgo.dibujo.trazos.length > 0) {
+        vistaDibujo.innerHTML = hallazgo.dibujo.svg;
+        botonDibujar.textContent = 'Seguir dibujando';
+        botonVerDibujarse.hidden = false;
+    } else {
+        vistaDibujo.innerHTML = '<p class="dibujo-vista__vacio">Sin dibujo todavía</p>';
+        botonDibujar.textContent = 'Dibujar';
+        botonVerDibujarse.hidden = true;
+    }
+}
+
+// Repite el dibujo trazo por trazo, como se verá en el blog
+botonVerDibujarse.addEventListener('click', () => {
+    vistaDibujo.classList.remove('dibujo-vista--dibujandose');
+    vistaDibujo.querySelectorAll('.trazo').forEach((trazo, orden) => {
+        trazo.style.setProperty('--orden', orden);
+    });
+    // Leer el tamaño obliga a reiniciar la animación
+    void vistaDibujo.offsetWidth;
+    vistaDibujo.classList.add('dibujo-vista--dibujandose');
+});
+
+let vinoDelHallazgo = false;
+
+botonDibujar.addEventListener('click', () => {
+    vinoDelHallazgo = true;
+    location.hash = `#/dibujo/${hallazgo.id}`;
+});
+
+function salirDelDibujo(id) {
+    if (vinoDelHallazgo) {
+        vinoDelHallazgo = false;
+        pasos -= 2;
+        history.back();
+    } else {
+        reemplazar(`#/hallazgo/${id}`);
+    }
+}
+
+async function abrirDibujo(id) {
+    hallazgo = await guardado.leer('hallazgos', id);
+    if (!hallazgo) {
+        throw new Error('No existe ese hallazgo');
+    }
+
+    mostrar('dibujo', 'Dibujo', null);
+
+    const portada = hallazgo.portada ? await guardado.leer('fotos', hallazgo.portada) : null;
+
+    await abrirEditor({
+        dibujo: hallazgo.dibujo,
+        foto: portada ? portada.foto : null,
+        alTerminar: async (dibujo) => {
+            const titulo = hallazgo.nombre ? `Dibujo: ${hallazgo.nombre}` : 'Dibujo de la libreta de campo';
+            hallazgo.dibujo = dibujo.trazos.length > 0
+                ? { ...dibujo, svg: crearSvg(dibujo, titulo) }
+                : null;
+            await guardado.guardar('hallazgos', hallazgo);
+            avisar(hallazgo.dibujo ? 'Dibujo guardado' : 'Dibujo borrado');
+            salirDelDibujo(id);
+        },
+        alCancelar: () => salirDelDibujo(id)
+    });
+}
+
+
+/* ===== BORRAR UN HALLAZGO ===== */
+
+async function borrarHallazgoCompleto(objeto) {
+    for (const id of objeto.fotos) {
+        await guardado.borrar('fotos', id);
+    }
+    await guardado.borrar('hallazgos', objeto.id);
+}
+
+document.querySelector('[data-accion="borrar-hallazgo"]').addEventListener('click', async () => {
+    const seguro = await confirmar(`¿Borrar «${hallazgo.nombre || 'este hallazgo'}» con sus fotos y su dibujo?`);
+    if (!seguro) {
+        return;
+    }
+    const salidaId = hallazgo.salidaId;
+    await borrarHallazgoCompleto(hallazgo);
+    avisar('Hallazgo borrado');
+    reemplazar(`#/salida/${salidaId}`);
+});
+
+
+/* ===== ARRANCAR ===== */
+
+abrirRuta();

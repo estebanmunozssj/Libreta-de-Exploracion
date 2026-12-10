@@ -1,0 +1,1046 @@
+/* ===== EL CUADERNO =====
+   La página privada para anotar desde el celular. Usa las variables,
+   botones y etiquetas de ../css/estilos.css; aquí solo va lo propio.
+   Pensada para una mano y el pulgar: botones grandes y lo importante abajo. */
+
+
+/* ===== AJUSTES AL BLOG =====
+   En el cuaderno los botones no llevan la flechita. */
+
+.boton::after {
+    content: none;
+}
+
+.boton--ancho {
+    width: 100%;
+}
+
+.boton--corto {
+    min-height: 2.5rem;
+    padding: 0 var(--esp-4);
+}
+
+/* Los botones hechos con <label> (para escoger fotos) */
+label.boton {
+    cursor: pointer;
+}
+
+/* Botón sin fondo, solo texto subrayado */
+.boton-texto {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--lima);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+}
+
+.boton-texto:disabled {
+    color: var(--texto-suave);
+    text-decoration: none;
+}
+
+/* Que el teclado del celular no tape lo que se escribe */
+html {
+    scroll-padding-bottom: 7rem;
+}
+
+
+/* ===== BARRA DE ARRIBA =====
+   Fija, con el espacio de la muesca del iPhone. */
+
+.barra {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    min-height: var(--alto-encabezado);
+    padding: env(safe-area-inset-top) var(--esp-4) 0;
+    border-bottom: 1px solid var(--linea);
+    background: rgb(8 9 10 / 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.barra__volver {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: calc(var(--esp-2) * -1);
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.barra__titulo {
+    flex: 1;
+    overflow: hidden;
+    font-family: var(--letra-titulo);
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Señal: punto verde con internet, gris sin internet */
+.senal {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.senal__punto {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--lima);
+}
+
+.senal[data-senal="no"] .senal__punto {
+    background-color: var(--texto-suave);
+}
+
+
+/* ===== PANTALLAS =====
+   Una sola se ve a la vez; js/cuaderno.js quita el hidden. */
+
+.cuaderno {
+    max-width: 40rem;
+    margin: 0 auto;
+}
+
+.pantalla {
+    padding: var(--esp-5) var(--esp-4) calc(7rem + env(safe-area-inset-bottom));
+}
+
+.pantalla__intro {
+    margin-top: var(--esp-3);
+    color: var(--texto-suave);
+}
+
+.subtitulo {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    margin: var(--esp-6) 0 var(--esp-3);
+    font-family: var(--letra-titulo);
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.subtitulo__cuenta {
+    padding: var(--esp-1) var(--esp-2);
+    border-radius: 0.25rem;
+    background-color: var(--linea-fuerte);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+}
+
+/* Botón principal pegado abajo, al alcance del pulgar */
+.pie-fijo {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 15;
+    display: flex;
+    justify-content: center;
+    padding: var(--esp-4) var(--esp-4) calc(var(--esp-4) + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--fondo) 45%);
+    pointer-events: none;
+}
+
+.pie-fijo .boton {
+    width: 100%;
+    max-width: 24rem;
+    min-height: 3.5rem;
+    font-size: 1.0625rem;
+    pointer-events: auto;
+}
+
+
+/* ===== INSTALAR =====
+   Recuadro que pide agregarlo a la pantalla de inicio. */
+
+.instalar {
+    display: grid;
+    gap: var(--esp-2);
+    justify-items: start;
+    margin-top: var(--esp-5);
+    padding: var(--esp-4);
+    border: 2px solid var(--oro);
+    border-radius: var(--radio);
+    background-color: var(--tarjeta);
+}
+
+.instalar__titulo {
+    color: var(--oro);
+    font-weight: 600;
+}
+
+.instalar__texto {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+}
+
+
+/* ===== LISTAS =====
+   Salidas en el inicio y hallazgos dentro de una salida.
+   Cada elemento es un enlace grande, fácil de tocar. */
+
+.lista {
+    display: grid;
+    gap: var(--esp-3);
+    list-style: none;
+}
+
+.lista__vacia {
+    padding: var(--esp-4);
+    border: 2px dashed var(--linea-fuerte);
+    border-radius: var(--radio);
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+}
+
+.renglon {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    padding: var(--esp-3);
+    border: 2px solid var(--color-tipo);
+    border-radius: var(--radio);
+    background-color: var(--tarjeta);
+    box-shadow: 0.1875rem 0.1875rem 0 var(--color-tipo);
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.renglon:active {
+    transform: translate(0.1875rem, 0.1875rem);
+    box-shadow: none;
+}
+
+.renglon__texto {
+    display: grid;
+    flex: 1;
+    gap: var(--esp-1);
+    min-width: 0;
+}
+
+.renglon__nombre {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.renglon__detalle {
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+}
+
+.renglon__flecha {
+    color: var(--texto-suave);
+}
+
+/* Miniatura del hallazgo: la foto de portada o el dibujo */
+.renglon__imagen {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 4.5rem;
+    height: 3.375rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background-color: var(--fondo);
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+}
+
+.renglon__imagen img,
+.renglon__imagen svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* El color del borde sale del tipo (variables del blog) */
+.renglon[data-tipo="planta"] {
+    --color-tipo: var(--lima);
+}
+
+.renglon[data-tipo="animal"] {
+    --color-tipo: var(--cereza);
+}
+
+.renglon[data-tipo="lugar"] {
+    --color-tipo: var(--texto);
+}
+
+.renglon[data-tipo="curiosa"] {
+    --color-tipo: var(--oro);
+}
+
+
+/* ===== FORMULARIOS =====
+   Cada bloque es una tarjeta. Las letras de los campos van a 16 px
+   o más para que el iPhone no haga zoom al tocarlos. */
+
+.formulario {
+    display: grid;
+    gap: var(--esp-4);
+}
+
+.grupo {
+    display: grid;
+    gap: var(--esp-4);
+    min-width: 0;
+    margin: 0;
+    padding: var(--esp-4);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: rgb(16 18 20 / 0.85);
+}
+
+.grupo__titulo {
+    float: left;
+    width: 100%;
+    padding: 0;
+    color: var(--lima);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.8;
+    text-transform: uppercase;
+}
+
+.grupo__titulo::before {
+    content: "// ";
+}
+
+/* La leyenda flota para que el grid la trate como un hijo más */
+.grupo__titulo + * {
+    clear: both;
+}
+
+.campo {
+    display: grid;
+    gap: var(--esp-1);
+    min-width: 0;
+}
+
+.campo__nombre {
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.campo__entrada {
+    width: 100%;
+    min-width: 0;
+    min-height: 3rem;
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--fondo);
+    color: var(--texto);
+    font: inherit;
+    font-size: 1rem;
+    color-scheme: dark;
+}
+
+.campo__entrada:focus {
+    border-color: var(--lima);
+    outline: none;
+}
+
+.campo__entrada::placeholder {
+    color: #5C635B;
+}
+
+textarea.campo__entrada {
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.campo__entrada--largo {
+    min-height: 9rem;
+}
+
+/* Fecha y horas lado a lado */
+.campos-juntos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+    gap: var(--esp-3);
+}
+
+.campo--crece {
+    grid-column: span 2;
+}
+
+
+/* ===== INTERRUPTOR =====
+   Casilla que se ve como un switch de celular. */
+
+.interruptor {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-3);
+    cursor: pointer;
+}
+
+.interruptor__caja {
+    position: relative;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 1.625rem;
+    margin: 0;
+    border-radius: 999px;
+    background-color: var(--linea-fuerte);
+    appearance: none;
+    cursor: pointer;
+    transition: background-color var(--transicion);
+}
+
+.interruptor__caja::after {
+    content: "";
+    position: absolute;
+    top: 0.1875rem;
+    left: 0.1875rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background-color: var(--texto);
+    transition: transform var(--transicion);
+}
+
+.interruptor__caja:checked {
+    background-color: var(--lima);
+}
+
+.interruptor__caja:checked::after {
+    background-color: var(--fondo);
+    transform: translateX(1.125rem);
+}
+
+.interruptor__texto {
+    display: grid;
+    gap: var(--esp-1);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+.interruptor__texto small {
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+}
+
+.interruptor--corto {
+    align-items: center;
+}
+
+
+/* ===== PUNTOS DEL MAPA =====
+   Lo que dijo el GPS y el enlace para verlo en Google Maps. */
+
+.punto {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--esp-2);
+}
+
+.punto__estado {
+    font-family: ui-monospace, monospace;
+    font-size: 0.875rem;
+}
+
+.punto__estado[data-estado="vacio"] {
+    color: var(--texto-suave);
+    font-family: var(--letra-texto);
+}
+
+.punto__estado[data-estado="buscando"] {
+    color: var(--oro);
+    font-family: var(--letra-texto);
+}
+
+.punto__mapa {
+    font-size: 0.875rem;
+}
+
+.clima {
+    color: var(--texto-suave);
+}
+
+.clima[data-lleno] {
+    color: var(--texto);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+
+/* ===== TIPOS =====
+   Las cuatro etiquetas del blog como botones para escoger. */
+
+.tipos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+}
+
+.tipos__opcion {
+    cursor: pointer;
+}
+
+.tipos__opcion .tipo {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--esp-3);
+    opacity: 0.45;
+    transition: opacity var(--transicion), transform var(--transicion);
+}
+
+.tipos__opcion input:checked + .tipo {
+    opacity: 1;
+    transform: translateY(-2px);
+    box-shadow: 0 3px 0 currentColor;
+}
+
+.tipos__opcion input:focus-visible + .tipo {
+    outline: 2px solid var(--texto);
+    outline-offset: 3px;
+}
+
+
+/* ===== FOTOS =====
+   Botones para tomar o escoger, y la rejilla de miniaturas. */
+
+.fotos__botones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--esp-3);
+}
+
+.fotos__botones .boton {
+    padding: 0 var(--esp-3);
+}
+
+.fotos__estado {
+    color: var(--oro);
+    font-size: 0.875rem;
+}
+
+.fotos__estado:empty {
+    display: none;
+}
+
+.fotos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    gap: var(--esp-3);
+    list-style: none;
+}
+
+.fotos:empty {
+    display: none;
+}
+
+.foto {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+}
+
+.foto--portada {
+    border-color: var(--lima);
+}
+
+.foto__imagen {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.foto__botones {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--esp-1);
+    background-color: var(--tarjeta);
+}
+
+.foto__boton {
+    min-height: 2.25rem;
+    padding: 0 var(--esp-2);
+    border: 0;
+    border-radius: 0.25rem;
+    background: none;
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+    cursor: pointer;
+}
+
+.foto__boton[aria-pressed="true"] {
+    color: var(--lima);
+    font-weight: 600;
+}
+
+
+/* ===== VISTA DEL DIBUJO =====
+   El SVG guardado, en su recuadro 4:3. Al tocar "Ver cómo se dibuja"
+   cada trazo aparece en el orden en que lo hice (así se verá en el blog). */
+
+.dibujo-vista {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 2px dashed var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--fondo);
+}
+
+.dibujo-vista svg {
+    width: 100%;
+    height: 100%;
+}
+
+.dibujo-vista__vacio {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+}
+
+.dibujo-vista__botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-4);
+}
+
+/* Cada trazo se "dibuja" uno tras otro; --orden lo pone js/cuaderno.js */
+.dibujo-vista--dibujandose .trazo {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: trazar 0.5s ease-out forwards;
+    animation-delay: calc(var(--orden) * 0.18s);
+}
+
+.dibujo-vista--dibujandose .trazo--relleno {
+    fill-opacity: 0;
+    animation-name: trazar, rellenar;
+    animation-duration: 0.5s, 0.35s;
+    animation-delay: calc(var(--orden) * 0.18s), calc(var(--orden) * 0.18s + 0.4s);
+}
+
+@keyframes trazar {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes rellenar {
+    to {
+        fill-opacity: 1;
+    }
+}
+
+/* Sin movimiento si el celular lo pide */
+@media (prefers-reduced-motion: reduce) {
+    .dibujo-vista--dibujandose .trazo {
+        animation: none;
+        stroke-dashoffset: 0;
+        fill-opacity: 1;
+    }
+}
+
+
+/* ===== EN EL BLOG =====
+   Estado de la publicación: gris sin publicar, verde al día,
+   oro si hay cambios que todavía no están en el blog. */
+
+.publicacion {
+    margin-top: var(--esp-6);
+}
+
+.publicacion__estado {
+    font-weight: 600;
+}
+
+.publicacion__estado[data-estado="sin-publicar"] {
+    color: var(--texto-suave);
+}
+
+.publicacion__estado[data-estado="al-dia"] {
+    color: var(--lima);
+}
+
+.publicacion__estado[data-estado="con-cambios"] {
+    color: var(--oro);
+}
+
+.publicacion__progreso {
+    color: var(--oro);
+    font-size: 0.875rem;
+}
+
+.publicacion__progreso:empty {
+    display: none;
+}
+
+.pregunta__error {
+    color: var(--cereza-texto);
+    font-size: 0.875rem;
+}
+
+
+/* ===== BORRAR =====
+   Discreto y lejos de los demás botones, para no tocarlo sin querer. */
+
+.boton-borrar {
+    display: block;
+    margin: var(--esp-7) auto 0;
+    padding: var(--esp-3);
+    border: 0;
+    background: none;
+    color: var(--cereza-texto);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+
+/* ===== COPIA DE SEGURIDAD ===== */
+
+.copia {
+    margin-top: var(--esp-7);
+    padding: var(--esp-4);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+}
+
+.copia__resumen {
+    color: var(--texto-suave);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.copia__texto {
+    margin-top: var(--esp-3);
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+}
+
+.copia__botones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-4);
+    margin-top: var(--esp-4);
+}
+
+.copia__espacio {
+    margin-top: var(--esp-3);
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+}
+
+
+/* ===== EL RECUADRO PARA DIBUJAR =====
+   Tapa toda la pantalla (también la barra). Arriba: cancelar,
+   deshacer y listo. Al medio: el lienzo 4:3. Abajo: herramientas. */
+
+/* Mientras se dibuja, la página de atrás no se mueve */
+.editor-abierto,
+.editor-abierto body {
+    overflow: hidden;
+}
+
+.pantalla--dibujo {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    padding: 0;
+    background-color: var(--fondo);
+}
+
+.editor {
+    display: grid;
+    /* minmax(0, …): el lienzo se ajusta al espacio, no al revés */
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100%;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+.editor__arriba {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    padding: var(--esp-2) var(--esp-4);
+}
+
+.editor__arriba .boton-texto {
+    color: var(--texto-suave);
+}
+
+.editor__historia {
+    display: flex;
+    gap: var(--esp-2);
+}
+
+.editor__icono {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 50%;
+    background-color: var(--tarjeta);
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+.editor__icono:disabled {
+    opacity: 0.3;
+}
+
+/* El lienzo ocupa lo que sobra; js/dibujo.js lo ajusta a 4:3 */
+.editor__lienzo {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 var(--esp-2);
+}
+
+.editor__canvas {
+    display: block;
+    border-radius: var(--radio);
+    box-shadow: 0 0 0 1px var(--linea-fuerte);
+    /* El dedo dibuja: no mueve ni agranda la página */
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.editor__herramientas {
+    display: grid;
+    gap: var(--esp-3);
+    padding: var(--esp-3) var(--esp-4) var(--esp-4);
+    border-top: 1px solid var(--linea);
+    background-color: var(--tarjeta);
+}
+
+.editor__fila {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-2);
+}
+
+/* Grosor y colores van en una sola fila que no se parte */
+.editor__fila--sin-salto {
+    flex-wrap: nowrap;
+}
+
+.editor__grosores {
+    display: flex;
+    flex-shrink: 0;
+}
+
+.editor__separador {
+    width: 1px;
+    height: 1.75rem;
+    margin: 0 var(--esp-1);
+    background-color: var(--linea-fuerte);
+}
+
+/* Lápiz, Relleno, Borrar */
+.ficha-opcion span {
+    display: grid;
+    place-items: center;
+    min-height: 2.5rem;
+    padding: 0 var(--esp-3);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ficha-opcion input:checked + span {
+    border-color: var(--texto);
+    background-color: var(--texto);
+    color: var(--fondo);
+}
+
+/* Grosor: tres puntos de distinto tamaño */
+.grosor {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.grosor:has(input:checked) {
+    box-shadow: inset 0 0 0 2px var(--texto);
+}
+
+.grosor__punto {
+    border-radius: 50%;
+    background-color: var(--texto);
+}
+
+.grosor__punto--fino {
+    width: 0.25rem;
+    height: 0.25rem;
+}
+
+.grosor__punto--medio {
+    width: 0.5rem;
+    height: 0.5rem;
+}
+
+.grosor__punto--grueso {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* Colores: círculos; el escogido lleva aro blanco */
+.editor__colores {
+    display: flex;
+    flex: 1;
+    gap: var(--esp-2);
+    min-width: 0;
+    overflow-x: auto;
+    padding: var(--esp-1);
+    scrollbar-width: none;
+}
+
+.color {
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.color__muestra {
+    display: block;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid var(--linea-fuerte);
+    border-radius: 50%;
+}
+
+.color input:checked + .color__muestra {
+    border-color: var(--fondo);
+    box-shadow: 0 0 0 2px var(--texto);
+}
+
+.color input:focus-visible + .color__muestra,
+.grosor input:focus-visible + .grosor__punto,
+.ficha-opcion input:focus-visible + span {
+    outline: 2px solid var(--lima);
+    outline-offset: 3px;
+}
+
+.editor__opacidad {
+    flex: 1 1 5rem;
+    min-width: 0;
+}
+
+.editor__opacidad input {
+    width: 100%;
+    accent-color: var(--lima);
+}
+
+
+/* ===== AVISOS =====
+   "Guardado", "Foto lista"… aparece abajo y se va solo. */
+
+.aviso {
+    position: fixed;
+    bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    left: 50%;
+    z-index: 40;
+    max-width: calc(100% - 2rem);
+    padding: var(--esp-2) var(--esp-4);
+    border-radius: 999px;
+    background-color: var(--texto);
+    color: var(--fondo);
+    font-size: 0.875rem;
+    font-weight: 600;
+    opacity: 0;
+    transform: translate(-50%, 0.5rem);
+    transition: opacity var(--transicion), transform var(--transicion);
+    pointer-events: none;
+}
+
+.aviso.esta-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* Pregunta antes de borrar */
+.pregunta {
+    max-width: min(22rem, calc(100% - 2rem));
+    padding: 0;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 0.875rem;
+    background-color: var(--tarjeta);
+    color: var(--texto);
+}
+
+.pregunta::backdrop {
+    background: rgb(0 0 0 / 0.7);
+}
+
+.pregunta__caja {
+    display: grid;
+    gap: var(--esp-5);
+    padding: var(--esp-5);
+}
+
+.pregunta__botones {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--esp-3);
+}
+
+
+/* Computador o tableta: el cuaderno también se puede usar ahí */
+@media (min-width: 48rem) {
+    .pantalla {
+        padding-top: var(--esp-6);
+    }
+
+    .editor__lienzo {
+        padding: var(--esp-4);
+    }
+
+    .editor__herramientas {
+        justify-items: center;
+    }
+}

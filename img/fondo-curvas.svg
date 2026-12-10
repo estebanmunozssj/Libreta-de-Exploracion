@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220">
+  <!-- Curvas de nivel: se repiten como mosaico en el fondo de la página -->
+  <g fill="none" stroke="#1E2420" stroke-width="1.2">
+    <path d="M-10 40C40 10 90 70 150 40S260 0 330 30"/>
+    <path d="M-10 70C50 40 100 100 160 70S270 30 330 60"/>
+    <path d="M-10 105C60 75 110 135 170 100S280 65 330 95"/>
+    <path d="M-10 140C40 120 120 170 180 135S290 100 330 130"/>
+    <path d="M-10 175C60 150 130 205 190 170S300 140 330 165"/>
+    <path d="M-10 210C70 185 140 235 200 205S310 180 330 200"/>
+  </g>
+</svg>

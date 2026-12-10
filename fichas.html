@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <!-- ===== DATOS DE LA PÁGINA ===== -->
+    <title>Hallazgos · Libreta de campo de Yotoco</title>
+    <meta name="description" content="Todo lo que me encontré andando por Yotoco: plantas, animales, lugares y cosas curiosas, con dónde los vi y un dato curioso.">
+    <meta name="author" content="Esteban DEV">
+    <meta name="theme-color" content="#08090A">
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:title" content="Hallazgos · Libreta de campo de Yotoco">
+    <meta property="og:description" content="Cartas que se voltean con plantas, animales, lugares y cosas curiosas de Yotoco.">
+
+    <!-- ===== ÍCONO Y LETRAS ===== -->
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Inter:wght@400;600&family=Press+Start+2P&display=swap">
+
+    <!-- ===== ESTILOS ===== -->
+    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="css/fichas.css">
+
+    <!-- ===== JAVASCRIPT ===== -->
+    <script src="js/menu.js" defer></script>
+    <script src="js/fichas.js" defer></script>
+    <!-- Librerías de movimiento (GSAP y Lenis), guardadas en el proyecto -->
+    <script src="js/librerias/gsap.min.js" defer></script>
+    <script src="js/librerias/ScrollTrigger.min.js" defer></script>
+    <script src="js/librerias/SplitText.min.js" defer></script>
+    <script src="js/librerias/lenis.min.js" defer></script>
+    <script src="js/movimiento.js" defer></script>
+</head>
+<body>
+
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <!-- ===== ENCABEZADO ===== -->
+    <header class="encabezado">
+        <div class="encabezado__contenido">
+            <a class="marca" href="index.html">
+                <span class="marca__punto" aria-hidden="true"></span>
+                <span class="marca__texto">Libreta de campo</span>
+            </a>
+
+            <nav class="menu" aria-label="Principal">
+                <!-- Solo se usa en celular; JS le quita el hidden -->
+                <button class="menu__boton" type="button" aria-expanded="false" aria-controls="menu-lista" hidden>
+                    <span class="menu__icono" aria-hidden="true"></span>
+                    <span class="menu__boton-texto">Menú</span>
+                </button>
+
+                <ul class="menu__lista" id="menu-lista">
+                    <li><a class="menu__enlace" href="index.html">Inicio</a></li>
+                    <li><a class="menu__enlace" href="fichas.html" aria-current="page">Hallazgos</a></li>
+                    <li><a class="menu__enlace" href="index.html#mapa">Mapa</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="contenido" class="pagina">
+
+        <!-- ===== CABEZA DE LA COLECCIÓN ===== -->
+        <header class="coleccion">
+            <p class="rotulo rotulo--naturaleza">La colección</p>
+            <h1 class="coleccion__titulo">Todo lo que me encontré</h1>
+            <p class="coleccion__entrada">
+                Aquí va a quedar todo lo que me encuentre en el camino. Cada carta tiene
+                un reverso con dónde y cuándo lo vi, y un dato curioso.
+            </p>
+        </header>
+
+        <!-- Blog en blanco: cuando haya hallazgos vuelven el buscador
+             (form.filtros) y la lista de cartas (ul.fichas > li.ficha),
+             ver css/fichas.css -->
+        <div class="vacio">
+            <div class="vacio__cartas" aria-hidden="true">
+                <span class="vacio__carta vacio__carta--planta">?</span>
+                <span class="vacio__carta vacio__carta--animal">?</span>
+                <span class="vacio__carta vacio__carta--curiosa">?</span>
+            </div>
+            <p class="vacio__titulo">La colección está vacía</p>
+            <p class="vacio__texto">
+                La primera salida es el <strong>domingo 20 de diciembre</strong>.
+                Ese día empiezan a llegar las cartas: plantas, animales, lugares y cosas curiosas.
+            </p>
+            <a class="boton boton--principal" href="index.html#mapa">Ver la primera salida</a>
+        </div>
+    </main>
+
+    <!-- ===== PIE DE PÁGINA =====
+         El final del camino: la loma con la cruz, la frase
+         de por qué no hay anuncios, accesos rápidos y la firma.
+         Es igual en todas las páginas. -->
+    <footer class="pie">
+        <div class="pie__contenido">
+            <svg class="pie__dibujo" viewBox="0 0 400 90" aria-hidden="true" focusable="false">
+                <path class="pie__loma" d="M0 86L60 70L110 74L170 46L220 30L262 44L320 62L400 72"/>
+                <path class="pie__sendero" d="M8 86C80 84 124 74 168 56S206 38 218 34"/>
+                <path class="pie__cruz" d="M220 30V12M214 18H226"/>
+                <text class="pie__fin" x="236" y="22">FIN DEL CAMINO</text>
+            </svg>
+
+            <p class="pie__frase">Sin anuncios. <span class="pie__resalte">Solo caminatas.</span></p>
+            <p class="pie__texto">
+                Nadie le va a pedir que siga, comente ni comparta.
+                Vuelva cuando quiera a ver qué más me encontré.
+            </p>
+
+            <nav class="pie__menu" aria-label="Pie de página">
+                <ul class="pie__lista">
+                    <li><a class="pie__enlace" href="index.html">Inicio</a></li>
+                    <li><a class="pie__enlace" href="fichas.html">Hallazgos</a></li>
+                    <li><a class="pie__enlace" href="index.html#mapa">Mapa</a></li>
+                </ul>
+            </nav>
+
+            <div class="pie__base">
+                <p class="pie__coordenadas">3°52′ N · 76°23′ O · Yotoco</p>
+                <!-- Firma del desarrollador: la iguana de estebandev.online, igual que en Mundos en Lienzos -->
+                <a class="pie__autor" href="https://estebandev.online/" target="_blank" rel="noopener">
+                    <span class="pie__autor-texto">Hecho por</span>
+                    <span class="pie__insignia" aria-hidden="true">
+                        <svg class="pie__iguana" viewBox="60 60 280 210" focusable="false">
+                            <path d="M70 150 L112 126 L152 110 L192 102 L214 70 L232 104 L256 78 L268 118 L296 94 L304 134 L330 120 L322 170 L296 214 L240 232 L180 214 L128 192 L78 168 Z" fill="#B4FF00"/>
+                            <path d="M78 168 L128 192 L180 214 L240 232 L296 214 L322 170 L280 190 L200 186 L130 172 Z" fill="#7FB800"/>
+                            <path d="M138 196 L176 208 L152 262 Z" fill="#FF2ED1"/>
+                            <path d="M230 150 L252 162 M252 138 L276 152 M274 172 L296 160" stroke="#7FB800" stroke-width="5" stroke-linecap="round" fill="none"/>
+                            <path d="M134 142 L153 131 L172 142 L153 150 Z" fill="#00F5FF"/>
+                            <rect x="150.5" y="132" width="5" height="17" rx="1.5" fill="#0A0A12"/>
+                            <path class="pie__iguana-parpado" d="M134 142 L153 131 L172 142 L153 150 Z" fill="#B4FF00" stroke="#0A0A12" stroke-width="2.5"/>
+                            <path d="M120 130 L176 114" stroke="#0A0A12" stroke-width="7" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </span>
+                    <strong>Esteban Muñoz</strong>
+                </a>
+                <a class="pie__subir" href="#contenido">Volver arriba</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

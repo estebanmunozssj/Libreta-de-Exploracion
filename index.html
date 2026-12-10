@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <!-- ===== DATOS DE LA PÁGINA ===== -->
+    <title>Libreta de campo · Lo que me encuentro andando por Yotoco</title>
+    <meta name="description" content="Plantas, animales, lugares y cosas curiosas que me encuentro caminando por Yotoco, Valle del Cauca. Con fotos, dibujos y un dato curioso de cada uno.">
+    <meta name="author" content="Esteban DEV">
+    <meta name="theme-color" content="#08090A">
+
+    <!-- Vista previa al compartir el enlace (falta la imagen og:image) -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:title" content="Libreta de campo · Lo que me encuentro andando por Yotoco">
+    <meta property="og:description" content="Plantas, animales, lugares y cosas curiosas de Yotoco, con fotos, dibujos y un mapa de cada salida.">
+
+    <!-- ===== ÍCONO Y LETRAS ===== -->
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Inter:wght@400;600&family=Press+Start+2P&display=swap">
+
+    <!-- ===== ESTILOS ===== -->
+    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="css/inicio.css">
+
+    <!-- ===== JAVASCRIPT (defer: se ejecuta cuando el HTML ya cargó) ===== -->
+    <!-- momento.js va sin defer: decide día o noche antes de pintar la página -->
+    <script src="js/momento.js"></script>
+    <script src="js/menu.js" defer></script>
+    <script src="js/escena.js" defer></script>
+    <script src="js/aparecer.js" defer></script>
+    <script src="js/diario.js" defer></script>
+    <script src="js/salidas.js" defer></script>
+    <!-- Librerías de movimiento (GSAP y Lenis), guardadas en el proyecto -->
+    <script src="js/librerias/gsap.min.js" defer></script>
+    <script src="js/librerias/ScrollTrigger.min.js" defer></script>
+    <script src="js/librerias/SplitText.min.js" defer></script>
+    <script src="js/librerias/lenis.min.js" defer></script>
+    <script src="js/movimiento.js" defer></script>
+    <script src="js/escenas-scroll.js" defer></script>
+
+    <!-- Datos para Google: qué es este sitio -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "name": "Libreta de campo · Lo que me encuentro andando por Yotoco",
+        "description": "Plantas, animales, lugares y cosas curiosas de Yotoco, con fotos, dibujos y un mapa de cada salida.",
+        "inLanguage": "es-CO",
+        "author": {
+            "@type": "Person",
+            "name": "Esteban DEV"
+        }
+    }
+    </script>
+</head>
+<body>
+
+    <!-- Salto para quien navega con teclado o lector de pantalla -->
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+    <!-- ===== ENCABEZADO ===== -->
+    <header class="encabezado">
+        <div class="encabezado__contenido">
+            <a class="marca" href="index.html">
+                <span class="marca__punto" aria-hidden="true"></span>
+                <span class="marca__texto">Libreta de campo</span>
+            </a>
+
+            <div class="encabezado__acciones">
+                <!-- Cambia la escena entre día y noche; JS le quita el hidden -->
+                <button class="momento" type="button" aria-label="Ver la escena de día" hidden>
+                    <span class="momento__icono" aria-hidden="true"></span>
+                </button>
+
+                <nav class="menu" aria-label="Principal">
+                    <!-- Solo se usa en celular; JS le quita el hidden -->
+                    <button class="menu__boton" type="button" aria-expanded="false" aria-controls="menu-lista" hidden>
+                        <span class="menu__icono" aria-hidden="true"></span>
+                        <span class="menu__boton-texto">Menú</span>
+                    </button>
+
+                    <ul class="menu__lista" id="menu-lista">
+                        <li><a class="menu__enlace" href="index.html" aria-current="page">Inicio</a></li>
+                        <li><a class="menu__enlace" href="fichas.html">Hallazgos</a></li>
+                        <li><a class="menu__enlace" href="index.html#mapa">Mapa</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main id="contenido">
+
+        <!-- ===== PORTADA =====
+             Texto corto, la escena dibujada y el botón.
+             La escena cambia de día a noche según la hora (js/momento.js). -->
+        <section class="portada" aria-labelledby="portada-titulo">
+            <div class="portada__texto">
+                <p class="alerta"><span class="alerta__punto" aria-hidden="true"></span>Alerta de campo</p>
+                <h1 class="portada__titulo" id="portada-titulo">Me lo encontré por <span class="portada__resalte">ahí</span></h1>
+                <p class="portada__lugar">Andando por Yotoco, Valle</p>
+                <p class="portada__entrada">
+                    Plantas, bichos, rincones y cosas curiosas que me sorprenden en el camino.
+                    Los fotografío, los dibujo y se los cuento.
+                </p>
+            </div>
+
+            <div class="portada__escena">
+                <!-- PIEZAS DE LA ESCENA
+                     Cada hallazgo tiene su dibujo aquí adentro, marcado con
+                     class="pieza" data-pieza="nombre". Está guardado (no se ve)
+                     hasta que se le agrega la clase "pieza--puesta".
+                     Así la escena se va llenando con cada cosa que subo. -->
+                <svg class="escena" viewBox="0 0 360 400" role="img" aria-labelledby="escena-titulo">
+                    <title id="escena-titulo">Paisaje dibujado de Yotoco: lomas con una cruz, el sol y pasto. Cada hallazgo que suba aparece dibujado en esta escena.</title>
+                    <defs>
+                        <radialGradient id="escena-halo"><stop offset="0" stop-color="#E0103A" stop-opacity=".45"/><stop offset="1" stop-color="#E0103A" stop-opacity="0"/></radialGradient>
+                        <linearGradient id="escena-colibri" x1="0" x2="1"><stop offset="0" stop-color="#2BD9A0"/><stop offset="1" stop-color="#0E8F6B"/></linearGradient>
+                        <linearGradient id="escena-iguana" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8FF3D"/><stop offset="1" stop-color="#86C200"/></linearGradient>
+                        <linearGradient id="escena-mariposa" x1="0" x2="1"><stop offset="0" stop-color="#1A4FD6"/><stop offset="1" stop-color="#4FA3FF"/></linearGradient>
+                    </defs>
+
+                    <!-- Capa lejana: cielo y sol (al bajar, el sol se esconde) -->
+                    <g class="capa capa--lejos">
+                        <!-- Noche: estrellas y estrella fugaz -->
+                        <g class="solo-noche">
+                            <g class="estrellas">
+                                <circle class="estrella" cx="234" cy="108.5" r="0.9"/>
+                                <circle class="estrella" cx="37.5" cy="27.4" r="1.4"/>
+                                <circle class="estrella" cx="70.1" cy="39.3" r="1.4"/>
+                                <circle class="estrella" cx="122" cy="74.3" r="1.4"/>
+                                <circle class="estrella" cx="343" cy="62.3" r="0.9"/>
+                                <circle class="estrella" cx="163.2" cy="53.4" r="1.2"/>
+                                <circle class="estrella" cx="92.5" cy="97.5" r="0.7"/>
+                                <circle class="estrella" cx="281" cy="4.7" r="0.9"/>
+                                <circle class="estrella" cx="158.7" cy="64.9" r="1.2"/>
+                                <circle class="estrella" cx="235.5" cy="88.2" r="1"/>
+                                <circle class="estrella" cx="301.5" cy="4.6" r="0.7"/>
+                                <circle class="estrella" cx="146.7" cy="104" r="0.7"/>
+                                <circle class="estrella" cx="281" cy="76.4" r="1.5"/>
+                                <circle class="estrella" cx="134.5" cy="92" r="1.4"/>
+                                <circle class="estrella" cx="217.2" cy="80.5" r="0.9"/>
+                                <circle class="estrella" cx="319" cy="92.2" r="1.4"/>
+                                <circle class="estrella" cx="230" cy="56.9" r="1.3"/>
+                                <circle class="estrella" cx="100.2" cy="24.6" r="1.1"/>
+                                <circle class="estrella" cx="79.5" cy="45.4" r="1.1"/>
+                                <circle class="estrella" cx="318.1" cy="49.2" r="0.8"/>
+                                <circle class="estrella" cx="245.7" cy="86.2" r="1.5"/>
+                                <circle class="estrella" cx="12.6" cy="86.1" r="0.8"/>
+                                <circle class="estrella" cx="128.6" cy="99.1" r="0.9"/>
+                                <circle class="estrella" cx="23.7" cy="55.2" r="1.4"/>
+                                <circle class="estrella" cx="208.1" cy="4.3" r="0.7"/>
+                                <circle class="estrella" cx="111.6" cy="116.5" r="1.1"/>
+                                <circle class="estrella" cx="244.2" cy="81.8" r="1.1"/>
+                                <circle class="estrella" cx="36.1" cy="70.1" r="1.1"/>
+                                <circle class="estrella" cx="357.1" cy="11.4" r="1.5"/>
+                                <circle class="estrella" cx="277.3" cy="75.8" r="0.7"/>
+                            </g>
+                            <line class="fugaz" x1="320" y1="30" x2="350" y2="18"/>
+                        </g>
+
+                        <!-- Día: nubes y pájaros -->
+                        <g class="solo-dia">
+                            <g class="nube"><ellipse cx="60" cy="60" rx="34" ry="11"/><ellipse cx="78" cy="52" rx="20" ry="12"/><ellipse cx="46" cy="54" rx="14" ry="9"/></g>
+                            <g class="nube nube--lejos"><ellipse cx="300" cy="40" rx="28" ry="9"/><ellipse cx="314" cy="33" rx="15" ry="10"/></g>
+                            <g class="pajaro"><path class="pajaro__alas" d="M0 100q5 -6 10 0q5 -6 10 0"/></g>
+                            <g class="pajaro"><path class="pajaro__alas" d="M0 80q4 -4.8 8 0q4 -4.8 8 0"/></g>
+                            <g class="pajaro"><path class="pajaro__alas" d="M0 120q4 -4.8 8 0q4 -4.8 8 0"/></g>
+                        </g>
+
+                        <!-- Sol con rayas y montañas en curvas de nivel -->
+                        <circle cx="250" cy="125" r="130" fill="url(#escena-halo)"/>
+                        <circle class="sol" cx="250" cy="125" r="60"/>
+                        <g class="sol__rayas"><line x1="180" y1="140" x2="320" y2="140"/><line x1="180" y1="155" x2="320" y2="155"/><line x1="180" y1="170" x2="320" y2="170"/></g>
+                    </g>
+
+                    <!-- Capa media: montañas, curvas y la cruz -->
+                    <g class="capa capa--medio">
+                        <path class="montana" d="M0 210L50 178L100 194L160 140L210 176L260 132L310 160L360 145V400H0Z"/>
+                        <g class="curvas"><path d="M0 228L50 198L100 213L160 162L210 196L260 154L310 180L360 166"/><path d="M0 246L50 218L100 232L160 184L210 216L260 176L310 200L360 188"/></g>
+                        <path class="cruz" d="M160 139V121M154.5 126.5H165.5"/>
+                        <g class="niebla"><ellipse cx="90" cy="230" rx="140" ry="12"/><ellipse cx="290" cy="215" rx="110" ry="9"/></g>
+                    </g>
+
+                    <!-- Capa cercana: loma, viento, árboles y animales -->
+                    <g class="capa capa--cerca">
+                        <path class="loma" d="M0 312C80 286 160 306 240 294S330 276 360 290V400H0Z"/>
+
+                        <!-- Ráfagas de viento -->
+                        <g class="vientos">
+                            <path class="viento" d="M-20 110c50 -12 90 8 140 -2c30 -6 40 -26 22 -30c-14 -3 -18 12 -6 14c50 4 100 -6 250 2"/>
+                            <path class="viento" d="M-20 270c60 -10 110 10 170 0s120 -14 240 -2"/>
+                            <path class="viento" d="M-20 190c40 -8 80 6 120 -2c24 -5 30 -22 14 -25c-12 -2 -14 10 -4 12c60 6 140 -6 260 4"/>
+                        </g>
+
+                        <!-- Guayacán florecido sin hojas -->
+                        <g class="guayacan pieza" data-pieza="guayacan">
+                            <path class="guayacan__tronco" d="M252 312C256 270 246 230 254 168"/>
+                            <path class="guayacan__corteza" d="M252 300C254 270 249 240 254 200M249 280C250 260 247 245 250 225"/>
+                            <path class="guayacan__ramas" d="M253 240C236 222 220 212 200 198M253 232C270 214 290 204 312 194M254 200C246 180 236 160 222 144M254 194C264 174 276 156 292 142M254 184C254 166 256 148 258 122"/>
+                            <g class="guayacan__flores">
+                                <circle cx="214.1" cy="201.1" r="4.3" fill="#FFD23F"/>
+                                <circle cx="197.9" cy="203.8" r="4.4" fill="#FFD23F"/>
+                                <circle cx="217.2" cy="186.3" r="3.6" fill="#FFD23F"/>
+                                <circle cx="201.7" cy="191.9" r="3.3" fill="#FFD23F"/>
+                                <circle cx="208.8" cy="191.1" r="2.5" fill="#FFAA00"/>
+                                <circle cx="218.7" cy="209.6" r="5.3" fill="#FFD23F"/>
+                                <circle cx="196.8" cy="194" r="3.4" fill="#FFD23F"/>
+                                <circle cx="182.7" cy="205.4" r="2.3" fill="#FFD23F"/>
+                                <circle cx="205.4" cy="210" r="4.9" fill="#FFAA00"/>
+                                <circle cx="186" cy="198.3" r="3.3" fill="#FFAA00"/>
+                                <circle cx="186.1" cy="209.3" r="2.9" fill="#FFAA00"/>
+                                <circle cx="203.9" cy="206.3" r="4.8" fill="#FFD23F"/>
+                                <circle cx="307.9" cy="191.3" r="5.5" fill="#FFD23F"/>
+                                <circle cx="317.9" cy="189.5" r="2.9" fill="#FFD23F"/>
+                                <circle cx="313" cy="185.1" r="3.7" fill="#FFD23F"/>
+                                <circle cx="325.2" cy="199.7" r="5.2" fill="#FFD23F"/>
+                                <circle cx="300.6" cy="200.6" r="4.8" fill="#FFAA00"/>
+                                <circle cx="295.2" cy="201.1" r="4" fill="#FFAA00"/>
+                                <circle cx="296.5" cy="182.1" r="4.7" fill="#FFAA00"/>
+                                <circle cx="313" cy="201.4" r="3.8" fill="#FFAA00"/>
+                                <circle cx="329.3" cy="185" r="4.7" fill="#FFD23F"/>
+                                <circle cx="328.6" cy="185.3" r="2.9" fill="#FFAA00"/>
+                                <circle cx="301.6" cy="182.5" r="5.8" fill="#FFAA00"/>
+                                <circle cx="321.9" cy="183.3" r="4.4" fill="#FFD23F"/>
+                                <circle cx="238.2" cy="149.9" r="5.8" fill="#FFD23F"/>
+                                <circle cx="203.3" cy="140.5" r="2.5" fill="#FFD23F"/>
+                                <circle cx="209.7" cy="136.9" r="5.6" fill="#FFD23F"/>
+                                <circle cx="231.8" cy="138.6" r="4.9" fill="#FFD23F"/>
+                                <circle cx="224.5" cy="138.2" r="3.4" fill="#FFAA00"/>
+                                <circle cx="239.3" cy="136.3" r="3.4" fill="#FFAA00"/>
+                                <circle cx="206.1" cy="148.1" r="2.7" fill="#FFD23F"/>
+                                <circle cx="222.1" cy="144.2" r="3.9" fill="#FFAA00"/>
+                                <circle cx="227.5" cy="150.2" r="3.9" fill="#FFD23F"/>
+                                <circle cx="227.8" cy="140.9" r="5.2" fill="#FFD23F"/>
+                                <circle cx="222.6" cy="149.1" r="2.6" fill="#FFAA00"/>
+                                <circle cx="240.8" cy="141.3" r="2.3" fill="#FFAA00"/>
+                                <circle cx="273.6" cy="133.8" r="3.9" fill="#FFD23F"/>
+                                <circle cx="282.7" cy="141.7" r="5.5" fill="#FFD23F"/>
+                                <circle cx="296" cy="154.3" r="4.6" fill="#FFAA00"/>
+                                <circle cx="310.2" cy="149.5" r="4.9" fill="#FFD23F"/>
+                                <circle cx="289.1" cy="144.5" r="4.3" fill="#FFAA00"/>
+                                <circle cx="279.8" cy="155.8" r="5.9" fill="#FFD23F"/>
+                                <circle cx="274.2" cy="148.5" r="3.4" fill="#FFAA00"/>
+                                <circle cx="298.5" cy="146.4" r="5" fill="#FFAA00"/>
+                                <circle cx="288.7" cy="134.4" r="5.1" fill="#FFAA00"/>
+                                <circle cx="272.2" cy="149.7" r="5.4" fill="#FFD23F"/>
+                                <circle cx="297.6" cy="137.8" r="2.8" fill="#FFD23F"/>
+                                <circle cx="309.4" cy="136.9" r="4.5" fill="#FFAA00"/>
+                                <circle cx="257" cy="123.5" r="2.4" fill="#FFAA00"/>
+                                <circle cx="238.9" cy="117.6" r="3.6" fill="#FFD23F"/>
+                                <circle cx="254.7" cy="134" r="3" fill="#FFD23F"/>
+                                <circle cx="243.2" cy="128.8" r="4" fill="#FFD23F"/>
+                                <circle cx="257.2" cy="116.3" r="2.7" fill="#FFD23F"/>
+                                <circle cx="259.2" cy="128.2" r="3" fill="#FFD23F"/>
+                                <circle cx="263.4" cy="108.2" r="5.6" fill="#FFAA00"/>
+                                <circle cx="265.1" cy="132.6" r="2.5" fill="#FFD23F"/>
+                                <circle cx="275.5" cy="118.3" r="3.2" fill="#FFD23F"/>
+                                <circle cx="264.4" cy="108.3" r="5.8" fill="#FFAA00"/>
+                                <circle cx="249.3" cy="129.3" r="5.3" fill="#FFD23F"/>
+                                <circle cx="250.3" cy="122.9" r="2.6" fill="#FFAA00"/>
+                                <circle cx="250.8" cy="172.8" r="3.4" fill="#FFAA00"/>
+                                <circle cx="254.5" cy="177.9" r="2.8" fill="#FFAA00"/>
+                                <circle cx="228.3" cy="185.6" r="3.3" fill="#FFD23F"/>
+                                <circle cx="253.3" cy="186.4" r="4.6" fill="#FFD23F"/>
+                                <circle cx="231.3" cy="163.1" r="4.5" fill="#FFAA00"/>
+                                <circle cx="240.2" cy="163.3" r="4.4" fill="#FFD23F"/>
+                                <circle cx="236.6" cy="164.7" r="4.4" fill="#FFAA00"/>
+                                <circle cx="224.4" cy="184.6" r="5.7" fill="#FFAA00"/>
+                                <circle cx="250.6" cy="183.4" r="4.5" fill="#FFAA00"/>
+                                <circle cx="227.2" cy="182.4" r="5.2" fill="#FFD23F"/>
+                                <circle cx="220.4" cy="177.1" r="5.2" fill="#FFAA00"/>
+                                <circle cx="246.1" cy="180.7" r="2.5" fill="#FFD23F"/>
+                                <circle cx="291.9" cy="171.2" r="2.4" fill="#FFD23F"/>
+                                <circle cx="286.1" cy="184.2" r="5.4" fill="#FFAA00"/>
+                                <circle cx="293.5" cy="170.9" r="4.3" fill="#FFD23F"/>
+                                <circle cx="257.3" cy="183.7" r="5.4" fill="#FFD23F"/>
+                                <circle cx="288.1" cy="174.7" r="5" fill="#FFD23F"/>
+                                <circle cx="259.5" cy="178.6" r="5.2" fill="#FFD23F"/>
+                                <circle cx="270.2" cy="179.7" r="5.8" fill="#FFAA00"/>
+                                <circle cx="293.1" cy="164" r="2.9" fill="#FFD23F"/>
+                                <circle cx="290.6" cy="163.5" r="4" fill="#FFAA00"/>
+                                <circle cx="277.1" cy="177.7" r="2.6" fill="#FFD23F"/>
+                                <circle cx="287.7" cy="171.1" r="5.1" fill="#FFAA00"/>
+                                <circle cx="293.6" cy="172.2" r="3.1" fill="#FFD23F"/>
+                                <circle cx="200.8" cy="166.5" r="5.2" fill="#FFAA00"/>
+                                <circle cx="194.5" cy="156.4" r="3.1" fill="#FFD23F"/>
+                                <circle cx="231.1" cy="165.5" r="4.8" fill="#FFAA00"/>
+                                <circle cx="195.9" cy="168.6" r="5.2" fill="#FFD23F"/>
+                                <circle cx="208.4" cy="170.6" r="3" fill="#FFD23F"/>
+                                <circle cx="217.8" cy="165.9" r="4.3" fill="#FFD23F"/>
+                                <circle cx="225" cy="172.9" r="5.2" fill="#FFAA00"/>
+                                <circle cx="211.9" cy="174.5" r="3.5" fill="#FFD23F"/>
+                                <circle cx="216.3" cy="162.2" r="4.2" fill="#FFAA00"/>
+                                <circle cx="194.9" cy="169.9" r="3.8" fill="#FFAA00"/>
+                                <circle cx="231.6" cy="158.7" r="3.6" fill="#FFD23F"/>
+                                <circle cx="213.4" cy="173" r="3.1" fill="#FFAA00"/>
+                                <circle cx="300.2" cy="176.3" r="3.4" fill="#FFD23F"/>
+                                <circle cx="302.4" cy="167.9" r="5.4" fill="#FFD23F"/>
+                                <circle cx="283.6" cy="159" r="3.5" fill="#FFD23F"/>
+                                <circle cx="311.6" cy="158.7" r="3" fill="#FFAA00"/>
+                                <circle cx="314.7" cy="168.7" r="4.4" fill="#FFD23F"/>
+                                <circle cx="317.7" cy="170.9" r="4.1" fill="#FFD23F"/>
+                                <circle cx="303.7" cy="161.9" r="4.8" fill="#FFD23F"/>
+                                <circle cx="303.4" cy="177.8" r="2.8" fill="#FFD23F"/>
+                                <circle cx="310.3" cy="169.3" r="3.8" fill="#FFD23F"/>
+                                <circle cx="303.2" cy="176.6" r="4" fill="#FFD23F"/>
+                                <circle cx="295" cy="157.8" r="3.1" fill="#FFD23F"/>
+                                <circle cx="288.1" cy="172.8" r="5" fill="#FFAA00"/>
+                                <circle cx="252.8" cy="149.2" r="3.2" fill="#FFD23F"/>
+                                <circle cx="272.2" cy="139.5" r="4.1" fill="#FFD23F"/>
+                                <circle cx="273.7" cy="156.2" r="2.9" fill="#FFAA00"/>
+                                <circle cx="267.1" cy="158.7" r="4.6" fill="#FFAA00"/>
+                                <circle cx="269.8" cy="145.5" r="4.5" fill="#FFD23F"/>
+                                <circle cx="261.9" cy="142.1" r="3.4" fill="#FFAA00"/>
+                                <circle cx="248.9" cy="151.5" r="3.4" fill="#FFD23F"/>
+                                <circle cx="270.3" cy="150.4" r="3.2" fill="#FFD23F"/>
+                                <circle cx="275.2" cy="161.3" r="5.4" fill="#FFD23F"/>
+                                <circle cx="264.7" cy="146.4" r="5.8" fill="#FFAA00"/>
+                                <circle cx="260.4" cy="145" r="2.5" fill="#FFAA00"/>
+                                <circle cx="260.4" cy="148.2" r="4" fill="#FFD23F"/>
+                                <circle cx="245.3" cy="140.1" r="3.2" fill="#FFAA00"/>
+                                <circle cx="250.9" cy="125.8" r="5" fill="#FFD23F"/>
+                                <circle cx="228.2" cy="127.7" r="5.3" fill="#FFAA00"/>
+                                <circle cx="249.2" cy="139.1" r="5.3" fill="#FFAA00"/>
+                                <circle cx="220.3" cy="127.6" r="5.7" fill="#FFD23F"/>
+                                <circle cx="237.1" cy="134.4" r="4.5" fill="#FFAA00"/>
+                                <circle cx="247.3" cy="140.3" r="3.6" fill="#FFD23F"/>
+                                <circle cx="259.3" cy="119.1" r="3.4" fill="#FFD23F"/>
+                                <circle cx="257.8" cy="136.9" r="3.9" fill="#FFAA00"/>
+                                <circle cx="226" cy="134.1" r="4.2" fill="#FFD23F"/>
+                                <circle cx="234.6" cy="118.8" r="4.2" fill="#FFAA00"/>
+                                <circle cx="237.1" cy="125.9" r="2.5" fill="#FFD23F"/>
+                                <circle cx="284.2" cy="137.4" r="5.9" fill="#FFAA00"/>
+                                <circle cx="284.9" cy="115.6" r="3.3" fill="#FFD23F"/>
+                                <circle cx="273.5" cy="118.1" r="2.4" fill="#FFD23F"/>
+                                <circle cx="264.5" cy="116.8" r="3.8" fill="#FFAA00"/>
+                                <circle cx="252.8" cy="131.9" r="3.1" fill="#FFAA00"/>
+                                <circle cx="289.9" cy="136.2" r="2.7" fill="#FFD23F"/>
+                                <circle cx="265.5" cy="116.9" r="4" fill="#FFAA00"/>
+                                <circle cx="277" cy="128.5" r="2.3" fill="#FFAA00"/>
+                                <circle cx="264.7" cy="140.8" r="5.6" fill="#FFAA00"/>
+                                <circle cx="273.9" cy="128.4" r="5.3" fill="#FFAA00"/>
+                                <circle cx="264.2" cy="124.1" r="3.4" fill="#FFD23F"/>
+                                <circle cx="264.7" cy="122.6" r="2.8" fill="#FFAA00"/>
+                                <circle cx="259.4" cy="204" r="2.8" fill="#FFD23F"/>
+                                <circle cx="264" cy="199.4" r="5.2" fill="#FFD23F"/>
+                                <circle cx="259.6" cy="190.2" r="3.8" fill="#FFD23F"/>
+                                <circle cx="242.6" cy="182.3" r="2.6" fill="#FFAA00"/>
+                                <circle cx="257.1" cy="192.9" r="2.8" fill="#FFD23F"/>
+                                <circle cx="269.9" cy="182.3" r="3.9" fill="#FFAA00"/>
+                                <circle cx="273.2" cy="200" r="3.5" fill="#FFD23F"/>
+                                <circle cx="253.2" cy="185.4" r="5.9" fill="#FFD23F"/>
+                                <circle cx="265.5" cy="179.7" r="5.5" fill="#FFAA00"/>
+                                <circle cx="257.9" cy="191.8" r="4.2" fill="#FFD23F"/>
+                                <circle cx="238.9" cy="195.5" r="2.4" fill="#FFD23F"/>
+                                <circle cx="272.9" cy="200.9" r="3.8" fill="#FFD23F"/>
+                            </g>
+                            <g class="guayacan__petalos">
+                                <ellipse class="petalo" cx="285.2" cy="130.9" rx="2.4" ry="1.5"/>
+                                <ellipse class="petalo" cx="243.3" cy="194.3" rx="2.4" ry="1.5"/>
+                                <ellipse class="petalo" cx="217.5" cy="154.8" rx="2.4" ry="1.5"/>
+                                <ellipse class="petalo" cx="311.7" cy="145.6" rx="2.4" ry="1.5"/>
+                                <ellipse class="petalo" cx="211.6" cy="141.4" rx="2.4" ry="1.5"/>
+                                <ellipse class="petalo" cx="278.9" cy="130.2" rx="2.4" ry="1.5"/>
+                                <ellipse class="petalo" cx="203.8" cy="190.7" rx="2.4" ry="1.5"/>
+                                <ellipse class="petalo" cx="258.9" cy="196.7" rx="2.4" ry="1.5"/>
+                                <ellipse class="petalo" cx="232.4" cy="198.3" rx="2.4" ry="1.5"/>
+                                <ellipse class="petalo" cx="241.4" cy="149.7" rx="2.4" ry="1.5"/>
+                            </g>
+                        </g>
+
+                        <!-- Mono aullador colgado de la cola -->
+                        <g class="pieza" data-pieza="mono" transform="translate(296 202)">
+                            <g class="mono">
+                                <path d="M0 0c7 5 7 14 0 18s-5 12 2 16" stroke="#7A3A22" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                                <ellipse cx="2" cy="47" rx="10.5" ry="14.5" fill="#7A3A22"/>
+                                <ellipse cx="1" cy="45" rx="5.5" ry="9" fill="#9A4E30"/>
+                                <path d="M-6 54l-9 14M10 54l8 14M-4 38l-10 -8M8 38l9 -8" stroke="#7A3A22" stroke-width="3.2" stroke-linecap="round"/>
+                                <circle cx="-6" cy="66" r="2.6" fill="#7A3A22"/>
+                                <circle cx="10" cy="66" r="2.6" fill="#7A3A22"/>
+                                <circle cx="2" cy="68" r="8.8" fill="#7A3A22"/>
+                                <ellipse cx="2" cy="70" rx="5.6" ry="5.2" fill="#2A1610"/>
+                                <path d="M-3 76q5 8 10 0" fill="#5A2614"/>
+                                <circle cx="0" cy="68" r="1.2" fill="#F2F4EC"/>
+                                <circle cx="4.5" cy="68" r="1.2" fill="#F2F4EC"/>
+                            </g>
+                        </g>
+
+                        <!-- Guaduas que se mecen con el viento -->
+                        <g class="guaduas pieza" data-pieza="guaduas">
+                            <g class="cana">
+                                <path d="M330 400L326 150" stroke-width="4"/>
+                                <path d="M324 380H334M324 352H334M324 324H334M324 296H334M324 268H334M324 240H334M324 212H334M324 184H334" stroke-width="1.5"/>
+                                <path d="M326 158c-18 -6 -26 4 -36 14M326 180c-14 -2 -22 8 -26 16" stroke-width="1.5"/>
+                            </g>
+                            <g class="cana">
+                                <path d="M348 400L347 166" stroke-width="3.5"/>
+                                <path d="M342 374H352M342 346H352M342 318H352M342 290H352M342 262H352M342 234H352M342 206H352M342 178H352" stroke-width="1.5"/>
+                                <path d="M344 174c-18 -6 -26 4 -36 14M344 196c-14 -2 -22 8 -26 16" stroke-width="1.5"/>
+                            </g>
+                        </g>
+
+                        <!-- Heliconia con sus brácteas rojas -->
+                        <g class="heliconia pieza" data-pieza="heliconia">
+                            <path class="heliconia__tallo" d="M70 400C70 360 66 300 78 250"/>
+                            <g class="heliconia__hoja">
+                                <path class="heliconia__lamina" d="M72 340C34 322 14 284 24 248C56 262 72 302 72 340Z"/>
+                                <path class="heliconia__venas" d="M72 338C58 310 42 280 26 252M60 314l-14 0M52 296l-14 -4M44 280l-12 -6"/>
+                            </g>
+                            <g class="heliconia__hoja">
+                                <path class="heliconia__lamina" d="M72 326C110 310 128 274 122 240C94 254 76 290 72 326Z"/>
+                                <path class="heliconia__venas" d="M73 324C88 296 104 270 120 244M86 300l14 2M96 282l12 -2M106 266l10 -4"/>
+                            </g>
+                            <path d="M76 254l-21 6l19 5z" fill="#E0103A"/>
+                            <path d="M61 260H55" stroke="#FFD23F" stroke-width="2"/>
+                            <path d="M80 267l21 6l-19 5z" fill="#E0103A"/>
+                            <path d="M95 273H101" stroke="#FFD23F" stroke-width="2"/>
+                            <path d="M76 280l-21 6l19 5z" fill="#E0103A"/>
+                            <path d="M61 286H55" stroke="#FFD23F" stroke-width="2"/>
+                            <path d="M80 293l21 6l-19 5z" fill="#E0103A"/>
+                            <path d="M95 299H101" stroke="#FFD23F" stroke-width="2"/>
+                            <path d="M76 306l-21 6l19 5z" fill="#E0103A"/>
+                            <path d="M61 312H55" stroke="#FFD23F" stroke-width="2"/>
+                            <path d="M80 319l21 6l-19 5z" fill="#E0103A"/>
+                            <path d="M95 325H101" stroke="#FFD23F" stroke-width="2"/>
+                        </g>
+
+                        <!-- Colibrí visitando la heliconia -->
+                        <g class="pieza" data-pieza="colibri" transform="translate(112 236)">
+                            <g class="colibri">
+                                <path d="M9 1l15 2l-4 -3l5 -4l-14 1z" fill="#0E8F6B"/>
+                                <ellipse cx="0" cy="0" rx="11" ry="5.5" fill="url(#escena-colibri)" transform="rotate(-18)"/>
+                                <ellipse cx="2" cy="3" rx="5" ry="2" fill="#F2F4EC" opacity=".75"/>
+                                <circle cx="-9" cy="-3" r="4.8" fill="#2BD9A0"/>
+                                <path d="M-7 0q-3 5 -8 3q2 -4 4 -5z" fill="#E0103A"/>
+                                <path d="M-13 -2L-27 6" stroke="#2A2D30" stroke-width="1.5" stroke-linecap="round"/>
+                                <circle cx="-10" cy="-4" r="1.1" fill="#08090A"/>
+                                <circle cx="-9.6" cy="-4.4" r=".4" fill="#FFFFFF"/>
+                                <ellipse class="colibri__ala" cx="2" cy="-11" rx="3.6" ry="11"/>
+                            </g>
+                        </g>
+
+                        <!-- Mariposa azul -->
+                        <g class="pieza" data-pieza="mariposa" transform="translate(20 150)">
+                            <g class="mariposa">
+                                <g class="mariposa__ala mariposa__ala--izq"><path d="M0 0C-10 -15 -24 -11 -19 2C-23 11 -10 15 0 4Z" fill="url(#escena-mariposa)" stroke="#0B1A40"/><circle cx="-15" cy="-4" r="1.3" fill="#FFFFFF"/></g>
+                                <g class="mariposa__ala mariposa__ala--der"><path d="M0 0C10 -15 24 -11 19 2C23 11 10 15 0 4Z" fill="url(#escena-mariposa)" stroke="#0B1A40"/><circle cx="15" cy="-4" r="1.3" fill="#FFFFFF"/></g>
+                                <ellipse cx="0" cy="2" rx="1.4" ry="6" fill="#111111"/>
+                            </g>
+                        </g>
+                    </g>
+
+                    <!-- Capa del frente: iguana, pasto, hojas y luciérnagas -->
+                    <g class="capa capa--frente">
+                        <g class="pieza" data-pieza="iguana">
+                            <!-- Iguana sobre una roca: cabecea y mueve la cola -->
+                            <ellipse cx="200" cy="362" rx="70" ry="7" fill="#000000" opacity=".5"/>
+                            <ellipse cx="195" cy="352" rx="62" ry="15" fill="#17191B" stroke="#2A2D30"/>
+                            <g transform="translate(168 334) scale(.85)">
+                                <g class="iguana__cola">
+                                    <path d="M88 4C122 8 150 -2 164 10C172 18 160 28 148 22" stroke="#7FB800" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+                                    <path d="M104 7l-1 -6M118 7l-1 -7M132 5l0 -7M146 6l2 -7M158 12l5 -5" stroke="#3E5A00" stroke-width="2.4" stroke-linecap="round"/>
+                                </g>
+                                <path d="M0 0C10 -14 40 -18 70 -12C90 -8 100 0 96 6C70 12 30 12 0 6Z" fill="url(#escena-iguana)" stroke="#4E7300" stroke-width=".8"/>
+                                <path d="M4 5C30 10 70 10 94 5C70 14 30 14 4 5Z" fill="#7FB800"/>
+                                <path d="M-4 -10l3 -8l3 7zM8 -11l4 -10l4 9zM20 -14l4 -10l4 9zM32 -16l4 -10l4 9zM44 -16l4 -9l4 9zM56 -15l4 -8l4 8zM68 -13l3 -6l3 6z" fill="#5E8A00"/>
+                                <path d="M16 8l-5 10M30 9l2 10M72 8l-4 10M84 6l4 10" stroke="#7FB800" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+                                <g class="iguana__cabeza">
+                                    <path d="M4 -2C-6 -15 -28 -15 -38 -5C-34 4 -14 9 4 6Z" fill="url(#escena-iguana)" stroke="#4E7300" stroke-width=".8"/>
+                                    <path d="M-8 6C-14 18 -26 16 -27 4Z" fill="#FF7FAF"/>
+                                    <circle cx="-6" cy="0" r="4.2" fill="#D9FF7A" stroke="#4E7300" stroke-width=".8"/>
+                                    <circle cx="-22" cy="-7" r="3.6" fill="#00E5FF"/>
+                                    <rect x="-22.8" y="-10" width="1.6" height="6" rx=".8" fill="#08090A"/>
+                                    <path d="M-18 -12l8 -2" stroke="#08090A" stroke-width="2" stroke-linecap="round"/>
+                                </g>
+                            </g>
+                        </g>
+
+                        <!-- Pasto que se dobla con el viento -->
+                        <g class="pasto">
+                            <path class="brizna" d="M315 400q-1.8 -11.5 1.5 -23"/>
+                            <path class="brizna" d="M73.6 400q0.8 -13.6 0.1 -27.1"/>
+                            <path class="brizna" d="M48.5 400q4.4 -6.7 3.5 -13.4"/>
+                            <path class="brizna" d="M341.8 400q-4.5 -15.2 -4.6 -30.4"/>
+                            <path class="brizna" d="M322.6 400q-1.9 -9.6 -3.6 -19.2"/>
+                            <path class="brizna" d="M146.4 400q-1.1 -13.3 -3 -26.5"/>
+                            <path class="brizna" d="M355.3 400q0.3 -13.2 -1.9 -26.4"/>
+                            <path class="brizna" d="M278.3 400q-1.7 -10.5 4.7 -21.1"/>
+                            <path class="brizna" d="M270.9 400q-1.4 -7.4 1 -14.8"/>
+                            <path class="brizna" d="M235.4 400q-0.9 -13.4 5 -26.8"/>
+                            <path class="brizna" d="M180.7 400q-1.9 -12.4 6.2 -24.7"/>
+                            <path class="brizna" d="M302.2 400q0.2 -9.1 -3.4 -18.1"/>
+                            <path class="brizna" d="M222.2 400q-1.3 -11.8 -2.7 -23.6"/>
+                            <path class="brizna" d="M269.7 400q4.2 -11.1 -3.7 -22.1"/>
+                            <path class="brizna" d="M120.1 400q0.3 -14.3 -6.7 -28.6"/>
+                            <path class="brizna" d="M195.7 400q-4.3 -4.4 -1.5 -8.8"/>
+                            <path class="brizna" d="M65.4 400q3.3 -14.7 -1.7 -29.3"/>
+                            <path class="brizna" d="M324.7 400q-4.5 -7.1 0.3 -14.1"/>
+                            <path class="brizna" d="M35.8 400q-3.3 -11.3 3.8 -22.6"/>
+                            <path class="brizna" d="M167.7 400q2 -7.1 -6.4 -14.3"/>
+                            <path class="brizna" d="M75.9 400q2.6 -7.4 -0.9 -14.8"/>
+                            <path class="brizna" d="M342.6 400q-1.5 -4.4 -5.4 -8.7"/>
+                            <path class="brizna" d="M96.7 400q-3 -8.5 5.5 -17"/>
+                            <path class="brizna" d="M333.8 400q-1.8 -11.3 -1.1 -22.6"/>
+                            <path class="brizna" d="M276.1 400q-2.3 -15.7 -5.7 -31.3"/>
+                            <path class="brizna" d="M92.4 400q4.9 -14.8 1.3 -29.6"/>
+                            <path class="brizna" d="M258.4 400q-1 -14.7 -5 -29.5"/>
+                            <path class="brizna" d="M76.2 400q1 -5.2 -2 -10.4"/>
+                            <path class="brizna" d="M34.8 400q2.5 -9.9 4.4 -19.9"/>
+                            <path class="brizna" d="M89.6 400q1.7 -13.8 -3.1 -27.5"/>
+                            <path class="brizna" d="M343 400q-5 -4.9 1.3 -9.9"/>
+                            <path class="brizna" d="M163.8 400q-3.6 -14 -3.9 -28"/>
+                            <path class="brizna" d="M67.5 400q2.9 -4.3 -0.2 -8.6"/>
+                            <path class="brizna" d="M236.5 400q-3.6 -10.9 -0.7 -21.8"/>
+                            <path class="brizna" d="M359.5 400q3.3 -10.9 -0.3 -21.8"/>
+                            <path class="brizna" d="M72.1 400q-0.8 -6.4 -0.9 -12.9"/>
+                            <path class="brizna" d="M356.6 400q1.9 -7.1 1.5 -14.2"/>
+                            <path class="brizna" d="M141.8 400q-0.2 -8.7 -3.5 -17.5"/>
+                            <path class="brizna" d="M343.3 400q-2.6 -4.1 4 -8.2"/>
+                            <path class="brizna" d="M223.4 400q-1.8 -13.5 3.2 -27"/>
+                            <path class="brizna" d="M110.8 400q2.5 -15.4 -4 -30.9"/>
+                            <path class="brizna" d="M41.3 400q4.2 -5.3 -3.9 -10.6"/>
+                            <path class="brizna" d="M76.9 400q1.8 -14.1 -0.3 -28.3"/>
+                            <path class="brizna" d="M146.5 400q-1.7 -15 -6.7 -30.1"/>
+                            <path class="brizna" d="M125.8 400q-3.9 -6.1 -1.6 -12.2"/>
+                            <path class="brizna" d="M157 400q-0.5 -5 0.4 -10"/>
+                            <path class="brizna" d="M128.9 400q3.7 -15.5 -2 -31"/>
+                            <path class="brizna" d="M117.1 400q-0.1 -14.4 6.5 -28.9"/>
+                            <path class="brizna" d="M343.8 400q-2 -6.1 0.5 -12.1"/>
+                            <path class="brizna" d="M297.9 400q-4.7 -12.9 5.2 -25.8"/>
+                            <path class="brizna" d="M255 400q2.2 -14.3 1.6 -28.7"/>
+                            <path class="brizna" d="M157.2 400q3.9 -13.4 -4.5 -26.7"/>
+                            <path class="brizna" d="M173.6 400q-0 -15.2 -3.7 -30.3"/>
+                            <path class="brizna" d="M59.6 400q-0.4 -13.8 -6.9 -27.6"/>
+                            <path class="brizna" d="M197.4 400q3.8 -10.9 -5.4 -21.8"/>
+                            <path class="brizna" d="M355.9 400q4.2 -6.3 -5.3 -12.6"/>
+                            <path class="brizna" d="M130.8 400q-1.1 -8.8 4.3 -17.6"/>
+                            <path class="brizna" d="M344.2 400q4.5 -6.6 -6.9 -13.3"/>
+                            <path class="brizna" d="M5 400q4.8 -6.3 -4.3 -12.7"/>
+                            <path class="brizna" d="M348.7 400q-3.2 -7.4 2.6 -14.7"/>
+                            <path class="brizna" d="M117.6 400q2.6 -8.6 0.5 -17.2"/>
+                            <path class="brizna" d="M80.6 400q-1.7 -11.3 -5.3 -22.6"/>
+                            <path class="brizna" d="M233.3 400q-0.2 -5.5 -2.8 -10.9"/>
+                            <path class="brizna" d="M117.8 400q4.7 -12.8 -1.9 -25.6"/>
+                            <path class="brizna" d="M103 400q1.5 -5.1 0.8 -10.2"/>
+                            <path class="brizna" d="M24.5 400q4.7 -11.1 -2.5 -22.3"/>
+                            <path class="brizna" d="M224.6 400q-2.4 -15.2 -4.9 -30.4"/>
+                            <path class="brizna" d="M312 400q0.9 -7.8 -4.4 -15.6"/>
+                            <path class="brizna" d="M322.4 400q-1.9 -8.4 -1.2 -16.7"/>
+                            <path class="brizna" d="M318 400q-2 -11.8 0.9 -23.7"/>
+                        </g>
+                        <g class="volando">
+                            <path class="hoja-volando" d="M-20 264q6 -6 12 0q-6 6 -12 0z" fill="#B4FF00"/>
+                            <path class="hoja-volando" d="M-20 300q6 -6 12 0q-6 6 -12 0z" fill="#B4FF00"/>
+                            <path class="hoja-volando" d="M-20 293q6 -6 12 0q-6 6 -12 0z" fill="#FFD23F"/>
+                            <path class="hoja-volando" d="M-20 180q6 -6 12 0q-6 6 -12 0z" fill="#FFD23F"/>
+                            <path class="hoja-volando" d="M-20 289q6 -6 12 0q-6 6 -12 0z" fill="#B4FF00"/>
+                        </g>
+                        <g class="solo-noche">
+                            <circle class="luciernaga" cx="264.3" cy="264.9" r="1.7"/>
+                            <circle class="luciernaga" cx="236.7" cy="225.9" r="2.2"/>
+                            <circle class="luciernaga" cx="158.2" cy="293.1" r="1.6"/>
+                            <circle class="luciernaga" cx="179" cy="373.3" r="1.7"/>
+                            <circle class="luciernaga" cx="88.9" cy="373.1" r="1.8"/>
+                            <circle class="luciernaga" cx="37.9" cy="359.3" r="2.5"/>
+                            <circle class="luciernaga" cx="176.1" cy="238.4" r="1.5"/>
+                            <circle class="luciernaga" cx="293.5" cy="237.1" r="2.1"/>
+                            <circle class="luciernaga" cx="180.1" cy="262.1" r="2.3"/>
+                            <circle class="luciernaga" cx="345.8" cy="220.1" r="2.5"/>
+                            <circle class="luciernaga" cx="220.7" cy="337.7" r="2"/>
+                            <circle class="luciernaga" cx="314.8" cy="361.6" r="1.4"/>
+                            <circle class="luciernaga" cx="58" cy="358.4" r="2.5"/>
+                            <circle class="luciernaga" cx="320.4" cy="234.9" r="1.9"/>
+                        </g>
+                    </g>
+
+                    <!-- Etiquetas: se desvanecen al bajar -->
+                    <g class="capa capa--etiquetas">
+                        <!-- Etiquetas tipo guía de campo: cada una aparece con su hallazgo -->
+                        <g class="pieza" data-pieza="guayacan">
+                            <g class="lineas-guia"><path d="M258 118V92"/></g>
+                            <g class="etiqueta-escena etiqueta-escena--planta">
+                                <rect x="212" y="70" width="92" height="22" rx="3"/>
+                                <text x="219" y="85">GUAYACÁN</text>
+                            </g>
+                        </g>
+                        <g class="pieza" data-pieza="colibri">
+                            <g class="lineas-guia"><path d="M96 228L64 206"/></g>
+                            <g class="etiqueta-escena etiqueta-escena--animal">
+                                <rect x="6" y="184" width="82" height="22" rx="3"/>
+                                <circle class="etiqueta-escena__punto" cx="15" cy="195" r="3"/>
+                                <text x="22" y="199">COLIBRÍ</text>
+                            </g>
+                        </g>
+                        <g class="pieza" data-pieza="iguana">
+                            <g class="lineas-guia"><path d="M232 340L250 372"/></g>
+                            <g class="etiqueta-escena etiqueta-escena--animal">
+                                <rect x="214" y="372" width="78" height="22" rx="3"/>
+                                <circle class="etiqueta-escena__punto" cx="223" cy="383" r="3"/>
+                                <text x="230" y="387">IGUANA</text>
+                            </g>
+                        </g>
+                        <g class="pieza" data-pieza="la-cruz">
+                            <g class="lineas-guia"><path d="M160 119L150 104"/></g>
+                            <g class="etiqueta-escena etiqueta-escena--lugar">
+                                <rect x="104" y="82" width="76" height="22" rx="3"/>
+                                <text x="111" y="97">LA CRUZ</text>
+                            </g>
+                        </g>
+                    </g>
+                </svg>
+
+                <!-- Pausa para quien no quiere movimiento; JS le quita el hidden -->
+                <button class="portada__pausa" type="button" aria-pressed="false" hidden>Pausar</button>
+            </div>
+
+            <div class="portada__accion">
+                <a class="boton boton--principal" href="fichas.html">Ver lo que me encontré</a>
+                <p class="portada__contador">
+                    <span class="portada__numero" data-piezas-puestas>0</span>
+                    hallazgos en la escena. Cada uno que suba aparece aquí dibujado.
+                </p>
+            </div>
+        </section>
+
+        <!-- ===== ESTO NO ES UNA RED SOCIAL =====
+             Por qué existe la libreta. El dibujo del celular es decorativo:
+             los likes suben y una X roja los tacha. -->
+        <section class="manifiesto" aria-labelledby="manifiesto-titulo" data-aparecer>
+            <div class="manifiesto__texto">
+                <p class="rotulo rotulo--alerta">Por qué existe esto</p>
+                <h2 class="titulo-seccion" id="manifiesto-titulo">Esto no es una red social</h2>
+                <p class="manifiesto__parrafo">
+                    Lo hice para guardar con calma lo que me encuentro caminando por Yotoco,
+                    sin pelear por la atención de nadie.
+                </p>
+
+                <!-- Allá contra aquí: lo de las redes se tacha al llegar -->
+                <div class="contraste">
+                    <p class="contraste__cabeza" aria-hidden="true">
+                        <span>En las redes</span>
+                        <span>En esta libreta</span>
+                    </p>
+                    <ul class="contraste__lista">
+                        <li class="contraste__fila">
+                            <span class="contraste__alla"><span class="solo-lector">En las redes: </span><s class="contraste__tachado">Un algoritmo decide qué ve</s></span>
+                            <span class="contraste__aqui"><span class="solo-lector">Aquí: </span>Usted mira lo que quiera, cuando quiera</span>
+                        </li>
+                        <li class="contraste__fila">
+                            <span class="contraste__alla"><span class="solo-lector">En las redes: </span><s class="contraste__tachado">Historias que se borran en 24 horas</s></span>
+                            <span class="contraste__aqui"><span class="solo-lector">Aquí: </span>Todo queda guardado</span>
+                        </li>
+                        <li class="contraste__fila">
+                            <span class="contraste__alla"><span class="solo-lector">En las redes: </span><s class="contraste__tachado">Likes, seguidores y contadores</s></span>
+                            <span class="contraste__aqui"><span class="solo-lector">Aquí: </span>Nada que contar ni que ganar</span>
+                        </li>
+                        <li class="contraste__fila">
+                            <span class="contraste__alla"><span class="solo-lector">En las redes: </span><s class="contraste__tachado">Publicar a diario para no desaparecer</s></span>
+                            <span class="contraste__aqui"><span class="solo-lector">Aquí: </span>Publico cuando salgo a caminar</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <svg class="celular" viewBox="0 0 220 240" aria-hidden="true" focusable="false">
+                <!-- Celular -->
+                <rect class="celular__cuerpo" x="62" y="22" width="96" height="180" rx="16"/>
+                <rect class="celular__pantalla" x="70" y="40" width="80" height="144" rx="6"/>
+                <path class="celular__lineas" d="M80 60H140M80 74H128M80 96H140M80 110H120M80 132H140M80 146H132"/>
+                <rect class="celular__parlante" x="98" y="29" width="24" height="4" rx="2"/>
+
+                <!-- Globo de notificaciones -->
+                <circle class="celular__aviso" cx="156" cy="26" r="13"/>
+                <text class="celular__aviso-texto" x="156" y="30">99+</text>
+
+                <!-- Likes que suben -->
+                <g class="likes">
+                    <path class="like" d="M96 150c-6-6-14 0-8 8l8 8l8-8c6-8-2-14-8-8z"/>
+                    <path class="like" d="M122 156c-5-5-12 0-7 7l7 7l7-7c5-7-2-12-7-7z"/>
+                    <path class="like" d="M110 160c-4-4-10 0-6 6l6 6l6-6c4-6-2-10-6-6z"/>
+                </g>
+
+                <!-- X roja que tacha todo: dos rayas, una después de la otra -->
+                <path class="celular__tachon" d="M40 40L180 200"/>
+                <path class="celular__tachon celular__tachon--segunda" d="M180 40L40 200"/>
+            </svg>
+        </section>
+
+        <!-- ===== LO ÚLTIMO =====
+             En celular las cartas se apilan al bajar;
+             en computador se ven en rejilla.
+             Las imágenes son dibujos provisionales: luego van las fotos reales. -->
+        <section class="ultimo" aria-labelledby="ultimo-titulo">
+            <div class="ultimo__cabeza">
+                <p class="rotulo rotulo--naturaleza">Lo último</p>
+                <h2 class="titulo-seccion" id="ultimo-titulo">Recién encontrado</h2>
+            </div>
+
+            <!-- Blog en blanco: cuando haya hallazgos, aquí va la lista de cartas
+                 (ul.cartas > li.carta, ver css/inicio.css "LO ÚLTIMO") -->
+            <div class="vacio">
+                <div class="vacio__cartas" aria-hidden="true">
+                        <span class="vacio__carta vacio__carta--planta">?</span>
+                        <span class="vacio__carta vacio__carta--animal">?</span>
+                        <span class="vacio__carta vacio__carta--curiosa">?</span>
+                    </div>
+                <p class="vacio__titulo">Todavía no he salido</p>
+                <p class="vacio__texto">
+                    La primera salida es el <strong>domingo 20 de diciembre</strong>.
+                    Lo que me encuentre ese día aparece aquí, carta por carta.
+                </p>
+                <a class="boton boton--principal" href="#mapa">Ver la salida en el mapa</a>
+            </div>
+        </section>
+
+        <!-- ===== POR DÓNDE ANDO (MAPA) =====
+             El dibujo es la vista rápida; la lista dice lo mismo en texto
+             para lectores de pantalla. La ruta avanza al ritmo del scroll
+             y cada pin cae cuando la ruta pasa por él (js/escenas-scroll.js). -->
+        <!-- ===== EL MAPA DE CADA SALIDA =====
+             Cada salida tiene su fecha, su punto de partida, hasta dónde voy
+             y los hallazgos que vayan apareciendo. js/salidas.js calcula
+             cuánto falta. Para una salida nueva: cambiar fecha, nombres y
+             coordenadas (las de Google Maps, "latitud,longitud"). -->
+        <section class="mapa" id="mapa" aria-labelledby="mapa-titulo">
+            <div class="mapa__cabeza">
+                <p class="rotulo rotulo--alerta">El mapa</p>
+                <h2 class="titulo-seccion" id="mapa-titulo">Por dónde ando</h2>
+                <p class="mapa__entrada">
+                    Cada salida tiene su mapa: de dónde salgo, hasta dónde llego
+                    y lo que me encuentre en el camino.
+                </p>
+            </div>
+
+            <figure class="mapa__figura">
+                <svg class="mapa__dibujo" viewBox="0 0 360 300" role="img" aria-labelledby="mapa-dibujo-titulo mapa-dibujo-desc" focusable="false">
+                    <title id="mapa-dibujo-titulo">Mapa dibujado de la primera salida</title>
+                    <desc id="mapa-dibujo-desc">Un camino punteado sale de Yotoco y sube hacia la loma, hasta un destino que todavía está por definir. Todavía no hay hallazgos marcados.</desc>
+                    <defs>
+                        <mask id="mapa-mascara">
+                            <path class="mapa__revelar" d="M48 258C80 246 96 222 120 210S170 186 190 170S224 132 240 118S282 76 300 62" pathLength="1"/>
+                        </mask>
+                    </defs>
+                    <rect class="mapa__papel" width="360" height="300" rx="8"/>
+                    <path class="mapa__cuadricula" d="M60 0V300M120 0V300M180 0V300M240 0V300M300 0V300M0 60H360M0 120H360M0 180H360M0 240H360"/>
+                    <g class="mapa__curvas">
+                        <ellipse cx="300" cy="60" rx="26" ry="18"/>
+                        <ellipse cx="303" cy="66" rx="52" ry="36"/>
+                        <ellipse cx="306" cy="72" rx="82" ry="58"/>
+                        <ellipse cx="309" cy="78" rx="116" ry="84"/>
+                        <ellipse cx="312" cy="84" rx="154" ry="114"/>
+                        <ellipse cx="315" cy="90" rx="196" ry="148"/>
+                    </g>
+                    <path class="mapa__quebrada" d="M0 168C40 178 70 214 108 224S170 250 196 300"/>
+                    <g class="mapa__pueblo"><rect x="26" y="252" width="8" height="8"/><rect x="38" y="262" width="8" height="8"/><rect x="26" y="266" width="8" height="8"/><rect x="52" y="270" width="8" height="8"/><rect x="62" y="258" width="8" height="8"/><rect x="40" y="276" width="8" height="8"/></g>
+                    <g class="mapa__brujula" transform="translate(28 34)">
+                        <path d="M0 -14L5 4L0 0L-5 4Z"/>
+                        <text x="0" y="16">N</text>
+                    </g>
+                    <path class="mapa__ruta-guia" d="M48 258C80 246 96 222 120 210S170 186 190 170S224 132 240 118S282 76 300 62"/>
+                    <path class="mapa__ruta" d="M48 258C80 246 96 222 120 210S170 186 190 170S224 132 240 118S282 76 300 62" mask="url(#mapa-mascara)"/>
+
+                    <!-- Punto de partida -->
+                    <g transform="translate(48 258)">
+                        <g class="pin pin--partida">
+                            <path class="pin__gota" d="M0 0C-6 -8 -9 -12 -9 -16A9 9 0 1 1 9 -16C9 -12 6 -8 0 0Z"/>
+                            <circle class="pin__centro" cx="0" cy="-16" r="3"/>
+                        </g>
+                    </g>
+                    <g class="mapa__etiqueta mapa__etiqueta--partida">
+                        <rect x="62" y="222" width="66" height="16" rx="2"/>
+                        <text x="67" y="234">PARTIDA</text>
+                    </g>
+
+                    <!-- Hasta dónde voy: con signo de pregunta mientras no esté definido -->
+                    <g transform="translate(300 62)">
+                        <g class="pin pin--destino">
+                            <path class="pin__gota" d="M0 0C-6 -8 -9 -12 -9 -16A9 9 0 1 1 9 -16C9 -12 6 -8 0 0Z"/>
+                            <text class="pin__signo" x="0" y="-12.5">?</text>
+                        </g>
+                    </g>
+                    <g class="mapa__etiqueta mapa__etiqueta--destino">
+                        <rect x="206" y="34" width="74" height="16" rx="2"/>
+                        <text x="211" y="46">¿DESTINO?</text>
+                    </g>
+                </svg>
+                <figcaption class="mapa__nota">Dibujado a mano · los hallazgos aparecen después de salir</figcaption>
+            </figure>
+
+            <article class="salida" data-fecha="2026-12-20" aria-labelledby="salida-1-titulo">
+                <header class="salida__cabeza">
+                    <p class="salida__numero">Salida 1</p>
+                    <p class="salida__estado" data-estado>Próxima</p>
+                    <h3 class="salida__fecha" id="salida-1-titulo"><time datetime="2026-12-20">Domingo 20 de diciembre</time></h3>
+                    <p class="salida__cuenta" data-cuenta hidden></p>
+                </header>
+
+                <ol class="salida__ruta">
+                    <li class="punto punto--partida">
+                        <p class="punto__rotulo">Punto de partida</p>
+                        <p class="punto__nombre">Yotoco</p>
+                        <p class="punto__detalle">El sitio exacto lo confirmo antes de salir.</p>
+                        <a class="punto__enlace" href="https://www.google.com/maps/search/?api=1&amp;query=3.8606%2C-76.3814" target="_blank" rel="noopener">Ver en Google Maps<span class="solo-lector"> (se abre en otra pestaña)</span></a>
+                    </li>
+                    <li class="punto punto--destino">
+                        <p class="punto__rotulo">Hasta dónde voy</p>
+                        <p class="punto__nombre">Por definir</p>
+                        <p class="punto__detalle">Lo anuncio aquí cuando lo tenga.</p>
+                    </li>
+                </ol>
+
+                <!-- Cuando haya destino, este botón abre la ruta a pie en Google Maps:
+                <a class="boton boton--principal salida__ruta-boton" href="https://www.google.com/maps/dir/?api=1&amp;origin=LAT%2CLNG&amp;destination=LAT%2CLNG&amp;travelmode=walking" target="_blank" rel="noopener">Ver la ruta en Google Maps</a>
+                -->
+
+                <p class="salida__hallazgos">
+                    <span class="salida__contador">0</span>
+                    hallazgos por ahora. Van apareciendo aquí y en el mapa a medida que camine.
+                </p>
+            </article>
+        </section>
+
+        <!-- ===== ÚLTIMA SALIDA (DIARIO) =====
+             Una entrada del diario: datos de la salida, la foto
+             y al lado un dibujo animado de cómo florece (el gancho visual). -->
+        <section class="diario" aria-labelledby="diario-titulo">
+            <div class="diario__cabeza">
+                <p class="rotulo rotulo--alerta">Diario de campo</p>
+                <h2 class="titulo-seccion" id="diario-titulo">Página en blanco</h2>
+            </div>
+
+            <!-- Blog en blanco: después de la primera salida aquí va la entrada
+                 del diario (article.entrada, ver css/inicio.css "ÚLTIMA SALIDA") -->
+            <div class="vacio vacio--diario">
+                <div class="vacio__hoja" aria-hidden="true"></div>
+                <p class="vacio__titulo">La primera página se escribe el 20</p>
+                <p class="vacio__texto">
+                    Cuando vuelva de caminar le cuento todo: a qué hora salí,
+                    cómo estaba el clima, las fotos y lo que me pasó en el camino.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== PIE DE PÁGINA =====
+         El final del camino: la loma con la cruz, la frase
+         de por qué no hay anuncios, accesos rápidos y la firma.
+         Es igual en todas las páginas. -->
+    <footer class="pie">
+        <div class="pie__contenido">
+            <svg class="pie__dibujo" viewBox="0 0 400 90" aria-hidden="true" focusable="false">
+                <path class="pie__loma" d="M0 86L60 70L110 74L170 46L220 30L262 44L320 62L400 72"/>
+                <path class="pie__sendero" d="M8 86C80 84 124 74 168 56S206 38 218 34"/>
+                <path class="pie__cruz" d="M220 30V12M214 18H226"/>
+                <text class="pie__fin" x="236" y="22">FIN DEL CAMINO</text>
+            </svg>
+
+            <p class="pie__frase">Sin anuncios. <span class="pie__resalte">Solo caminatas.</span></p>
+            <p class="pie__texto">
+                Nadie le va a pedir que siga, comente ni comparta.
+                Vuelva cuando quiera a ver qué más me encontré.
+            </p>
+
+            <nav class="pie__menu" aria-label="Pie de página">
+                <ul class="pie__lista">
+                    <li><a class="pie__enlace" href="index.html">Inicio</a></li>
+                    <li><a class="pie__enlace" href="fichas.html">Hallazgos</a></li>
+                    <li><a class="pie__enlace" href="index.html#mapa">Mapa</a></li>
+                </ul>
+            </nav>
+
+            <div class="pie__base">
+                <p class="pie__coordenadas">3°52′ N · 76°23′ O · Yotoco</p>
+                <!-- Firma del desarrollador: la iguana de estebandev.online, igual que en Mundos en Lienzos -->
+                <a class="pie__autor" href="https://estebandev.online/" target="_blank" rel="noopener">
+                    <span class="pie__autor-texto">Hecho por</span>
+                    <span class="pie__insignia" aria-hidden="true">
+                        <svg class="pie__iguana" viewBox="60 60 280 210" focusable="false">
+                            <path d="M70 150 L112 126 L152 110 L192 102 L214 70 L232 104 L256 78 L268 118 L296 94 L304 134 L330 120 L322 170 L296 214 L240 232 L180 214 L128 192 L78 168 Z" fill="#B4FF00"/>
+                            <path d="M78 168 L128 192 L180 214 L240 232 L296 214 L322 170 L280 190 L200 186 L130 172 Z" fill="#7FB800"/>
+                            <path d="M138 196 L176 208 L152 262 Z" fill="#FF2ED1"/>
+                            <path d="M230 150 L252 162 M252 138 L276 152 M274 172 L296 160" stroke="#7FB800" stroke-width="5" stroke-linecap="round" fill="none"/>
+                            <path d="M134 142 L153 131 L172 142 L153 150 Z" fill="#00F5FF"/>
+                            <rect x="150.5" y="132" width="5" height="17" rx="1.5" fill="#0A0A12"/>
+                            <path class="pie__iguana-parpado" d="M134 142 L153 131 L172 142 L153 150 Z" fill="#B4FF00" stroke="#0A0A12" stroke-width="2.5"/>
+                            <path d="M120 130 L176 114" stroke="#0A0A12" stroke-width="7" stroke-linecap="round" fill="none"/>
+                        </svg>
+                    </span>
+                    <strong>Esteban Muñoz</strong>
+                </a>
+                <a class="pie__subir" href="#contenido">Volver arriba</a>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>El cuaderno · Libreta de campo</title>
+
+    <!-- Página privada: que Google no la muestre -->
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#08090A">
+
+    <!-- Para que en el iPhone se instale como una app -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cuaderno">
+    <link rel="manifest" href="manifiesto.webmanifest">
+    <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="img/icono-180.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Inter:wght@400;600&family=Press+Start+2P&display=swap">
+
+    <!-- Los colores, letras y botones son los mismos del blog -->
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="css/cuaderno.css">
+
+    <script type="module" src="js/cuaderno.js"></script>
+    <script type="module" src="js/instalar.js"></script>
+</head>
+<body>
+
+    <!-- ===== BARRA DE ARRIBA =====
+         Volver, el nombre de la pantalla y si hay señal o no. -->
+    <header class="barra">
+        <button class="barra__volver" type="button" data-accion="volver" hidden>
+            <span aria-hidden="true">←</span>
+            <span class="solo-lector">Volver</span>
+        </button>
+        <p class="barra__titulo" data-barra-titulo>El cuaderno</p>
+        <p class="senal" data-senal="si">
+            <span class="senal__punto" aria-hidden="true"></span>
+            <span data-senal-texto>Con señal</span>
+        </p>
+    </header>
+
+    <main class="cuaderno">
+
+        <!-- ===== INICIO =====
+             La lista de salidas y la copia de seguridad. -->
+        <section class="pantalla" data-pantalla="inicio" aria-labelledby="titulo-inicio">
+            <p class="rotulo rotulo--naturaleza">Solo para mí</p>
+            <h1 class="titulo-seccion" id="titulo-inicio">El cuaderno</h1>
+            <p class="pantalla__intro">
+                Lo que anote aquí se guarda en este celular, aunque no haya señal.
+                Después lo paso al blog.
+            </p>
+
+            <!-- Aviso para instalarlo (js/instalar.js decide si se muestra) -->
+            <div class="instalar" data-instalar hidden>
+                <p class="instalar__titulo">Instálelo en la pantalla de inicio</p>
+                <p class="instalar__texto" data-instalar-iphone hidden>
+                    En Safari toque <strong>Compartir</strong> y luego
+                    <strong>Agregar a inicio</strong>. Si no lo instala, el iPhone
+                    puede borrar los borradores cuando lleve días sin abrirlo.
+                </p>
+                <button class="boton boton--secundario" type="button" data-instalar-boton hidden>Instalar</button>
+            </div>
+
+            <h2 class="subtitulo">Mis salidas</h2>
+            <ul class="lista" data-lista-salidas></ul>
+            <p class="lista__vacia" data-salidas-vacio>
+                Todavía no hay salidas. Cuando vaya a caminar, toque el botón.
+            </p>
+
+            <div class="pie-fijo">
+                <button class="boton boton--principal" type="button" data-accion="nueva-salida">Nueva salida</button>
+            </div>
+
+            <details class="copia">
+                <summary class="copia__resumen">Copia de seguridad</summary>
+                <p class="copia__texto">
+                    Guarda todo (salidas, fotos y dibujos) en un archivo. Sirve para
+                    no perder nada si cambia de celular.
+                </p>
+                <div class="copia__botones">
+                    <button class="boton boton--secundario" type="button" data-accion="guardar-copia">Guardar copia</button>
+                    <label class="boton-texto">
+                        Recuperar una copia
+                        <input class="solo-lector" type="file" accept="application/json,.json" data-recuperar-copia>
+                    </label>
+                </div>
+                <p class="copia__espacio" data-espacio></p>
+            </details>
+        </section>
+
+
+        <!-- ===== UNA SALIDA =====
+             Datos de la caminata, de dónde salí, hasta dónde llegué,
+             el clima, el diario y la lista de lo que me encontré. -->
+        <section class="pantalla" data-pantalla="salida" aria-labelledby="titulo-salida" hidden>
+            <form class="formulario" data-formulario="salida" autocomplete="off">
+
+                <fieldset class="grupo">
+                    <legend class="grupo__titulo" id="titulo-salida">La salida</legend>
+
+                    <label class="campo">
+                        <span class="campo__nombre">Nombre</span>
+                        <input class="campo__entrada" type="text" name="nombre" maxlength="60">
+                    </label>
+
+                    <div class="campos-juntos">
+                        <label class="campo">
+                            <span class="campo__nombre">Fecha</span>
+                            <input class="campo__entrada" type="date" name="fecha">
+                        </label>
+                        <label class="campo">
+                            <span class="campo__nombre">Salí a las</span>
+                            <input class="campo__entrada" type="time" name="horaSalida">
+                        </label>
+                        <label class="campo">
+                            <span class="campo__nombre">Volví a las</span>
+                            <input class="campo__entrada" type="time" name="horaRegreso">
+                        </label>
+                    </div>
+                </fieldset>
+
+                <!-- Punto de partida: el GPS lo marca al tocar el botón -->
+                <fieldset class="grupo" data-lugar="partida">
+                    <legend class="grupo__titulo">Punto de partida</legend>
+
+                    <div class="punto">
+                        <p class="punto__estado" data-punto-texto>Todavía sin marcar</p>
+                        <a class="punto__mapa" data-punto-mapa target="_blank" rel="noopener" hidden>Ver en el mapa</a>
+                    </div>
+                    <button class="boton boton--principal boton--ancho" type="button" data-accion="marcar-punto">Estoy aquí: empiezo</button>
+
+                    <label class="campo">
+                        <span class="campo__nombre">Cómo se llama el sitio</span>
+                        <input class="campo__entrada" type="text" name="nombrePartida" maxlength="80" placeholder="Ej.: el parque de Yotoco">
+                    </label>
+
+                    <label class="interruptor">
+                        <input class="interruptor__caja" type="checkbox" name="esconderPartida">
+                        <span class="interruptor__texto">
+                            Esconder el punto exacto
+                            <small>En el blog sale redondeado a unos 200 m, para no mostrar dónde vivo.</small>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <fieldset class="grupo" data-lugar="destino">
+                    <legend class="grupo__titulo">Punto de llegada</legend>
+
+                    <div class="punto">
+                        <p class="punto__estado" data-punto-texto>Todavía sin marcar</p>
+                        <a class="punto__mapa" data-punto-mapa target="_blank" rel="noopener" hidden>Ver en el mapa</a>
+                    </div>
+                    <button class="boton boton--secundario boton--ancho" type="button" data-accion="marcar-punto">Llegué aquí</button>
+
+                    <label class="campo">
+                        <span class="campo__nombre">Cómo se llama el sitio</span>
+                        <input class="campo__entrada" type="text" name="nombreDestino" maxlength="80" placeholder="Ej.: la loma de la cruz">
+                    </label>
+                </fieldset>
+
+                <!-- Clima: se busca solo cuando hay señal y un punto marcado -->
+                <fieldset class="grupo">
+                    <legend class="grupo__titulo">El clima</legend>
+                    <p class="clima" data-clima>Se llena solo cuando haya señal y un punto marcado.</p>
+                    <button class="boton-texto" type="button" data-accion="buscar-clima">Buscar el clima</button>
+                </fieldset>
+
+                <fieldset class="grupo">
+                    <legend class="grupo__titulo">Diario</legend>
+                    <label class="campo">
+                        <span class="campo__nombre">Cómo me fue</span>
+                        <textarea class="campo__entrada campo__entrada--largo" name="diario" rows="6" placeholder="Puede dictarlo con el micrófono del teclado."></textarea>
+                    </label>
+                </fieldset>
+            </form>
+
+            <h2 class="subtitulo">
+                Lo que me encontré
+                <span class="subtitulo__cuenta" data-cuenta-hallazgos>0</span>
+            </h2>
+            <ul class="lista lista--hallazgos" data-lista-hallazgos></ul>
+            <p class="lista__vacia" data-hallazgos-vacio>
+                Nada todavía. Cuando vea algo, toque «Me encontré algo».
+            </p>
+
+            <!-- Publicar: manda la salida al blog (js/publicar.js) -->
+            <section class="grupo publicacion" aria-labelledby="titulo-publicacion">
+                <h2 class="grupo__titulo" id="titulo-publicacion">En el blog</h2>
+                <p class="publicacion__estado" data-publicacion-estado>Sin publicar</p>
+                <p class="publicacion__progreso" data-publicacion-progreso aria-live="polite"></p>
+                <button class="boton boton--principal boton--ancho" type="button" data-accion="publicar">Publicar en el blog</button>
+                <button class="boton-texto" type="button" data-accion="despublicar" hidden>Quitar del blog</button>
+            </section>
+
+            <button class="boton-borrar" type="button" data-accion="borrar-salida">Borrar esta salida</button>
+
+            <div class="pie-fijo">
+                <button class="boton boton--principal" type="button" data-accion="nuevo-hallazgo">Me encontré algo</button>
+            </div>
+        </section>
+
+
+        <!-- ===== UN HALLAZGO =====
+             Qué es, las fotos, dónde estaba, el dibujo y el dato curioso.
+             La ubicación y la hora se toman solas al crearlo. -->
+        <section class="pantalla" data-pantalla="hallazgo" aria-labelledby="titulo-hallazgo" hidden>
+            <form class="formulario" data-formulario="hallazgo" autocomplete="off">
+
+                <fieldset class="grupo">
+                    <legend class="grupo__titulo" id="titulo-hallazgo">El hallazgo</legend>
+
+                    <div class="tipos" role="radiogroup" aria-label="Tipo de hallazgo">
+                        <label class="tipos__opcion">
+                            <input class="solo-lector" type="radio" name="tipo" value="planta">
+                            <span class="tipo tipo--planta">Planta</span>
+                        </label>
+                        <label class="tipos__opcion">
+                            <input class="solo-lector" type="radio" name="tipo" value="animal">
+                            <span class="tipo tipo--animal">Animal</span>
+                        </label>
+                        <label class="tipos__opcion">
+                            <input class="solo-lector" type="radio" name="tipo" value="lugar">
+                            <span class="tipo tipo--lugar">Lugar</span>
+                        </label>
+                        <label class="tipos__opcion">
+                            <input class="solo-lector" type="radio" name="tipo" value="curiosa">
+                            <span class="tipo tipo--curiosa">Curiosa</span>
+                        </label>
+                    </div>
+
+                    <label class="campo">
+                        <span class="campo__nombre">Nombre</span>
+                        <input class="campo__entrada" type="text" name="nombre" maxlength="60" placeholder="Ej.: Guayacán amarillo">
+                    </label>
+
+                    <div class="campos-juntos">
+                        <label class="campo campo--crece">
+                            <span class="campo__nombre">Nombre científico <small>(si lo sé)</small></span>
+                            <input class="campo__entrada" type="text" name="cientifico" maxlength="80" lang="la">
+                        </label>
+                        <label class="campo">
+                            <span class="campo__nombre">Hora</span>
+                            <input class="campo__entrada" type="time" name="hora">
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="grupo">
+                    <legend class="grupo__titulo">Fotos</legend>
+
+                    <div class="fotos__botones">
+                        <label class="boton boton--principal">
+                            Tomar foto
+                            <input class="solo-lector" type="file" accept="image/*" capture="environment" data-fotos>
+                        </label>
+                        <label class="boton boton--secundario">
+                            De la galería
+                            <input class="solo-lector" type="file" accept="image/*" multiple data-fotos>
+                        </label>
+                    </div>
+                    <p class="fotos__estado" data-fotos-estado aria-live="polite"></p>
+                    <ul class="fotos" data-lista-fotos></ul>
+                </fieldset>
+
+                <fieldset class="grupo" data-lugar="hallazgo">
+                    <legend class="grupo__titulo">El sitio exacto</legend>
+
+                    <div class="punto">
+                        <p class="punto__estado" data-punto-texto>Todavía sin marcar</p>
+                        <a class="punto__mapa" data-punto-mapa target="_blank" rel="noopener" hidden>Ver en el mapa</a>
+                    </div>
+                    <button class="boton-texto" type="button" data-accion="marcar-punto">Volver a tomar la ubicación</button>
+
+                    <label class="interruptor">
+                        <input class="interruptor__caja" type="checkbox" name="esconderUbicacion">
+                        <span class="interruptor__texto">
+                            Esconder dónde está
+                            <small>Para nidos o plantas delicadas: en el blog no sale el punto.</small>
+                        </span>
+                    </label>
+                </fieldset>
+
+                <fieldset class="grupo">
+                    <legend class="grupo__titulo">El dibujo</legend>
+
+                    <div class="dibujo-vista" data-dibujo-vista>
+                        <p class="dibujo-vista__vacio">Sin dibujo todavía</p>
+                    </div>
+                    <div class="dibujo-vista__botones">
+                        <button class="boton boton--principal" type="button" data-accion="dibujar">Dibujar</button>
+                        <button class="boton-texto" type="button" data-accion="ver-dibujarse" hidden>Ver cómo se dibuja</button>
+                    </div>
+                </fieldset>
+
+                <fieldset class="grupo">
+                    <legend class="grupo__titulo">Lo que cuento</legend>
+                    <label class="campo">
+                        <span class="campo__nombre">Dato curioso</span>
+                        <textarea class="campo__entrada" name="dato" rows="3" placeholder="Lo que va al reverso de la carta."></textarea>
+                    </label>
+                    <label class="campo">
+                        <span class="campo__nombre">Nota</span>
+                        <textarea class="campo__entrada" name="nota" rows="3" placeholder="Cómo lo encontré, qué estaba haciendo…"></textarea>
+                    </label>
+                </fieldset>
+            </form>
+
+            <button class="boton-borrar" type="button" data-accion="borrar-hallazgo">Borrar este hallazgo</button>
+        </section>
+
+
+        <!-- ===== EL RECUADRO PARA DIBUJAR =====
+             Ocupa toda la pantalla. Cada trazo se guarda como línea
+             (no como foto), por eso sale un SVG de verdad. -->
+        <section class="pantalla pantalla--dibujo" data-pantalla="dibujo" aria-label="Dibujar" hidden>
+            <div class="editor">
+
+                <div class="editor__arriba">
+                    <button class="boton-texto" type="button" data-editor="cancelar">Cancelar</button>
+                    <div class="editor__historia">
+                        <button class="editor__icono" type="button" data-editor="deshacer" aria-label="Deshacer">↶</button>
+                        <button class="editor__icono" type="button" data-editor="rehacer" aria-label="Rehacer">↷</button>
+                    </div>
+                    <button class="boton boton--principal boton--corto" type="button" data-editor="listo">Listo</button>
+                </div>
+
+                <div class="editor__lienzo" data-editor-marco>
+                    <canvas class="editor__canvas" data-editor-canvas aria-label="Recuadro para dibujar con el dedo"></canvas>
+                </div>
+
+                <div class="editor__herramientas">
+                    <div class="editor__fila" role="radiogroup" aria-label="Herramienta">
+                        <label class="ficha-opcion">
+                            <input class="solo-lector" type="radio" name="herramienta" value="linea" checked>
+                            <span>Lápiz</span>
+                        </label>
+                        <label class="ficha-opcion">
+                            <input class="solo-lector" type="radio" name="herramienta" value="relleno">
+                            <span>Relleno</span>
+                        </label>
+                        <label class="ficha-opcion">
+                            <input class="solo-lector" type="radio" name="herramienta" value="borrar">
+                            <span>Borrar</span>
+                        </label>
+                    </div>
+
+                    <!-- Grosor a la izquierda; los colores los pone js/dibujo.js
+                         (salen de la paleta del blog) y se corren con el dedo -->
+                    <div class="editor__fila editor__fila--sin-salto">
+                        <div class="editor__grosores" role="radiogroup" aria-label="Grosor">
+                            <label class="grosor">
+                                <input class="solo-lector" type="radio" name="grosor" value="2">
+                                <span class="grosor__punto grosor__punto--fino"><span class="solo-lector">Fino</span></span>
+                            </label>
+                            <label class="grosor">
+                                <input class="solo-lector" type="radio" name="grosor" value="4.5" checked>
+                                <span class="grosor__punto grosor__punto--medio"><span class="solo-lector">Medio</span></span>
+                            </label>
+                            <label class="grosor">
+                                <input class="solo-lector" type="radio" name="grosor" value="8">
+                                <span class="grosor__punto grosor__punto--grueso"><span class="solo-lector">Grueso</span></span>
+                            </label>
+                        </div>
+                        <span class="editor__separador" aria-hidden="true"></span>
+                        <div class="editor__colores" role="radiogroup" aria-label="Color" data-editor-colores></div>
+                    </div>
+
+                    <div class="editor__fila">
+                        <label class="interruptor interruptor--corto">
+                            <input class="interruptor__caja" type="checkbox" data-editor="pulir" checked>
+                            <span class="interruptor__texto">Pulir</span>
+                        </label>
+                        <label class="interruptor interruptor--corto" data-editor-calcar-caja>
+                            <input class="interruptor__caja" type="checkbox" data-editor="calcar">
+                            <span class="interruptor__texto">Calcar foto</span>
+                        </label>
+                        <label class="editor__opacidad" data-editor-opacidad hidden>
+                            <span class="solo-lector">Qué tanto se ve la foto</span>
+                            <input type="range" min="0.1" max="0.8" step="0.05" value="0.4" data-editor="opacidad">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <!-- ===== AVISOS =====
+         El mensajito de abajo ("Guardado") y la pregunta antes de borrar. -->
+    <p class="aviso" data-aviso role="status" aria-live="polite"></p>
+
+    <dialog class="pregunta" data-pregunta>
+        <form method="dialog" class="pregunta__caja">
+            <p class="pregunta__texto" data-pregunta-texto></p>
+            <div class="pregunta__botones">
+                <button class="boton boton--secundario boton--corto" value="no">Cancelar</button>
+                <button class="boton boton--principal boton--corto" value="si" data-pregunta-si>Borrar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- La clave del cuaderno: se pide la primera vez que se publica -->
+    <dialog class="pregunta" data-dialogo-clave>
+        <form method="dialog" class="pregunta__caja">
+            <p class="pregunta__texto">Escriba la clave del cuaderno para publicar.</p>
+            <label class="campo">
+                <span class="campo__nombre">Clave</span>
+                <input class="campo__entrada" type="password" name="clave" autocomplete="current-password" required>
+            </label>
+            <label class="interruptor">
+                <input class="interruptor__caja" type="checkbox" name="recordar" checked>
+                <span class="interruptor__texto">Recordarla en este celular</span>
+            </label>
+            <p class="pregunta__error" data-clave-error hidden>Esa clave no es. Intente otra vez.</p>
+            <div class="pregunta__botones">
+                <button class="boton boton--secundario boton--corto" value="no" formnovalidate>Cancelar</button>
+                <button class="boton boton--principal boton--corto" value="si">Seguir</button>
+            </div>
+        </form>
+    </dialog>
+
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>El cuaderno</title>
+  <rect width="512" height="512" fill="#08090A"/>
+  <rect x="136" y="104" width="248" height="304" rx="22" fill="#101214" stroke="#F2F4EC" stroke-width="14"/>
+  <path d="M136 152H104M136 208H104M136 264H104M136 320H104M136 376H104" stroke="#F2F4EC" stroke-width="14" stroke-linecap="round"/>
+  <path d="M260 352V196M260 290c-40 0-64-32-56-64 32 0 56 24 56 64Zm0-32c40 0 64-32 56-64-32 0-56 24-56 64Z" stroke="#B4FF00" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="260" cy="176" r="20" fill="#E0103A"/>
+</svg>

@@ -1,0 +1,2094 @@
+/* ===== INICIO · ESTILOS DE LA PORTADA =====
+   Solo para index.html. Los colores generales y los botones
+   están en estilos.css. */
+
+
+/* ===== COLORES DE DÍA Y DE NOCHE =====
+   La escena es una sola; lo que cambia son estas variables.
+   js/momento.js pone data-momento="dia" o "noche" en <html>. */
+
+.portada {
+    --cielo: var(--fondo);
+    --portada-tinta: var(--texto);
+    --portada-suave: #C9CEC4;
+    --portada-lugar: var(--texto-suave);
+    --resalte: var(--cereza-texto);
+    --monte: #111315;
+    --monte-borde: #3A2A30;
+    --curvas: #241B1F;
+    --niebla: rgb(242 244 236 / 0.06);
+    --rayas: var(--fondo);
+    --viento: rgb(242 244 236 / 0.35);
+    --cana: var(--lima);
+    --guia: rgb(242 244 236 / 0.6);
+}
+
+[data-momento="dia"] .portada {
+    --cielo: linear-gradient(180deg, #FFB8A6 0%, #FFD9CC 45%, #FFEDE6 80%);
+    --portada-tinta: #111214;
+    --portada-suave: #3A3436;
+    --portada-lugar: #6B4A4A;
+    --resalte: var(--cereza);
+    --monte: #F0A99C;
+    --monte-borde: #D9877A;
+    --curvas: #E59A8D;
+    --niebla: rgb(255 255 255 / 0.45);
+    --rayas: #FFD6C9;
+    --viento: rgb(17 18 20 / 0.28);
+    --cana: #5E9400;
+    --guia: rgb(17 18 20 / 0.55);
+}
+
+/* De día no hay estrellas ni luciérnagas; de noche no hay nubes ni pájaros */
+[data-momento="dia"] .solo-noche,
+:root:not([data-momento="dia"]) .solo-dia {
+    display: none;
+}
+
+
+/* ===== PORTADA =====
+   Celular: texto, escena y botón uno debajo del otro.
+   Computador: texto a la izquierda y escena a la derecha. */
+
+.portada {
+    display: grid;
+    grid-template-areas:
+        "texto"
+        "escena"
+        "accion";
+    background: var(--cielo);
+    border-bottom: 1px solid var(--linea);
+}
+
+.portada__texto {
+    grid-area: texto;
+    padding: var(--esp-6) var(--esp-4) 0;
+}
+
+.portada__titulo {
+    margin-top: var(--esp-4);
+    color: var(--portada-tinta);
+    font-family: var(--letra-titulo);
+    font-size: clamp(3.5rem, 16vw, 6.5rem);
+    font-weight: 900;
+    line-height: 0.88;
+    text-transform: uppercase;
+}
+
+.portada__resalte {
+    color: var(--resalte);
+    text-shadow: 0 0 18px rgb(224 16 58 / 0.45);
+}
+
+[data-momento="dia"] .portada__resalte {
+    text-shadow: none;
+}
+
+.portada__lugar {
+    margin-top: var(--esp-4);
+    color: var(--portada-lugar);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.8;
+    text-transform: uppercase;
+}
+
+/* Punto de ubicación antes del lugar */
+.portada__lugar::before {
+    content: "◉ ";
+    color: var(--resalte);
+}
+
+.portada__entrada {
+    max-width: 34ch;
+    margin-top: var(--esp-3);
+    color: var(--portada-suave);
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+.portada__escena {
+    grid-area: escena;
+    position: relative;
+}
+
+.escena {
+    width: 100%;
+}
+
+.portada__accion {
+    grid-area: accion;
+    padding: var(--esp-2) var(--esp-4) var(--esp-6);
+    background-color: var(--fondo);
+}
+
+.portada__accion .boton {
+    width: 100%;
+}
+
+/* Cuántos hallazgos hay dibujados en la escena (lo cuenta js/escena.js) */
+.portada__contador {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    margin-top: var(--esp-4);
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.portada__numero {
+    flex: none;
+    color: var(--lima);
+    font-family: var(--letra-titulo);
+    font-size: 2.25rem;
+    font-weight: 900;
+    line-height: 0.8;
+}
+
+/* ===== PIEZAS DE LA ESCENA =====
+   Cada animal, planta o lugar de la portada es una "pieza".
+   Guardada no se ve; con "pieza--puesta" aparece en la escena. */
+.pieza:not(.pieza--puesta) {
+    display: none;
+}
+
+/* Botón de pausa en la esquina de la escena */
+.portada__pausa {
+    position: absolute;
+    top: var(--esp-2);
+    right: var(--esp-3);
+    min-height: 2.75rem;
+    padding: 0 var(--esp-3);
+    background-color: rgb(8 9 10 / 0.75);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    color: var(--texto);
+    font-family: var(--letra-juego);
+    font-size: 0.5625rem;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+/* Tableta: la escena no crece de más */
+@media (min-width: 48rem) {
+    .portada__texto {
+        padding: var(--esp-7) var(--esp-6) 0;
+    }
+
+    .portada__escena {
+        width: 100%;
+        max-width: 36rem;
+        margin-inline: auto;
+    }
+
+    .portada__accion {
+        padding-inline: var(--esp-6);
+    }
+
+    .portada__accion .boton {
+        width: auto;
+    }
+}
+
+/* Computador: dos columnas, el texto abajo a la izquierda */
+@media (min-width: 64rem) {
+    .portada {
+        grid-template-columns: 1fr minmax(0, 36rem);
+        grid-template-rows: 1fr auto;
+        grid-template-areas:
+            "texto escena"
+            "accion escena";
+        column-gap: var(--esp-7);
+        padding-inline: max(var(--esp-6), (100% - var(--ancho-maximo)) / 2);
+    }
+
+    .portada__texto {
+        align-self: end;
+        padding: var(--esp-7) 0 0;
+    }
+
+    .portada__accion {
+        padding: var(--esp-5) 0 var(--esp-7);
+        background-color: transparent;
+    }
+
+    .portada__escena {
+        align-self: end;
+        max-width: none;
+        padding-top: var(--esp-6);
+    }
+}
+
+
+/* Título de la portada: con JS se esconde un instante para que no
+   parpadee antes de entrar letra por letra (js/escenas-scroll.js).
+   Seguro: si el JS falla, a los 2,5 s se muestra solo. */
+@media (prefers-reduced-motion: no-preference) {
+    .js .portada__titulo {
+        visibility: hidden;
+        animation: mostrar-titulo 0s 2.5s forwards;
+    }
+}
+
+@keyframes mostrar-titulo {
+    to {
+        visibility: visible;
+    }
+}
+
+
+/* ===== ESCENA: COLORES =====
+   Lo que no cambia entre día y noche tiene el color en el SVG;
+   lo que cambia usa las variables de arriba. */
+
+.escena .estrella {
+    fill: var(--texto);
+}
+
+.escena .fugaz {
+    stroke: var(--texto);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+}
+
+.escena .nube {
+    fill: #FFFFFF;
+    opacity: 0.85;
+}
+
+.escena .pajaro__alas {
+    fill: none;
+    stroke: #111214;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+}
+
+.escena .sol {
+    fill: var(--cereza);
+}
+
+.escena .sol__rayas {
+    stroke: var(--rayas);
+    stroke-width: 4;
+}
+
+.escena .montana {
+    fill: var(--monte);
+    stroke: var(--monte-borde);
+    stroke-width: 1.5;
+}
+
+.escena .curvas {
+    fill: none;
+    stroke: var(--curvas);
+    stroke-width: 1.1;
+}
+
+.escena .cruz {
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+
+.escena .niebla {
+    fill: var(--niebla);
+}
+
+.escena .loma {
+    fill: #0B0C0E;
+    stroke: #232A22;
+    stroke-width: 1.5;
+}
+
+.escena .viento {
+    fill: none;
+    stroke: var(--viento);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+}
+
+.escena .guayacan__tronco {
+    fill: none;
+    stroke: #3B302A;
+    stroke-width: 10;
+    stroke-linecap: round;
+}
+
+.escena .guayacan__corteza {
+    fill: none;
+    stroke: #55463C;
+    stroke-width: 1.2;
+}
+
+.escena .guayacan__ramas {
+    fill: none;
+    stroke: #3B302A;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.escena .petalo {
+    fill: #FFD23F;
+}
+
+.escena .guaduas {
+    fill: none;
+    stroke: var(--cana);
+    stroke-linecap: round;
+}
+
+.escena .heliconia__tallo {
+    fill: none;
+    stroke: var(--lima);
+    stroke-width: 3;
+}
+
+.escena .heliconia__lamina {
+    fill: #0F1A08;
+    stroke: var(--lima);
+    stroke-width: 2;
+}
+
+.escena .heliconia__venas {
+    fill: none;
+    stroke: var(--lima);
+    stroke-width: 1;
+    opacity: 0.6;
+}
+
+.escena .colibri__ala {
+    fill: #F2F4EC;
+    opacity: 0.7;
+}
+
+.escena .pasto {
+    fill: none;
+    stroke: var(--lima);
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    opacity: 0.55;
+}
+
+.escena .luciernaga {
+    fill: var(--lima);
+}
+
+.escena .lineas-guia {
+    fill: none;
+    stroke: var(--guia);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+}
+
+/* Etiquetas: verde = planta, rojo = animal, blanco = lugar */
+.escena .etiqueta-escena rect {
+    fill: var(--fondo);
+    stroke: var(--texto);
+}
+
+.escena .etiqueta-escena--planta rect {
+    stroke: var(--lima);
+}
+
+.escena .etiqueta-escena--animal rect {
+    stroke: var(--cereza);
+}
+
+.escena .etiqueta-escena text {
+    fill: var(--texto);
+    font-family: var(--letra-juego);
+    font-size: 8px;
+}
+
+.escena .etiqueta-escena__punto {
+    fill: var(--cereza);
+}
+
+
+/* ===== ESCENA: MOVIMIENTO =====
+   Todo se mueve con transform y opacity, lo más liviano para el celular.
+   transform-box hace que cada pieza gire sobre sí misma y no sobre el SVG. */
+
+.escena .estrella,
+.escena .fugaz,
+.escena .nube,
+.escena .pajaro,
+.escena .pajaro__alas,
+.escena .sol,
+.escena .niebla,
+.escena .petalo,
+.escena .mono,
+.escena .cana,
+.escena .heliconia__hoja,
+.escena .colibri,
+.escena .colibri__ala,
+.escena .mariposa,
+.escena .mariposa__ala,
+.escena .iguana__cabeza,
+.escena .iguana__cola,
+.escena .brizna,
+.escena .hoja-volando,
+.escena .luciernaga,
+.escena .etiqueta-escena__punto {
+    transform-box: fill-box;
+}
+
+/* Cielo */
+.escena .estrella,
+.escena .luciernaga,
+.escena .etiqueta-escena__punto {
+    animation: parpadear 2.4s ease-in-out infinite;
+}
+
+.escena .estrella:nth-child(3n),
+.escena .luciernaga:nth-child(3n) {
+    animation-delay: 0.8s;
+}
+
+.escena .estrella:nth-child(3n + 1),
+.escena .luciernaga:nth-child(3n + 1) {
+    animation-delay: 1.6s;
+}
+
+.escena .fugaz {
+    opacity: 0;
+    animation: estrella-fugaz 9s linear infinite;
+}
+
+.escena .nube {
+    animation: nube 20s ease-in-out infinite alternate;
+}
+
+.escena .nube--lejos {
+    animation-delay: -8s;
+}
+
+.escena .pajaro {
+    animation: pajaro 11s linear infinite;
+}
+
+/* Los pájaros son el 3.º, 4.º y 5.º grupo (antes van las dos nubes) */
+.escena .pajaro:nth-of-type(4) {
+    animation-delay: -4s;
+}
+
+.escena .pajaro:nth-of-type(5) {
+    animation-delay: -7s;
+}
+
+.escena .pajaro__alas {
+    transform-origin: center;
+    animation: aleteo 0.5s ease-in-out infinite alternate;
+}
+
+.escena .sol {
+    transform-origin: center;
+    animation: latir 5s ease-in-out infinite;
+}
+
+.escena .niebla {
+    animation: niebla 16s ease-in-out infinite alternate;
+}
+
+/* Viento: una raya corta que recorre cada ráfaga */
+.escena .viento {
+    stroke-dasharray: 70 520;
+    animation: soplar 4s linear infinite;
+}
+
+.escena .viento:nth-child(2) {
+    animation-delay: 1.3s;
+}
+
+.escena .viento:nth-child(3) {
+    animation-delay: 2.4s;
+}
+
+/* Plantas que se doblan con cada ráfaga */
+.escena .cana,
+.escena .heliconia__hoja,
+.escena .brizna {
+    transform-origin: bottom center;
+    animation: racha 4s ease-in-out infinite;
+}
+
+.escena .cana + .cana,
+.escena .heliconia__hoja + .heliconia__hoja {
+    animation-delay: 0.3s;
+}
+
+/* El pasto se mueve en ola: cada grupo un poquito después */
+.escena .brizna:nth-child(4n + 1) {
+    animation-delay: 0.15s;
+}
+
+.escena .brizna:nth-child(4n + 2) {
+    animation-delay: 0.3s;
+}
+
+.escena .brizna:nth-child(4n + 3) {
+    animation-delay: 0.45s;
+}
+
+/* Pétalos del guayacán y hojas que se lleva el viento */
+.escena .petalo {
+    opacity: 0;
+    animation: caer 5s linear infinite;
+}
+
+.escena .petalo:nth-child(2) {
+    animation-delay: 0.5s;
+}
+
+.escena .petalo:nth-child(3) {
+    animation-delay: 1s;
+}
+
+.escena .petalo:nth-child(4) {
+    animation-delay: 1.5s;
+}
+
+.escena .petalo:nth-child(5) {
+    animation-delay: 2s;
+}
+
+.escena .petalo:nth-child(6) {
+    animation-delay: 2.5s;
+}
+
+.escena .petalo:nth-child(7) {
+    animation-delay: 3s;
+}
+
+.escena .petalo:nth-child(8) {
+    animation-delay: 3.5s;
+}
+
+.escena .petalo:nth-child(9) {
+    animation-delay: 4s;
+}
+
+.escena .petalo:nth-child(10) {
+    animation-delay: 4.5s;
+}
+
+
+.escena .hoja-volando {
+    opacity: 0;
+    animation: volar 4s linear infinite;
+}
+
+.escena .hoja-volando:nth-child(2) {
+    animation-delay: 0.8s;
+}
+
+.escena .hoja-volando:nth-child(3) {
+    animation-delay: 1.6s;
+}
+
+.escena .hoja-volando:nth-child(4) {
+    animation-delay: 2.4s;
+}
+
+.escena .hoja-volando:nth-child(5) {
+    animation-delay: 3.2s;
+}
+
+
+/* Animales */
+.escena .mono {
+    transform-origin: top center;
+    animation: columpio 3.6s ease-in-out infinite alternate;
+}
+
+.escena .colibri {
+    animation: flotar 1.4s ease-in-out infinite;
+}
+
+.escena .colibri__ala {
+    transform-origin: bottom center;
+    animation: aletear 0.12s linear infinite alternate;
+}
+
+.escena .mariposa {
+    animation: mariposa 9s ease-in-out infinite;
+}
+
+.escena .mariposa__ala {
+    animation: batir 0.35s ease-in-out infinite alternate;
+}
+
+.escena .mariposa__ala--izq {
+    transform-origin: right center;
+}
+
+.escena .mariposa__ala--der {
+    transform-origin: left center;
+}
+
+/* La iguana sube y baja la cabeza dos veces, como las de verdad */
+.escena .iguana__cabeza {
+    transform-origin: right center;
+    animation: cabecear 3.2s ease-in-out infinite;
+}
+
+.escena .iguana__cola {
+    transform-origin: left center;
+    animation: colear 4s ease-in-out infinite alternate;
+}
+
+/* Botón de pausa, o la escena salió de la pantalla: congela todo donde va */
+.portada.esta-quieta .escena *,
+.portada.fuera-de-vista .escena * {
+    animation-play-state: paused;
+}
+
+@keyframes latir {
+    50% {
+        transform: scale(1.04);
+    }
+}
+
+@keyframes estrella-fugaz {
+    0%,
+    82% {
+        transform: translate(0, 0);
+        opacity: 0;
+    }
+
+    84% {
+        opacity: 1;
+    }
+
+    92%,
+    100% {
+        transform: translate(-120px, 50px);
+        opacity: 0;
+    }
+}
+
+@keyframes nube {
+    to {
+        transform: translateX(40px);
+    }
+}
+
+@keyframes pajaro {
+    from {
+        transform: translate(-40px, 0);
+    }
+
+    to {
+        transform: translate(420px, -30px);
+    }
+}
+
+@keyframes aleteo {
+    to {
+        transform: scaleY(-0.6);
+    }
+}
+
+@keyframes niebla {
+    to {
+        transform: translateX(50px);
+    }
+}
+
+@keyframes soplar {
+    from {
+        stroke-dashoffset: 590;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes racha {
+    0%,
+    100% {
+        transform: rotate(0);
+    }
+
+    25% {
+        transform: rotate(5deg);
+    }
+
+    40% {
+        transform: rotate(2deg);
+    }
+
+    55% {
+        transform: rotate(6deg);
+    }
+
+    75% {
+        transform: rotate(1deg);
+    }
+}
+
+@keyframes caer {
+    0% {
+        transform: translate(0, 0) rotate(0);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(70px, 140px) rotate(360deg);
+        opacity: 0;
+    }
+}
+
+@keyframes volar {
+    0% {
+        transform: translate(0, 0) rotate(0);
+        opacity: 0;
+    }
+
+    10%,
+    85% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(420px, -40px) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+@keyframes columpio {
+    from {
+        transform: rotate(-9deg);
+    }
+
+    to {
+        transform: rotate(9deg);
+    }
+}
+
+@keyframes flotar {
+    50% {
+        transform: translate(2px, -5px);
+    }
+}
+
+@keyframes aletear {
+    from {
+        transform: scaleY(1);
+    }
+
+    to {
+        transform: scaleY(0.15);
+    }
+}
+
+@keyframes mariposa {
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+
+    25% {
+        transform: translate(70px, -26px);
+    }
+
+    50% {
+        transform: translate(130px, 12px);
+    }
+
+    75% {
+        transform: translate(56px, 40px);
+    }
+}
+
+@keyframes batir {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0.25);
+    }
+}
+
+@keyframes cabecear {
+    0%,
+    60%,
+    100% {
+        transform: translateY(0);
+    }
+
+    68%,
+    84% {
+        transform: translateY(4px);
+    }
+
+    76% {
+        transform: translateY(0);
+    }
+}
+
+@keyframes colear {
+    from {
+        transform: rotate(-3deg);
+    }
+
+    to {
+        transform: rotate(4deg);
+    }
+}
+
+/* Quien pidió menos movimiento ve la escena quieta y sin el botón de pausa */
+@media (prefers-reduced-motion: reduce) {
+    .escena * {
+        animation: none !important;
+    }
+
+    .portada__pausa {
+        display: none;
+    }
+}
+
+
+/* ===== ESTO NO ES UNA RED SOCIAL =====
+   Texto, una carta "en las redes / en esta libreta" y un celular dibujado: suben likes
+   y una X roja los tacha. Arranca al llegar (js/aparecer.js). */
+
+.manifiesto {
+    display: grid;
+    gap: var(--esp-6);
+    padding: var(--esp-7) var(--esp-4);
+    border-bottom: 1px solid var(--linea);
+}
+
+.manifiesto__parrafo {
+    max-width: 38ch;
+    margin-top: var(--esp-4);
+    color: #C9CEC4;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+}
+
+/* Allá contra aquí: una carta roja con dos columnas.
+   Lo de las redes va en gris y se tacha con una raya roja al llegar. */
+.contraste {
+    margin-top: var(--esp-6);
+    border: 2px solid var(--cereza);
+    border-radius: 0.875rem;
+    background: var(--tarjeta);
+    box-shadow: var(--sombra-carta) var(--sombra-carta) 0 var(--cereza);
+    overflow: hidden;
+}
+
+.contraste__cabeza {
+    display: none;
+}
+
+.contraste__lista {
+    list-style: none;
+}
+
+.contraste__fila {
+    display: grid;
+    gap: var(--esp-1);
+    padding: var(--esp-4);
+}
+
+.contraste__fila + .contraste__fila {
+    border-top: 1px dashed var(--linea-fuerte);
+}
+
+.contraste__alla {
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+/* La raya es un fondo que crece de izquierda a derecha;
+   si el texto ocupa dos renglones, tacha uno y luego el otro */
+.contraste__tachado {
+    text-decoration: none;
+    background: linear-gradient(var(--cereza), var(--cereza)) no-repeat 0 58% / 100% 2px;
+    transition: background-size 500ms ease-out;
+}
+
+.contraste__aqui {
+    color: var(--texto);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.contraste__aqui::before {
+    content: "→ ";
+    color: var(--cereza-texto);
+}
+
+/* Dibujo del celular */
+.celular {
+    justify-self: center;
+    width: min(14rem, 65%);
+}
+
+.celular__cuerpo {
+    fill: var(--tarjeta);
+    stroke: var(--linea-fuerte);
+    stroke-width: 2;
+}
+
+.celular__pantalla {
+    fill: #0B0D0F;
+}
+
+.celular__lineas {
+    fill: none;
+    stroke: var(--linea-fuerte);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.celular__parlante {
+    fill: var(--linea-fuerte);
+}
+
+.celular__aviso {
+    fill: var(--cereza);
+}
+
+.celular__aviso-texto {
+    fill: #FFFFFF;
+    font-family: var(--letra-juego);
+    font-size: 7px;
+    text-anchor: middle;
+}
+
+.like {
+    fill: var(--cereza-texto);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.celular__tachon {
+    fill: none;
+    stroke: var(--cereza);
+    stroke-width: 8;
+    stroke-linecap: round;
+}
+
+/* Tableta: las dos columnas con su título arriba */
+@media (min-width: 48rem) {
+    .manifiesto {
+        padding-inline: var(--esp-6);
+    }
+
+    .contraste__cabeza,
+    .contraste__fila {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: var(--esp-5);
+    }
+
+    .contraste__cabeza {
+        padding: var(--esp-3) var(--esp-4);
+        background: var(--cereza);
+        color: #FFFFFF;
+        font-family: var(--letra-juego);
+        font-size: 0.5625rem;
+        line-height: 1.6;
+        text-transform: uppercase;
+    }
+}
+
+/* Computador: texto a la izquierda, celular a la derecha */
+@media (min-width: 64rem) {
+    .manifiesto {
+        grid-template-columns: 1fr 18rem;
+        align-items: center;
+        column-gap: var(--esp-7);
+        padding-inline: max(var(--esp-6), (100% - var(--ancho-maximo)) / 2);
+    }
+
+    .celular {
+        width: 100%;
+    }
+}
+
+
+/* ===== ESTO NO ES UNA RED SOCIAL: MOVIMIENTO =====
+   1. El texto sube suave.  2. Suben los likes dos veces.
+   3. Se dibuja la X, una raya y luego la otra, y se queda. */
+
+.manifiesto.por-aparecer .manifiesto__texto {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition:
+        opacity 600ms ease,
+        transform 600ms ease;
+}
+
+.manifiesto.esta-visible .manifiesto__texto {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* La X arranca "sin tinta" (dasharray = largo de cada raya) */
+.manifiesto.por-aparecer .celular__tachon {
+    stroke-dasharray: 213;
+    stroke-dashoffset: 213;
+}
+
+.manifiesto.esta-visible .celular__tachon {
+    animation: tachar 450ms ease-in 4.2s forwards;
+}
+
+.manifiesto.esta-visible .celular__tachon--segunda {
+    animation-delay: 4.6s;
+}
+
+/* Las rayas tachan una por una, después de que entra el texto */
+.manifiesto.por-aparecer .contraste__tachado {
+    background-size: 0% 2px;
+}
+
+.manifiesto.por-aparecer .contraste__aqui {
+    opacity: 0;
+    transition: opacity 400ms ease;
+}
+
+.manifiesto.esta-visible .contraste__tachado,
+.manifiesto.esta-visible .contraste__aqui {
+    background-size: 100% 2px;
+    opacity: 1;
+}
+
+.manifiesto.esta-visible .contraste__fila:nth-child(1) :is(.contraste__tachado, .contraste__aqui) {
+    transition-delay: 0.6s;
+}
+
+.manifiesto.esta-visible .contraste__fila:nth-child(2) :is(.contraste__tachado, .contraste__aqui) {
+    transition-delay: 1s;
+}
+
+.manifiesto.esta-visible .contraste__fila:nth-child(3) :is(.contraste__tachado, .contraste__aqui) {
+    transition-delay: 1.4s;
+}
+
+.manifiesto.esta-visible .contraste__fila:nth-child(4) :is(.contraste__tachado, .contraste__aqui) {
+    transition-delay: 1.8s;
+}
+
+.manifiesto.esta-visible .like {
+    animation: subir-like 2s ease-out 2;
+}
+
+.manifiesto.esta-visible .like:nth-child(2) {
+    animation-delay: 0.5s;
+}
+
+.manifiesto.esta-visible .like:nth-child(3) {
+    animation-delay: 1s;
+}
+
+@keyframes tachar {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes subir-like {
+    0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.6);
+    }
+
+    20% {
+        opacity: 1;
+        transform: translateY(-15px) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-110px) scale(1.1);
+    }
+}
+
+/* Menos movimiento: se ve directo el final (X dibujada, sin likes) */
+@media (prefers-reduced-motion: reduce) {
+    .manifiesto.por-aparecer .manifiesto__texto,
+    .manifiesto.por-aparecer .celular__tachon {
+        opacity: 1;
+        transform: none;
+        stroke-dashoffset: 0;
+        transition: none;
+        animation: none;
+    }
+
+    .manifiesto .like {
+        animation: none;
+    }
+
+    .manifiesto.por-aparecer .contraste__tachado {
+        background-size: 100% 2px;
+    }
+
+    .manifiesto.por-aparecer .contraste__aqui {
+        opacity: 1;
+    }
+}
+
+
+/* ===== LO ÚLTIMO =====
+   Celular y tableta: las cartas se pegan arriba (sticky) y se van
+   apilando una encima de otra al bajar. js/escenas-scroll.js encoge
+   y oscurece la de abajo. Computador: las cuatro en rejilla. */
+
+.ultimo {
+    display: grid;
+    gap: var(--esp-5);
+    padding: var(--esp-7) var(--esp-4);
+    border-bottom: 1px solid var(--linea);
+    /* Las cartas llegan giradas y una esquina se sale de la pantalla.
+       "clip" recorta sin romper el sticky de la pila (hidden sí lo rompe) */
+    overflow-x: clip;
+}
+
+/* Pila de cartas: cada una se pega un poquito más abajo que la anterior,
+   así se ve el borde de las de atrás */
+.cartas {
+    display: grid;
+    gap: var(--esp-6);
+    list-style: none;
+}
+
+.carta:nth-child(1) {
+    --pila: 0;
+}
+
+.carta:nth-child(2) {
+    --pila: 1;
+}
+
+.carta:nth-child(3) {
+    --pila: 2;
+}
+
+.carta:nth-child(4) {
+    --pila: 3;
+}
+
+.carta {
+    position: sticky;
+    top: calc(var(--alto-encabezado) + var(--esp-5) + var(--pila, 0) * 0.75rem);
+    transform-origin: 50% 0;
+    display: grid;
+    align-content: start;
+    overflow: hidden;
+    /* Carta coleccionable: borde grueso y sombra sólida del color del tipo */
+    border: 2px solid var(--color-tipo);
+    border-radius: 0.875rem;
+    background: var(--tarjeta);
+    box-shadow: var(--sombra-carta) var(--sombra-carta) 0 var(--color-tipo);
+    transition:
+        box-shadow var(--transicion),
+        translate var(--transicion);
+}
+
+.carta__imagen {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-bottom: 2px solid var(--color-tipo);
+}
+
+/* Esquinas de visor de cámara encima de la foto */
+.carta::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0.625rem;
+    background:
+        linear-gradient(var(--texto), var(--texto)) top left / 1rem 2px,
+        linear-gradient(var(--texto), var(--texto)) top left / 2px 1rem,
+        linear-gradient(var(--texto), var(--texto)) top right / 1rem 2px,
+        linear-gradient(var(--texto), var(--texto)) top right / 2px 1rem,
+        linear-gradient(var(--texto), var(--texto)) bottom left / 1rem 2px,
+        linear-gradient(var(--texto), var(--texto)) bottom left / 2px 1rem,
+        linear-gradient(var(--texto), var(--texto)) bottom right / 1rem 2px,
+        linear-gradient(var(--texto), var(--texto)) bottom right / 2px 1rem;
+    background-origin: content-box;
+    background-clip: content-box;
+    background-repeat: no-repeat;
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+.carta__texto {
+    display: grid;
+    justify-items: start;
+    gap: var(--esp-2);
+    padding: var(--esp-4);
+}
+
+.carta__titulo {
+    font-family: var(--letra-titulo);
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.carta__enlace {
+    color: var(--texto);
+    text-decoration: none;
+}
+
+/* El enlace cubre toda la carta: se toca en cualquier parte */
+.carta__enlace::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+}
+
+.carta__enlace:focus-visible {
+    outline: none;
+}
+
+.carta:has(.carta__enlace:focus-visible) {
+    outline: 2px solid var(--texto);
+    outline-offset: 3px;
+}
+
+.carta__detalle {
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+.ultimo__todos {
+    justify-self: start;
+}
+
+/* Tableta: caben casi dos cartas */
+@media (min-width: 48rem) {
+    .ultimo {
+        padding-inline: var(--esp-6);
+    }
+
+    .cartas {
+        max-width: 30rem;
+    }
+}
+
+/* Computador: rejilla de cuatro, sin deslizar ni pista */
+@media (min-width: 64rem) {
+    .ultimo {
+        padding-inline: max(var(--esp-6), (100% - var(--ancho-maximo)) / 2);
+    }
+
+    .cartas {
+        grid-template-columns: repeat(4, 1fr);
+        gap: var(--esp-4);
+        max-width: none;
+    }
+
+    .carta {
+        position: relative;
+        top: auto;
+    }
+}
+
+/* Solo con mouse: la carta se levanta de la mesa y la sombra crece */
+@media (hover: hover) and (pointer: fine) {
+    .carta:hover {
+        translate: -0.25rem -0.25rem;
+        box-shadow: 0.625rem 0.625rem 0 var(--color-tipo);
+    }
+}
+
+
+/* ===== POR DÓNDE ANDO (MAPA) =====
+   Celular: título, mapa y debajo la lista de paradas.
+   Computador: mapa grande a la izquierda y paradas a la derecha.
+   La ruta es verde porque es camino de naturaleza. */
+
+.mapa {
+    display: grid;
+    gap: var(--esp-6);
+    padding: var(--esp-7) var(--esp-4);
+    border-bottom: 1px solid var(--linea);
+}
+
+.mapa__entrada {
+    max-width: 38ch;
+    margin-top: var(--esp-4);
+    color: #C9CEC4;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+}
+
+.mapa__figura {
+    display: grid;
+    gap: var(--esp-2);
+}
+
+.mapa__nota {
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+/* Dibujo del mapa */
+.mapa__papel {
+    fill: #0D0F11;
+    stroke: var(--linea-fuerte);
+    stroke-width: 1;
+}
+
+.mapa__cuadricula {
+    fill: none;
+    stroke: #15181B;
+    stroke-width: 1;
+}
+
+.mapa__curvas {
+    fill: none;
+    stroke: #2A2226;
+    stroke-width: 1.2;
+}
+
+.mapa__quebrada {
+    fill: none;
+    stroke: #3E6474;
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.mapa__guadual {
+    fill: none;
+    stroke: var(--lima);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0.6;
+}
+
+.mapa__pueblo {
+    fill: var(--linea-fuerte);
+}
+
+.mapa__nombre {
+    fill: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 7px;
+}
+
+.mapa__brujula path {
+    fill: var(--cereza);
+}
+
+.mapa__brujula text {
+    fill: var(--texto);
+    font-family: var(--letra-juego);
+    font-size: 8px;
+    text-anchor: middle;
+}
+
+.mapa__ruta-guia,
+.mapa__ruta {
+    fill: none;
+    stroke-dasharray: 6 5;
+    stroke-linecap: round;
+}
+
+.mapa__ruta-guia {
+    stroke: rgb(180 255 0 / 0.15);
+    stroke-width: 2;
+}
+
+.mapa__ruta {
+    stroke: var(--lima);
+    stroke-width: 2.5;
+}
+
+/* La máscara es una línea gruesa que se va alargando:
+   lo que tapa de la ruta punteada todavía no se ve */
+.mapa__revelar {
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-width: 14;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+}
+
+.mapa__salida {
+    fill: var(--texto);
+}
+
+/* Pines: mismo color que la etiqueta de su tipo */
+.pin__centro {
+    fill: var(--fondo);
+}
+
+.pin--planta .pin__gota {
+    fill: var(--lima);
+}
+
+.pin--animal .pin__gota {
+    fill: var(--cereza);
+}
+
+.pin--lugar .pin__gota {
+    fill: var(--texto);
+}
+
+.pin--curiosa .pin__gota {
+    fill: var(--oro);
+}
+
+.mapa__etiqueta rect {
+    fill: var(--fondo);
+    stroke-width: 1;
+}
+
+.mapa__etiqueta text {
+    fill: var(--texto);
+    font-family: var(--letra-juego);
+    font-size: 8px;
+}
+
+.mapa__etiqueta--planta rect {
+    stroke: var(--lima);
+}
+
+.mapa__etiqueta--animal rect {
+    stroke: var(--cereza);
+}
+
+.mapa__etiqueta--lugar rect {
+    stroke: var(--texto);
+}
+
+.mapa__etiqueta--curiosa rect {
+    stroke: var(--oro);
+}
+
+/* Pines de la salida: partida en blanco, destino en rojo con "?" */
+.pin--partida .pin__gota {
+    fill: var(--texto);
+}
+
+.pin--destino .pin__gota {
+    fill: var(--cereza);
+}
+
+.pin__signo {
+    fill: #FFFFFF;
+    font-family: var(--letra-juego);
+    font-size: 8px;
+    text-anchor: middle;
+}
+
+.mapa__etiqueta--partida rect {
+    stroke: var(--texto);
+}
+
+.mapa__etiqueta--destino rect {
+    stroke: var(--cereza);
+}
+
+
+/* ===== TARJETA DE LA SALIDA =====
+   Fecha, cuánto falta, de dónde salgo, hasta dónde voy y cuántos
+   hallazgos lleva. Es una carta más de la colección, en rojo. */
+
+.salida {
+    display: grid;
+    gap: var(--esp-5);
+    padding: var(--esp-5) var(--esp-4);
+    border: 2px solid var(--cereza);
+    border-radius: 0.875rem;
+    background: var(--tarjeta);
+    box-shadow: var(--sombra-carta) var(--sombra-carta) 0 var(--cereza);
+}
+
+.salida__cabeza {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--esp-2) var(--esp-3);
+}
+
+.salida__numero,
+.salida__cuenta,
+.punto__rotulo {
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.salida__numero {
+    color: var(--texto-suave);
+}
+
+/* Próxima / Hoy / Hecha (lo cambia js/salidas.js) */
+.salida__estado {
+    padding: var(--esp-1) var(--esp-3);
+    border-radius: 999px;
+    background: var(--cereza);
+    color: #FFFFFF;
+    font-family: var(--letra-juego);
+    font-size: 0.5625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.salida__estado[data-estado="hecha"] {
+    background: var(--lima);
+    color: var(--fondo);
+}
+
+.salida__fecha {
+    grid-column: 1 / -1;
+    font-family: var(--letra-titulo);
+    font-size: 2.25rem;
+    font-weight: 900;
+    line-height: 0.95;
+    text-transform: uppercase;
+}
+
+.salida__cuenta {
+    grid-column: 1 / -1;
+    color: var(--cereza-texto);
+}
+
+/* Partida y destino unidos por una línea punteada, como un camino */
+.salida__ruta {
+    display: grid;
+    gap: var(--esp-5);
+    list-style: none;
+}
+
+.punto {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    gap: var(--esp-1);
+    padding-left: var(--esp-6);
+}
+
+/* Bolita de cada punto */
+.punto::before {
+    content: "";
+    position: absolute;
+    top: 0.125rem;
+    left: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 50%;
+    background: var(--texto);
+}
+
+.punto--destino::before {
+    background: var(--cereza);
+    box-shadow: 0 0 0 4px rgb(224 16 58 / 0.25);
+}
+
+/* Camino punteado entre las dos bolitas */
+.punto--partida::after {
+    content: "";
+    position: absolute;
+    top: 1.25rem;
+    bottom: calc(var(--esp-5) * -1);
+    left: 0.375rem;
+    border-left: 2px dashed var(--linea-fuerte);
+}
+
+.punto__rotulo {
+    color: var(--texto-suave);
+}
+
+.punto__nombre {
+    font-family: var(--letra-titulo);
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.punto--destino .punto__nombre {
+    color: var(--cereza-texto);
+}
+
+.punto__detalle {
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+.punto__enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-1);
+    min-height: 2.75rem;
+    color: var(--cereza-texto);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+}
+
+/* Flecha en diagonal: se sale de la página hacia Google Maps */
+.punto__enlace::after {
+    content: "↗";
+}
+
+.salida__ruta-boton {
+    justify-self: start;
+}
+
+.salida__hallazgos {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    padding-top: var(--esp-4);
+    border-top: 1px dashed var(--linea-fuerte);
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+.salida__contador {
+    flex: none;
+    color: var(--lima);
+    font-family: var(--letra-titulo);
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 0.8;
+}
+
+/* Tableta: la tarjeta de la salida no se estira de más */
+@media (min-width: 48rem) {
+    .mapa {
+        padding-inline: var(--esp-6);
+    }
+
+    .salida {
+        max-width: 30rem;
+    }
+}
+
+/* Computador: mapa grande y la tarjeta de la salida al lado */
+@media (min-width: 64rem) {
+    .mapa {
+        grid-template-columns: 1fr 20rem;
+        grid-template-areas:
+            "cabeza cabeza"
+            "figura paradas";
+        align-items: start;
+        column-gap: var(--esp-7);
+        padding-inline: max(var(--esp-6), (100% - var(--ancho-maximo)) / 2);
+    }
+
+    .mapa__cabeza {
+        grid-area: cabeza;
+    }
+
+    .mapa__figura {
+        grid-area: figura;
+    }
+
+    .salida {
+        grid-area: paradas;
+        max-width: none;
+        /* Acompaña al mapa mientras este se queda fijo (js/escenas-scroll.js) */
+        position: sticky;
+        top: calc(var(--alto-encabezado) + var(--esp-6));
+    }
+
+    /* Que el mapa quepa entero en la pantalla (el dibujo mide 6 de ancho por 5 de alto) */
+    .mapa__figura {
+        width: min(100%, (100svh - 10rem) * 1.2);
+    }
+}
+
+
+/* ===== ÚLTIMA SALIDA (DIARIO) =====
+   Una entrada en tarjeta: datos de la salida, título, la foto
+   y el dibujo "Así florece" lado a lado, el texto y lo pendiente.
+   Computador: texto a la izquierda, imágenes a la derecha. */
+
+.diario {
+    display: grid;
+    gap: var(--esp-6);
+    padding: var(--esp-7) var(--esp-4);
+    border-bottom: 1px solid var(--linea);
+}
+
+.entrada {
+    display: grid;
+    gap: var(--esp-5);
+    padding: var(--esp-4);
+    border: 1px solid var(--linea);
+    border-radius: var(--radio);
+    background: var(--tarjeta);
+}
+
+/* Datos de la salida en fichitas de letra de juego */
+.datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    list-style: none;
+}
+
+.dato {
+    padding: var(--esp-1) var(--esp-2);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 0.25rem;
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.entrada__titulo {
+    margin-top: var(--esp-4);
+    font-family: var(--letra-titulo);
+    font-size: clamp(1.75rem, 8vw, 2.75rem);
+    font-weight: 900;
+    line-height: 0.95;
+    text-transform: uppercase;
+}
+
+/* Foto y dibujo, siempre lado a lado */
+.entrada__imagenes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--esp-3);
+}
+
+.foto,
+.florece {
+    display: grid;
+    align-content: start;
+    gap: var(--esp-2);
+}
+
+.foto__imagen,
+.florece__dibujo {
+    width: 100%;
+    aspect-ratio: 1;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+}
+
+.foto__imagen {
+    object-fit: cover;
+}
+
+.florece__dibujo {
+    background: #0D0F11;
+}
+
+.foto__pie {
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.florece__pie {
+    display: grid;
+    justify-items: start;
+}
+
+/* Botón para repetir la animación (lo muestra js/diario.js) */
+.florece__otra-vez {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-1);
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--cereza-texto);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.florece__otra-vez::before {
+    content: "↻";
+    font-family: var(--letra-texto);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* Dibujo del árbol */
+.florece__suelo {
+    stroke: var(--linea-fuerte);
+    stroke-width: 2;
+}
+
+.florece__tronco,
+.florece__ramas {
+    fill: none;
+    stroke: #6B5233;
+    stroke-linecap: round;
+}
+
+.florece__tronco {
+    stroke-width: 9;
+}
+
+.florece__ramas {
+    stroke-width: 3.5;
+}
+
+.florece__hoja {
+    fill: #7FB800;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.florece__flor {
+    fill: #FFD23F;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.florece__flor:nth-child(3n) {
+    fill: #FFAA00;
+}
+
+/* Texto de la entrada */
+.entrada__texto > p {
+    max-width: 60ch;
+    color: #C9CEC4;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+}
+
+/* Cómo va el árbol: hojas (ya pasó), flores (ahora), semillas (pronto) */
+/* Tres columnas iguales: las tres etapas caben en una fila del celular */
+.etapas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--esp-2);
+    max-width: 26rem;
+    margin-top: var(--esp-5);
+    list-style: none;
+}
+
+.etapa {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--esp-1);
+    padding: var(--esp-2) var(--esp-1);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 0.25rem;
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.etapa--hecha::before {
+    content: "✓";
+    font-family: var(--letra-texto);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.etapa--ahora {
+    border-color: var(--lima);
+    color: var(--lima);
+}
+
+.etapa--ahora::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+    animation: parpadear 1.2s steps(2) 3;
+}
+
+.etapa--pronto {
+    border-style: dashed;
+}
+
+/* Nota de lo que falta, con borde rojo punteado */
+.pendiente {
+    display: grid;
+    gap: var(--esp-2);
+    margin-top: var(--esp-5);
+    padding: var(--esp-4);
+    border: 1px dashed var(--cereza);
+    border-radius: var(--radio);
+}
+
+.pendiente__rotulo {
+    color: var(--cereza-texto);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    line-height: 1.6;
+    text-transform: uppercase;
+}
+
+.pendiente__rotulo::before {
+    content: "// ";
+}
+
+/* Tableta */
+@media (min-width: 48rem) {
+    .diario {
+        padding-inline: var(--esp-6);
+    }
+
+    .entrada {
+        padding: var(--esp-6);
+    }
+}
+
+/* Computador: texto a la izquierda, foto y dibujo a la derecha */
+@media (min-width: 64rem) {
+    .diario {
+        padding-inline: max(var(--esp-6), (100% - var(--ancho-maximo)) / 2);
+    }
+
+    .entrada {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "cabeza imagenes"
+            "texto imagenes";
+        align-content: start;
+        column-gap: var(--esp-7);
+    }
+
+    .entrada__cabeza {
+        grid-area: cabeza;
+    }
+
+    .entrada__imagenes {
+        grid-area: imagenes;
+        align-self: start;
+    }
+
+    .entrada__texto {
+        grid-area: texto;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .florece__otra-vez:hover {
+        color: var(--texto);
+    }
+}
+
+
+/* ===== ÚLTIMA SALIDA: MOVIMIENTO =====
+   Al llegar: las hojas se caen (como en verano) y luego
+   brotan las flores una tras otra. Queda en flores, que es
+   como está el árbol ahora. Sin JS se ve directo en flores. */
+
+.florece.por-aparecer:not(.esta-visible) .florece__hoja {
+    opacity: 1;
+}
+
+.florece.por-aparecer:not(.esta-visible) .florece__flor {
+    opacity: 0;
+}
+
+.florece.esta-visible .florece__hoja {
+    animation: soltar-hoja 2.2s ease-in backwards;
+}
+
+.florece.esta-visible .florece__hoja:nth-child(3n + 2) {
+    animation-delay: 0.2s;
+}
+
+.florece.esta-visible .florece__hoja:nth-child(3n) {
+    animation-delay: 0.4s;
+}
+
+.florece.esta-visible .florece__flor {
+    animation: brotar 450ms cubic-bezier(0.34, 1.56, 0.64, 1) 2.3s backwards;
+}
+
+.florece.esta-visible .florece__flor:nth-child(5n + 2) {
+    animation-delay: 2.45s;
+}
+
+.florece.esta-visible .florece__flor:nth-child(5n + 3) {
+    animation-delay: 2.6s;
+}
+
+.florece.esta-visible .florece__flor:nth-child(5n + 4) {
+    animation-delay: 2.75s;
+}
+
+.florece.esta-visible .florece__flor:nth-child(5n) {
+    animation-delay: 2.9s;
+}
+
+@keyframes soltar-hoja {
+    0%,
+    40% {
+        opacity: 1;
+        transform: none;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(0.375rem, 5rem) rotate(120deg);
+    }
+}
+
+@keyframes brotar {
+    from {
+        opacity: 0;
+        transform: scale(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .florece.por-aparecer:not(.esta-visible) .florece__hoja {
+        opacity: 0;
+    }
+
+    .florece.por-aparecer:not(.esta-visible) .florece__flor {
+        opacity: 1;
+    }
+
+    .florece.esta-visible .florece__hoja,
+    .florece.esta-visible .florece__flor,
+    .etapa--ahora::before {
+        animation: none;
+    }
+
+    .florece__otra-vez {
+        display: none;
+    }
+}

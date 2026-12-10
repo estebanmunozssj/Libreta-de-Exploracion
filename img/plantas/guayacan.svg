@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
+  <rect width="600" height="800" fill="#F4EFE3"/>
+  <path d="M300 700 C300 520 300 380 300 160" stroke="#587039" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M300 520 C220 500 170 430 180 360 C250 380 295 440 300 520Z" fill="none" stroke="#587039" stroke-width="5"/>
+  <path d="M300 420 C380 400 430 330 420 260 C350 280 305 340 300 420Z" fill="none" stroke="#587039" stroke-width="5"/>
+  <path d="M300 300 C240 280 210 220 220 170 C270 190 298 240 300 300Z" fill="none" stroke="#587039" stroke-width="5"/>
+  <text x="300" y="760" text-anchor="middle" font-family="monospace" font-size="28" fill="#2B2A26">ilustración pendiente · guayacan</text>
+</svg>
