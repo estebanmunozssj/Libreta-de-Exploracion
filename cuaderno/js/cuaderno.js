@@ -18,6 +18,7 @@ import { guardarCopia, recuperarCopia } from './copia.js';
 import * as blog from './publicar.js';
 import { iniciarAprender, mostrarAprender, procesarFila, reconocerSiSePuede, reconocerDeNuevo } from './aprender.js';
 import { abrirTipo, pintarLibro, soltarLibro, tipoActual } from './libro.js';
+import { abrirLogros, revisarMedallas } from './medallero.js';
 import { abrirRepaso, cerrarRepaso, pintarEntradaRepaso } from './repaso.js';
 
 const pantallas = {};
@@ -197,11 +198,16 @@ async function abrirRuta() {
         } else if (ruta === 'tipo' && id) {
             const datos = await abrirTipo(id);
             mostrar('tipo', datos.plural, '#/');
+            revisarMedallas();
+        } else if (ruta === 'logros') {
+            mostrar('logros', 'Logros', '#/');
+            await abrirLogros();
         } else if (ruta === 'repaso') {
             mostrar('repaso', 'Repaso', '#/');
             await abrirRepaso();
         } else {
             await abrirInicio();
+            revisarMedallas();
         }
     } catch (error) {
         // Si lo que se buscaba ya no existe (lo borré), vuelve al inicio

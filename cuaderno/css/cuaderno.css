@@ -887,6 +887,253 @@ textarea.campo__entrada {
 }
 
 
+/* ===== LOGROS =====
+   Franja del rango en el inicio, la pantalla de medallas y la
+   tarjeta de medalla nueva (js/medallero.js). */
+
+.rango {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    margin-top: var(--esp-4);
+    padding: var(--esp-3) var(--esp-4);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--tarjeta);
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.rango:active {
+    transform: scale(0.98);
+}
+
+.rango__insignia {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background-color: var(--oro);
+    color: var(--fondo);
+    font-size: 1.25rem;
+}
+
+.rango__texto {
+    display: grid;
+    flex: 1;
+    gap: var(--esp-1);
+}
+
+.rango__nombre {
+    font-weight: 700;
+}
+
+.rango__barra {
+    display: block;
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--linea-fuerte);
+}
+
+.rango__barra--grande {
+    height: 0.625rem;
+    margin-top: var(--esp-4);
+}
+
+.rango__relleno {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--oro);
+    transition: width 0.6s ease-out;
+}
+
+.rango__falta {
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+}
+
+.rango__estrellas {
+    color: var(--oro);
+    font-family: var(--letra-juego);
+    font-size: 0.75rem;
+}
+
+/* Colores de cada nivel */
+[data-nivel="bronce"] {
+    --color-nivel: #d08a4a;
+}
+
+[data-nivel="plata"] {
+    --color-nivel: #c9d3dc;
+}
+
+[data-nivel="oro"],
+[data-nivel="secreto"] {
+    --color-nivel: var(--oro);
+}
+
+[data-nivel="ninguno"] {
+    --color-nivel: var(--linea-fuerte);
+}
+
+.medallas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--esp-3);
+    margin-top: var(--esp-5);
+    list-style: none;
+}
+
+.medalla {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: var(--esp-1);
+    padding: var(--esp-4) var(--esp-3);
+    border: 2px solid var(--color-nivel);
+    border-radius: 0.75rem;
+    background-color: var(--tarjeta);
+    text-align: center;
+}
+
+.medalla[data-nivel="ninguno"] {
+    border-style: dashed;
+}
+
+.medalla__icono {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: var(--esp-2);
+    border: 3px solid var(--color-nivel);
+    border-radius: 50%;
+    background-color: var(--fondo);
+    font-size: 1.75rem;
+}
+
+/* Sin ganar: el ícono apagado */
+.medalla[data-nivel="ninguno"] .medalla__icono {
+    color: var(--texto-suave);
+    filter: grayscale(1);
+    opacity: 0.45;
+}
+
+.medalla__nombre {
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.medalla__que {
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+
+.medalla__estrellas {
+    margin-top: var(--esp-1);
+    letter-spacing: 0.125rem;
+}
+
+.medalla__estrella {
+    color: var(--linea-fuerte);
+}
+
+.medalla__estrella--ganada {
+    color: var(--color-nivel);
+}
+
+.medalla__barra {
+    width: 100%;
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--linea-fuerte);
+}
+
+.medalla__relleno {
+    display: block;
+    height: 100%;
+    background-color: var(--lima);
+}
+
+.medalla__cuenta {
+    color: var(--texto-suave);
+    font-size: 0.6875rem;
+}
+
+/* Tarjeta de medalla nueva: entra girando un poco */
+.medalla-nueva[open] {
+    animation: medalla-entra 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes medalla-entra {
+    from {
+        opacity: 0;
+        transform: scale(0.6) rotate(-8deg);
+    }
+}
+
+.medalla-nueva__rotulo {
+    color: var(--oro);
+    font-family: var(--letra-juego);
+    font-size: 0.75rem;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.medalla-nueva__lista {
+    display: grid;
+    gap: var(--esp-3);
+    list-style: none;
+}
+
+.medalla-nueva__item {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+}
+
+.medalla-nueva__icono {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 3px solid var(--color-nivel);
+    border-radius: 50%;
+    background-color: var(--fondo);
+    box-shadow: 0 0 1.25rem var(--color-nivel);
+    font-size: 1.75rem;
+}
+
+.medalla-nueva__texto {
+    display: grid;
+}
+
+.medalla-nueva__nivel {
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+}
+
+.medalla-nueva__nivel::first-letter {
+    text-transform: uppercase;
+}
+
+.medalla-nueva__rango {
+    padding: var(--esp-3);
+    border-radius: var(--radio);
+    background-color: rgb(255 212 0 / 0.12);
+    color: var(--oro);
+    font-weight: 700;
+    text-align: center;
+}
+
+
 /* ===== UN REGISTRO =====
    La foto de portada ocupa todo el ancho, arriba. */
 

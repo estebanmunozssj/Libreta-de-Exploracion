@@ -59,6 +59,17 @@
             <h1 class="titulo-seccion" id="titulo-inicio">Mis registros</h1>
             <p class="libro__cuenta" data-libro-cuenta></p>
 
+            <!-- Rango y estrellas; lleva a los logros (js/medallero.js) -->
+            <a class="rango" href="#/logros" data-rango-entrada>
+                <span class="rango__insignia" aria-hidden="true">★</span>
+                <span class="rango__texto">
+                    <span class="rango__nombre" data-rango-nombre>Caminante</span>
+                    <span class="rango__barra"><span class="rango__relleno" data-rango-relleno></span></span>
+                    <span class="rango__falta" data-rango-falta></span>
+                </span>
+                <span class="rango__estrellas" data-rango-estrellas>0 ★</span>
+            </a>
+
             <!-- Aviso para instalarlo (js/instalar.js decide si se muestra) -->
             <div class="instalar" data-instalar hidden>
                 <p class="instalar__titulo">Instálelo en la pantalla de inicio</p>
@@ -486,6 +497,17 @@
         <!-- ===== REPASO =====
              Sale una foto de algo que ya encontré; trato de acordarme
              del nombre y después miro. Lo que ya sé sale menos. -->
+        <!-- ===== LOGROS =====
+             El rango arriba y todas las medallas (js/medallero.js) -->
+        <section class="pantalla" data-pantalla="logros" aria-labelledby="titulo-logros" hidden>
+            <p class="rotulo rotulo--naturaleza" data-logros-estrellas>0 estrellas</p>
+            <h1 class="titulo-seccion" id="titulo-logros" data-logros-rango>Caminante</h1>
+            <div class="rango__barra rango__barra--grande"><span class="rango__relleno" data-logros-relleno></span></div>
+            <p class="libro__cuenta" data-logros-falta></p>
+
+            <ul class="medallas" data-medallas></ul>
+        </section>
+
         <section class="pantalla" data-pantalla="repaso" aria-labelledby="titulo-repaso" hidden>
             <p class="rotulo rotulo--naturaleza" data-repaso-progreso></p>
             <h1 class="titulo-seccion" id="titulo-repaso">¿Qué es?</h1>
@@ -599,6 +621,19 @@
             <div class="pregunta__botones">
                 <button class="boton boton--secundario boton--corto" value="no">Cancelar</button>
                 <button class="boton boton--principal boton--corto" value="si" data-pregunta-si>Borrar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Medalla nueva: sale sola al ganarla -->
+    <dialog class="pregunta medalla-nueva" data-medalla-nueva>
+        <form method="dialog" class="pregunta__caja">
+            <p class="medalla-nueva__rotulo" data-medalla-rotulo>Medalla nueva</p>
+            <ul class="medalla-nueva__lista" data-medalla-lista></ul>
+            <p class="medalla-nueva__rango" data-medalla-rango hidden></p>
+            <div class="pregunta__botones">
+                <a class="boton boton--secundario boton--corto" href="#/logros" data-medalla-ver>Ver logros</a>
+                <button class="boton boton--principal boton--corto" value="ok">¡Bien!</button>
             </div>
         </form>
     </dialog>
