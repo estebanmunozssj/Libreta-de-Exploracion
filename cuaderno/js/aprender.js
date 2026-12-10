@@ -27,6 +27,8 @@ const botonReconocer = bloque.querySelector('[data-accion="reconocer"]');
 const textoEstado = bloque.querySelector('[data-aprender-estado]');
 const botonVerFicha = bloque.querySelector('[data-accion="ver-ficha"]');
 const cajaFicha = bloque.querySelector('[data-ficha]');
+const campoAdivinar = bloque.querySelector('[data-aprender-adivinar]');
+const botonOtra = bloque.querySelector('[data-accion="reconocer-otra"]');
 
 const SEGURIDAD = {
     alta: 'Bastante seguro',
@@ -113,6 +115,13 @@ function pintarEstado() {
     // Lista pero tapada: primero adivinar
     const tapada = Boolean(actual.ficha) && !actual.fichaVista;
     botonVerFicha.hidden = !tapada;
+
+    // Ya se sabe qué es: sin adivinanza ni botón grande, solo el
+    // enlace pequeño por si Pl@ntNet se equivocó
+    const sabida = Boolean(actual.ficha && actual.ficha.encontrado) && !tapada;
+    campoAdivinar.hidden = sabida;
+    botonReconocer.hidden = sabida;
+    botonOtra.hidden = !sabida || buscando;
     cajaFicha.hidden = !actual.ficha || tapada;
     if (!cajaFicha.hidden) {
         pintarFicha(actual.ficha);
@@ -137,8 +146,14 @@ function pintarFicha(ficha) {
         cientifico.lang = 'la';
         cabeza.append(cientifico);
     }
-    if (ficha.familia) {
-        cabeza.append(crear('p', 'ficha__familia', `Familia ${ficha.familia}`));
+    // Género (la primera palabra del científico) y familia
+    const genero = (ficha.cientifico || '').split(' ')[0];
+    const grupo = [
+        genero ? `Género ${genero}` : '',
+        ficha.familia ? `Familia ${ficha.familia}` : ''
+    ].filter(Boolean).join(' · ');
+    if (grupo) {
+        cabeza.append(crear('p', 'ficha__familia', grupo));
     }
 
     const sellos = crear('p', 'ficha__sellos');
@@ -243,11 +258,16 @@ async function reconocerHallazgo(hallazgo, clave) {
         const pantalla = bloque.closest('[data-pantalla]');
         const mirando = actual && actual.id === hallazgo.id && !pantalla.hidden && !document.hidden;
         enCamino.delete(hallazgo.id);
-        await cambiar(hallazgo.id, {
+        const cambios = {
             ficha: { ...ficha, fuente, cuando: Date.now() },
             fichaVista: mirando,
             reconocer: null
-        });
+        };
+        // El dato curioso lo pone la ficha (ya no se escribe a mano)
+        if (ficha.encontrado && ficha.datoCurioso) {
+            cambios.dato = ficha.datoCurioso;
+        }
+        await cambiar(hallazgo.id, cambios);
 
         // Si él la está viendo y no le había puesto nombre, se pone solo
         // (con poca seguridad no: mejor que él decida)
@@ -291,6 +311,10 @@ botonReconocer.addEventListener('click', async () => {
         }
         avisar(error.message);
     }
+});
+
+botonOtra.addEventListener('click', () => {
+    botonReconocer.click();
 });
 
 botonVerFicha.addEventListener('click', async () => {

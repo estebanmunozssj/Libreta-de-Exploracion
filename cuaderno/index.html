@@ -391,7 +391,7 @@
                 <fieldset class="grupo aprender" data-aprender>
                     <legend class="grupo__titulo">Aprender</legend>
 
-                    <label class="campo">
+                    <label class="campo" data-aprender-adivinar>
                         <span class="campo__nombre">¿Qué cree que es?</span>
                         <input class="campo__entrada" type="text" maxlength="80" placeholder="Adivine antes de ver" data-aprender-adivinanza>
                     </label>
@@ -401,6 +401,7 @@
                     <button class="boton boton--secundario boton--ancho" type="button" data-accion="ver-ficha" hidden>Ya está lista: ver qué es</button>
 
                     <article class="ficha" data-ficha hidden></article>
+                    <button class="boton-texto aprender__otra" type="button" data-accion="reconocer-otra" hidden>¿No es esa? Reconocer otra vez</button>
                 </fieldset>
 
                 <fieldset class="grupo">
@@ -436,26 +437,10 @@
                 </fieldset>
 
                 <fieldset class="grupo">
-                    <legend class="grupo__titulo">Dibujo</legend>
-
-                    <div class="dibujo-vista" data-dibujo-vista>
-                        <p class="dibujo-vista__vacio">Sin dibujo todavía</p>
-                    </div>
-                    <div class="dibujo-vista__botones">
-                        <button class="boton boton--secundario" type="button" data-accion="dibujar">Dibujar</button>
-                        <button class="boton-texto" type="button" data-accion="ver-dibujarse" hidden>Ver cómo se dibuja</button>
-                    </div>
-                </fieldset>
-
-                <fieldset class="grupo">
                     <legend class="grupo__titulo">Nota</legend>
                     <label class="campo">
                         <span class="solo-lector">Nota</span>
-                        <textarea class="campo__entrada" name="nota" rows="3" placeholder="Lo que vio, cómo lo encontró…"></textarea>
-                    </label>
-                    <label class="campo">
-                        <span class="campo__nombre">Dato curioso</span>
-                        <textarea class="campo__entrada" name="dato" rows="2" placeholder="Va al reverso de la carta"></textarea>
+                        <textarea class="campo__entrada" name="nota" rows="3" placeholder="Lo que vio, cómo lo encontró… (esto lo escribe usted)"></textarea>
                     </label>
                 </fieldset>
 

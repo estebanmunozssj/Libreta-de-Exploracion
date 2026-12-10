@@ -1159,6 +1159,39 @@ textarea.campo__entrada {
     align-items: center;
 }
 
+/* El dibujo de campo: papel crema, al lado de las fotos */
+.foto--dibujo {
+    border-color: #d8c9a8;
+    background-color: #f4ecda;
+}
+
+.foto--dibujo .foto__imagen {
+    aspect-ratio: 4 / 3;
+}
+
+.foto__pie {
+    padding: var(--esp-2);
+    color: #5a4632;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.foto__dibujando {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    color: #5a4632;
+    font-size: 0.875rem;
+    animation: latir 1.4s ease-in-out infinite;
+}
+
+/* "¿No es esa?": enlace pequeño debajo de la ficha */
+.aprender__otra {
+    justify-self: center;
+    font-size: 0.875rem;
+}
+
 .campo__entrada--grande {
     min-height: 3.5rem;
     font-family: var(--letra-titulo);

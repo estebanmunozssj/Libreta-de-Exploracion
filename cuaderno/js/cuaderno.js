@@ -10,9 +10,7 @@
 
 import * as guardado from './guardado.js';
 import { pedirUbicacion, textoPunto, enlaceMaps, buscarClima } from './ubicacion.js';
-import { reducirFoto } from './fotos.js';
-import { crearSvg } from './dibujo-svg.js';
-import { abrirEditor } from './dibujo.js';
+import { reducirFoto, dibujoDeCampo } from './fotos.js';
 import { avisar, confirmar, pedirClave } from './avisos.js';
 import { guardarCopia, recuperarCopia } from './copia.js';
 import * as blog from './publicar.js';
@@ -193,8 +191,6 @@ async function abrirRuta() {
             await abrirSalida(id);
         } else if (ruta === 'hallazgo' && id) {
             await abrirHallazgo(id);
-        } else if (ruta === 'dibujo' && id) {
-            await abrirDibujo(id);
         } else if (ruta === 'tipo' && id) {
             const datos = await abrirTipo(id);
             mostrar('tipo', datos.plural, '#/');
@@ -840,11 +836,9 @@ botonDespublicar.addEventListener('click', async () => {
 const bloqueUbicacion = formHallazgo.querySelector('[data-lugar="hallazgo"]');
 const listaFotos = document.querySelector('[data-lista-fotos]');
 const estadoFotos = document.querySelector('[data-fotos-estado]');
-const vistaDibujo = document.querySelector('[data-dibujo-vista]');
-const botonDibujar = document.querySelector('[data-accion="dibujar"]');
-const botonVerDibujarse = document.querySelector('[data-accion="ver-dibujarse"]');
 
-const CAMPOS_HALLAZGO = ['nombre', 'cientifico', 'hora', 'dato', 'nota'];
+// El dato curioso ya no se escribe: lo pone el reconocedor
+const CAMPOS_HALLAZGO = ['nombre', 'cientifico', 'hora', 'nota'];
 
 async function abrirHallazgo(id) {
     hallazgo = await guardado.leer('hallazgos', id);
@@ -864,7 +858,6 @@ async function abrirHallazgo(id) {
 
     pintarPunto(bloqueUbicacion, hallazgo.ubicacion, ubicacionesBuscando.has(hallazgo.id));
     await pintarFotos();
-    pintarDibujo();
 
     // Recién escaneado: se reconoce solo
     if (reconocerAlAbrir === hallazgo.id) {
@@ -949,7 +942,7 @@ iniciarAprender({
     alUsar: async (ficha) => {
         hallazgo.nombre = ficha.nombre;
         hallazgo.cientifico = ficha.cientifico;
-        if (!hallazgo.dato && ficha.datoCurioso) {
+        if (ficha.datoCurioso) {
             hallazgo.dato = ficha.datoCurioso;
         }
         CAMPOS_HALLAZGO.forEach((campo) => {
@@ -1048,7 +1041,8 @@ async function pintarFotos() {
 
         const imagen = document.createElement('img');
         imagen.className = 'foto__imagen';
-        imagen.src = direccionDe(foto.miniatura);
+        // La portada se ve en grande: va la foto completa, no la miniatura
+        imagen.src = direccionDe(esPortada ? foto.foto : foto.miniatura);
         imagen.alt = `Foto ${posicion + 1}`;
 
         const botones = document.createElement('div');
@@ -1089,6 +1083,96 @@ async function pintarFotos() {
         item.append(imagen, botones);
         return item;
     }));
+
+    await pintarIlustracion();
+}
+
+
+/* ===== DIBUJO DE CAMPO =====
+   La app dibuja la portada como en una libreta (js/fotos.js) y lo pone
+   junto a las fotos. Si cambia la portada, se dibuja de nuevo. Se guarda
+   en "fotos" (así entra en la copia) pero no en hallazgo.fotos, para
+   que no se mande a reconocer. */
+
+const dibujando = new Set();
+
+async function quitarIlustracion(este) {
+    if (este.ilustracion) {
+        await guardado.borrar('fotos', este.ilustracion.id);
+        este.ilustracion = null;
+    }
+}
+
+function tarjetaIlustracion(contenido) {
+    const item = document.createElement('li');
+    item.className = 'foto foto--dibujo';
+    item.append(contenido);
+    const pie = document.createElement('p');
+    pie.className = 'foto__pie';
+    pie.textContent = '✎ Dibujo de campo';
+    item.append(pie);
+    return item;
+}
+
+async function pintarIlustracion() {
+    const este = hallazgo;
+    listaFotos.querySelectorAll('.foto--dibujo').forEach((vieja) => vieja.remove());
+
+    if (!este.portada) {
+        if (este.ilustracion) {
+            await quitarIlustracion(este);
+            await guardado.guardar('hallazgos', este);
+        }
+        return;
+    }
+
+    // Ya está hecho y es de esta portada
+    if (este.ilustracion && este.ilustracion.de === este.portada) {
+        const registro = await guardado.leer('fotos', este.ilustracion.id);
+        if (registro && hallazgo === este) {
+            const imagen = document.createElement('img');
+            imagen.className = 'foto__imagen';
+            imagen.src = direccionDe(registro.miniatura);
+            imagen.alt = 'Dibujo de campo hecho de la portada';
+            listaFotos.append(tarjetaIlustracion(imagen));
+            return;
+        }
+    }
+
+    // Hay que dibujarlo: mientras tanto, un aviso en su lugar
+    const espera = document.createElement('p');
+    espera.className = 'foto__dibujando';
+    espera.textContent = 'Dibujando…';
+    listaFotos.append(tarjetaIlustracion(espera));
+
+    if (dibujando.has(este.id)) {
+        return;
+    }
+    dibujando.add(este.id);
+    try {
+        const portada = await guardado.leer('fotos', este.portada);
+        const dibujo = await dibujoDeCampo(portada.foto);
+        await quitarIlustracion(este);
+        const registro = await guardado.guardar('fotos', {
+            id: guardado.nuevoId(),
+            hallazgoId: este.id,
+            clase: 'dibujo',
+            ...dibujo
+        });
+        este.ilustracion = { id: registro.id, de: portada.id };
+        await guardado.guardar('hallazgos', este);
+    } catch (error) {
+        console.error(error);
+        espera.textContent = 'No se pudo dibujar';
+        return;
+    } finally {
+        dibujando.delete(este.id);
+    }
+
+    if (hallazgo === este) {
+        soltarDirecciones();
+        await pintarFotos();
+    }
 }
 
 // Guarda las fotos en el registro; parte = 'hoja', 'flor'… o '' (sin decir)
@@ -1191,86 +1275,18 @@ bloquePartes.querySelectorAll('[data-parte-foto]').forEach((entrada) => {
 });
 
 
-/* ===== DIBUJO DEL HALLAZGO ===== */
-
-function pintarDibujo() {
-    if (hallazgo.dibujo && hallazgo.dibujo.trazos.length > 0) {
-        vistaDibujo.innerHTML = hallazgo.dibujo.svg;
-        botonDibujar.textContent = 'Seguir dibujando';
-        botonVerDibujarse.hidden = false;
-    } else {
-        vistaDibujo.innerHTML = '<p class="dibujo-vista__vacio">Sin dibujo todavía</p>';
-        botonDibujar.textContent = 'Dibujar';
-        botonVerDibujarse.hidden = true;
-    }
-}
-
-// Repite el dibujo trazo por trazo, como se verá en el blog
-botonVerDibujarse.addEventListener('click', () => {
-    vistaDibujo.classList.remove('dibujo-vista--dibujandose');
-    vistaDibujo.querySelectorAll('.trazo').forEach((trazo, orden) => {
-        trazo.style.setProperty('--orden', orden);
-    });
-    // Leer el tamaño obliga a reiniciar la animación
-    void vistaDibujo.offsetWidth;
-    vistaDibujo.classList.add('dibujo-vista--dibujandose');
-});
-
-let vinoDelHallazgo = false;
-
-botonDibujar.addEventListener('click', () => {
-    vinoDelHallazgo = true;
-    location.hash = `#/dibujo/${hallazgo.id}`;
-});
-
-function salirDelDibujo(id) {
-    if (vinoDelHallazgo) {
-        vinoDelHallazgo = false;
-        pasos -= 2;
-        history.back();
-    } else {
-        reemplazar(`#/hallazgo/${id}`);
-    }
-}
-
-async function abrirDibujo(id) {
-    hallazgo = await guardado.leer('hallazgos', id);
-    if (!hallazgo) {
-        throw new Error('No existe ese hallazgo');
-    }
-
-    mostrar('dibujo', 'Dibujo', null);
-
-    const portada = hallazgo.portada ? await guardado.leer('fotos', hallazgo.portada) : null;
-
-    await abrirEditor({
-        dibujo: hallazgo.dibujo,
-        foto: portada ? portada.foto : null,
-        alTerminar: async (dibujo) => {
-            const titulo = hallazgo.nombre ? `Dibujo: ${hallazgo.nombre}` : 'Dibujo de la libreta de campo';
-            hallazgo.dibujo = dibujo.trazos.length > 0
-                ? { ...dibujo, svg: crearSvg(dibujo, titulo) }
-                : null;
-            await guardado.guardar('hallazgos', hallazgo);
-            avisar(hallazgo.dibujo ? 'Dibujo guardado' : 'Dibujo borrado');
-            salirDelDibujo(id);
-        },
-        alCancelar: () => salirDelDibujo(id)
-    });
-}
-
-
 /* ===== BORRAR UN HALLAZGO ===== */
 
 async function borrarHallazgoCompleto(objeto) {
     for (const id of objeto.fotos) {
         await guardado.borrar('fotos', id);
     }
+    await quitarIlustracion(objeto);
     await guardado.borrar('hallazgos', objeto.id);
 }
 
 document.querySelector('[data-accion="borrar-hallazgo"]').addEventListener('click', async () => {
-    const seguro = await confirmar(`¿Borrar «${hallazgo.nombre || 'este hallazgo'}» con sus fotos y su dibujo?`);
+    const seguro = await confirmar(`¿Borrar «${hallazgo.nombre || 'este hallazgo'}» con sus fotos?`);
     if (!seguro) {
         return;
     }

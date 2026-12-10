@@ -217,9 +217,14 @@ function comentarAdivinanza(adivinanzaOriginal, candidatos) {
 }
 
 // Primeras frases del artículo de Wikipedia en español (o '' si no hay)
+// Devuelve { sobre, dato }: el resumen corto y, aparte, la frase más
+// curiosa (usos, récords, quién la poliniza…) para el dato curioso
+const PALABRAS_CURIOSAS = /(utiliza|se usa|usos?\b|medicin|comestible|madera|s[ií]mbolo|nacional|poliniz|colibr|aves|murci[eé]lago|florece|alcanza|puede llegar|tradicional|ven[eé]n|t[oó]xic|aceite|ritual|leyenda|nombre viene|significa)/i;
+
 async function resumenDeWikipedia(cientifico) {
+    const vacio = { sobre: '', dato: '' };
     if (!cientifico) {
-        return '';
+        return vacio;
     }
     const titulo = encodeURIComponent(cientifico.replace(/ /g, '_'));
 
@@ -228,17 +233,31 @@ async function resumenDeWikipedia(cientifico) {
             headers: { 'Api-User-Agent': 'LibretaDeCampo/1.0 (cuaderno personal)' }
         });
         if (!respuesta.ok) {
-            return '';
+            return vacio;
         }
         const datos = await respuesta.json();
         if (datos.type !== 'standard' || !datos.extract) {
-            return '';
+            return vacio;
         }
-        // Máximo tres frases
-        const frases = datos.extract.match(/[^.!?]+[.!?]+/g) || [datos.extract];
-        return frases.slice(0, 3).join('').trim().slice(0, 600);
+        // Frases: se corta solo en punto + espacio + mayúscula, para no
+        // partir abreviaturas como "m s. n. m."
+        const frases = datos.extract.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/).map((cada) => cada.trim());
+
+        // El dato: la primera frase curiosa después de la primera (la
+        // primera siempre es "X es una especie de…"). Sin las que dependen
+        // de la anterior ("En este último país…"), que solas no se entienden.
+        const sueltaSola = (frase) => !/^(en\s+)?(este|esta|estos|estas|ese|esa|dicho|dicha|ello)\b/i.test(frase);
+        const posicion = frases.findIndex((frase, i) => i > 0 && PALABRAS_CURIOSAS.test(frase) && sueltaSola(frase));
+        const dato = posicion > 0 ? frases[posicion] : '';
+        const resto = frases.filter((_, i) => i !== posicion);
+
+        return {
+            sobre: resto.slice(0, 3).join(' ').slice(0, 600),
+            // Si es muy larga, se corta en la última coma
+            dato: dato.length > 300 ? `${dato.slice(0, dato.lastIndexOf(',', 300))}.` : dato
+        };
     } catch (error) {
-        return '';
+        return vacio;
     }
 }
 
@@ -256,6 +275,8 @@ async function fichaDePlantNet(candidatos, adivinanza) {
         pistas.push(`También le dicen: ${primero.comunes.slice(1).join(', ')}.`);
     }
 
+    const wikipedia = await resumenDeWikipedia(primero.cientifico);
+
     return {
         encontrado: true,
         nombre: primero.comunes[0] || primero.cientifico,
@@ -266,8 +287,8 @@ async function fichaDePlantNet(candidatos, adivinanza) {
             ? `Pl@ntNet dice que se parece en un ${primero.parecido} %.`
             : `Pl@ntNet no está muy seguro (${primero.parecido} %). Tome la hoja o la flor de cerca y pruebe otra vez.`,
         pistas,
-        sobre: await resumenDeWikipedia(primero.cientifico),
-        datoCurioso: '',
+        sobre: wikipedia.sobre,
+        datoCurioso: wikipedia.dato,
         origen: 'no se sabe',
         cuidado: '',
         otrasOpciones: otros.map((cada) => ({
