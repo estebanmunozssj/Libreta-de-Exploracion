@@ -8,7 +8,7 @@
      muestra la copia guardada.
    Si cambio la lista de ARCHIVOS, subir VERSION obliga a renovar todo. */
 
-const VERSION = 'cuaderno-v3';
+const VERSION = 'cuaderno-v6';
 
 const ARCHIVOS = [
     './',
@@ -26,6 +26,8 @@ const ARCHIVOS = [
     'js/avisos.js',
     'js/copia.js',
     'js/publicar.js',
+    'js/aprender.js',
+    'js/repaso.js',
     'js/instalar.js',
     'img/icono.svg',
     'img/icono-180.png',

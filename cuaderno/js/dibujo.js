@@ -47,30 +47,27 @@ const estado = {
 
 
 /* ===== COLORES =====
-   Se arman una sola vez a partir de la paleta. */
+   Un botón por color. El escogido queda con aria-pressed="true"
+   (el CSS le pone el aro blanco). */
+
+let colorElegido = COLORES[0].valor;
 
 COLORES.forEach((color, posicion) => {
-    const opcion = document.createElement('label');
-    opcion.className = 'color';
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'color';
+    boton.setAttribute('aria-label', color.nombre);
+    boton.setAttribute('aria-pressed', String(posicion === 0));
+    boton.style.backgroundColor = color.valor;
 
-    const entrada = document.createElement('input');
-    entrada.className = 'solo-lector';
-    entrada.type = 'radio';
-    entrada.name = 'color';
-    entrada.value = color.valor;
-    entrada.checked = posicion === 0;
+    boton.addEventListener('click', () => {
+        colorElegido = color.valor;
+        cajaColores.querySelectorAll('.color').forEach((otro) => {
+            otro.setAttribute('aria-pressed', String(otro === boton));
+        });
+    });
 
-    const muestra = document.createElement('span');
-    muestra.className = 'color__muestra';
-    muestra.style.backgroundColor = color.valor;
-
-    const nombre = document.createElement('span');
-    nombre.className = 'solo-lector';
-    nombre.textContent = color.nombre;
-
-    muestra.append(nombre);
-    opcion.append(entrada, muestra);
-    cajaColores.append(opcion);
+    cajaColores.append(boton);
 });
 
 function elegido(nombre) {
@@ -331,7 +328,7 @@ lienzo.addEventListener('pointerdown', (evento) => {
 
     estado.enCurso = {
         herramienta,
-        color: elegido('color'),
+        color: colorElegido,
         grosor: Number(elegido('grosor')),
         puntos: [punto]
     };

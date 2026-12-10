@@ -21,7 +21,9 @@ const entorno = {
     RAMA: 'main',
     ORIGENES: 'http://localhost:8776',
     GITHUB_TOKEN: 'token-de-mentiras',
-    CLAVE: 'clave-de-prueba'
+    CLAVE: 'clave-de-prueba',
+    ANTHROPIC_API_KEY: 'llave-de-mentiras',
+    PLANTNET_KEY: 'llave-de-mentiras'
 };
 
 
@@ -121,10 +123,71 @@ async function githubFalso(direccion, opciones = {}) {
     return json({ message: `No simulado: ${metodo} ${ruta}` }, 404);
 }
 
+/* ===== RECONOCER DE MENTIRAS =====
+   Pl@ntNet y Claude falsos: contestan siempre lo mismo, sin gastar. */
+
+function plantnetFalso() {
+    return json({
+        results: [
+            { score: 0.81, species: { scientificNameWithoutAuthor: 'Handroanthus chrysanthus', commonNames: ['Guayacán amarillo'], family: { scientificNameWithoutAuthor: 'Bignoniaceae' } } },
+            { score: 0.07, species: { scientificNameWithoutAuthor: 'Tabebuia rosea', commonNames: ['Guayacán rosado'], family: { scientificNameWithoutAuthor: 'Bignoniaceae' } } }
+        ]
+    });
+}
+
+async function claudeFalso(opciones) {
+    const cuerpo = JSON.parse(opciones.body);
+    const pista = cuerpo.messages[0].content[1].text;
+    console.log(`Claude falso recibió: ${pista.replace(/\n/g, ' | ')}`);
+    await new Promise((resolver) => setTimeout(resolver, 1200));
+
+    const ficha = {
+        encontrado: true,
+        nombre: 'Guayacán amarillo',
+        cientifico: 'Handroanthus chrysanthus',
+        familia: 'Bignoniaceae',
+        seguridad: 'alta',
+        porQue: 'Las flores amarillas en forma de trompeta y el árbol sin hojas lo delatan.',
+        pistas: [
+            'Florece todo amarillo cuando está sin hojas, en tiempo seco.',
+            'Hojas de 5 hojitas que salen del mismo punto, como una mano.',
+            'Flores en forma de trompeta, de unos 7 cm.'
+        ],
+        datoCurioso: 'Florece casi todo a la vez después de unos días de lluvia tras la sequía, por eso los guayacanes de un pueblo se ponen amarillos el mismo día.',
+        origen: 'nativa',
+        cuidado: '',
+        otrasOpciones: [
+            { nombre: 'Guayacán rosado', cientifico: 'Tabebuia rosea', diferencia: 'Sus flores son rosadas o lilas, no amarillas.' }
+        ],
+        sobreSuAdivinanza: pista.includes('Él cree que es') ? '¡Le atinó! Es un guayacán amarillo.' : ''
+    };
+
+    return json({
+        id: 'msg_prueba',
+        type: 'message',
+        role: 'assistant',
+        model: cuerpo.model,
+        content: [{ type: 'text', text: JSON.stringify(ficha) }],
+        stop_reason: 'end_turn',
+        stop_sequence: null,
+        usage: { input_tokens: 1, output_tokens: 1 }
+    });
+}
+
 const fetchReal = globalThis.fetch;
-globalThis.fetch = (direccion, opciones) => (String(direccion).startsWith('https://api.github.com/')
-    ? githubFalso(String(direccion), opciones)
-    : fetchReal(direccion, opciones));
+globalThis.fetch = (direccion, opciones) => {
+    const texto = String(direccion);
+    if (texto.startsWith('https://api.github.com/')) {
+        return githubFalso(texto, opciones);
+    }
+    if (texto.startsWith('https://my-api.plantnet.org/')) {
+        return Promise.resolve(plantnetFalso());
+    }
+    if (texto.startsWith('https://api.anthropic.com/')) {
+        return claudeFalso(opciones);
+    }
+    return fetchReal(direccion, opciones);
+};
 
 
 /* ===== SERVIR ===== */

@@ -16,6 +16,8 @@ import { abrirEditor } from './dibujo.js';
 import { avisar, confirmar, pedirClave } from './avisos.js';
 import { guardarCopia, recuperarCopia } from './copia.js';
 import * as blog from './publicar.js';
+import { iniciarAprender, mostrarAprender, procesarFila } from './aprender.js';
+import { abrirRepaso, cerrarRepaso, pintarEntradaRepaso } from './repaso.js';
 
 const pantallas = {};
 document.querySelectorAll('[data-pantalla]').forEach((pantalla) => {
@@ -57,6 +59,26 @@ function fechaCorta(texto) {
         .replace(/\./g, '');
 }
 
+// "2026-12-10" → "jueves 10 de diciembre"
+function fechaLarga(texto) {
+    if (!texto) {
+        return '';
+    }
+    const [anio, mes, dia] = texto.split('-').map(Number);
+    return new Date(anio, mes - 1, dia)
+        .toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+// "07:05" → "7:05 a. m."
+function horaBonita(texto) {
+    if (!texto) {
+        return '';
+    }
+    const [hora, minuto] = texto.split(':').map(Number);
+    return new Date(2000, 0, 1, hora, minuto)
+        .toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
+}
+
 function plural(cantidad, una, varias) {
     return `${cantidad} ${cantidad === 1 ? una : varias}`;
 }
@@ -76,13 +98,39 @@ function soltarDirecciones() {
     direcciones = [];
 }
 
-// Guarda un rato después de la última tecla (no en cada letra)
+// "Guardando…" apenas se escribe y "Guardado ✓" cuando ya quedó en el celular
+const avisoGuardado = document.querySelector('[data-guardado]');
+
+function mostrarGuardado(estado) {
+    avisoGuardado.hidden = false;
+    avisoGuardado.dataset.estado = estado;
+    avisoGuardado.textContent = estado === 'listo' ? 'Guardado ✓' : 'Guardando…';
+}
+
+// Guarda un rato después de la última tecla (no en cada letra).
+// .ahora() guarda ya mismo lo que esté pendiente (botón Guardar).
 function guardarLuego(guardar) {
     let espera = null;
-    return () => {
+    let pendiente = false;
+
+    async function hacer() {
         clearTimeout(espera);
-        espera = setTimeout(guardar, 400);
-    };
+        pendiente = false;
+        await guardar();
+        if (!pendiente) {
+            mostrarGuardado('listo');
+        }
+    }
+
+    function programar() {
+        pendiente = true;
+        mostrarGuardado('guardando');
+        clearTimeout(espera);
+        espera = setTimeout(hacer, 400);
+    }
+
+    programar.ahora = () => (pendiente ? hacer() : Promise.resolve());
+    return programar;
 }
 
 
@@ -94,6 +142,7 @@ function mostrar(nombre, titulo, volverA) {
     });
 
     tituloBarra.textContent = titulo;
+    avisoGuardado.hidden = true;
     padre = volverA;
     botonVolver.hidden = !volverA;
     document.documentElement.classList.toggle('editor-abierto', nombre === 'dibujo');
@@ -114,17 +163,26 @@ function reemplazar(direccion) {
     location.replace(direccion);
 }
 
-botonVolver.addEventListener('click', () => {
+// Vuelve a la pantalla anterior (o a la de arriba si se entró directo)
+function volver() {
     if (pasos > 0) {
         pasos -= 2;
         history.back();
     } else {
         reemplazar(padre);
     }
+}
+
+// Antes de irse, lo que esté pendiente se guarda
+botonVolver.addEventListener('click', async () => {
+    await guardarSalida.ahora();
+    await guardarHallazgo.ahora();
+    volver();
 });
 
 async function abrirRuta() {
     soltarDirecciones();
+    cerrarRepaso();
     const [ruta, id] = location.hash.replace(/^#\/?/, '').split('/');
 
     try {
@@ -134,6 +192,9 @@ async function abrirRuta() {
             await abrirHallazgo(id);
         } else if (ruta === 'dibujo' && id) {
             await abrirDibujo(id);
+        } else if (ruta === 'repaso') {
+            mostrar('repaso', 'Repaso', '#/');
+            await abrirRepaso();
         } else {
             await abrirInicio();
         }
@@ -154,6 +215,7 @@ const salidasVacio = document.querySelector('[data-salidas-vacio]');
 
 async function abrirInicio() {
     mostrar('inicio', 'El cuaderno', null);
+    pintarEntradaRepaso();
 
     const salidas = await guardado.todos('salidas');
     const hallazgos = await guardado.todos('hallazgos');
@@ -178,7 +240,8 @@ async function abrirInicio() {
 
         const detalle = document.createElement('span');
         detalle.className = 'renglon__detalle';
-        detalle.textContent = `${fechaCorta(cada.fecha)} · ${plural(cuantos, 'hallazgo', 'hallazgos')}`;
+        const enCurso = etapaDe(cada) === 'caminando' ? ' · caminando' : '';
+        detalle.textContent = `${fechaCorta(cada.fecha)} · ${plural(cuantos, 'hallazgo', 'hallazgos')}${enCurso}`;
 
         const flecha = document.createElement('span');
         flecha.className = 'renglon__flecha';
@@ -204,8 +267,9 @@ document.querySelector('[data-accion="nueva-salida"]').addEventListener('click',
         numero,
         nombre: `Salida ${numero}`,
         fecha: hoy(),
-        horaSalida: horaActual(),
+        horaSalida: '',
         horaRegreso: '',
+        etapa: 'antes',
         partida: null,
         nombrePartida: '',
         esconderPartida: true,
@@ -334,6 +398,7 @@ async function abrirSalida(id) {
     pintarPunto(bloquePartida, salida.partida);
     pintarPunto(bloqueDestino, salida.destino);
     pintarClima();
+    pintarEtapa();
     await pintarHallazgos();
     pintarPublicacion();
 
@@ -346,6 +411,7 @@ async function abrirSalida(id) {
 const guardarSalida = guardarLuego(async () => {
     await guardado.guardar('salidas', salida);
     tituloBarra.textContent = salida.nombre || 'Salida';
+    pintarResumen();
     pintarPublicacion();
 });
 
@@ -361,22 +427,121 @@ formSalida.addEventListener('input', () => {
 formSalida.addEventListener('submit', (evento) => evento.preventDefault());
 formHallazgo.addEventListener('submit', (evento) => evento.preventDefault());
 
+// Corregir los puntos a mano (dentro de "Datos de la salida")
 bloquePartida.querySelector('[data-accion="marcar-punto"]').addEventListener('click', async () => {
     const listo = await marcarPunto(bloquePartida, salida, 'partida', 'salidas');
-
-    // Al marcar la salida se pone también la hora, si no estaba
-    if (listo && !salida.horaSalida) {
-        salida.horaSalida = horaActual();
-        formSalida.elements.horaSalida.value = salida.horaSalida;
-        await guardado.guardar('salidas', salida);
-    }
+    pintarResumen();
     if (listo && !salida.clima && navigator.onLine) {
         llenarClima(false);
     }
 });
 
-bloqueDestino.querySelector('[data-accion="marcar-punto"]').addEventListener('click', () => {
-    marcarPunto(bloqueDestino, salida, 'destino', 'salidas');
+bloqueDestino.querySelector('[data-accion="marcar-punto"]').addEventListener('click', async () => {
+    await marcarPunto(bloqueDestino, salida, 'destino', 'salidas');
+    pintarResumen();
+});
+
+
+/* ===== ETAPAS DE LA CAMINATA =====
+   antes → caminando → terminada. Cada etapa muestra solo lo que sirve
+   en ese momento (lo que tiene data-solo="…"). */
+
+const pantallaSalida = document.querySelector('[data-pantalla="salida"]');
+const textoFecha = document.querySelector('[data-salida-fecha]');
+const textoNombre = document.querySelector('[data-salida-nombre]');
+const textoResumen = document.querySelector('[data-recorrido-resumen]');
+
+// Las salidas hechas antes de las etapas no tienen el dato: se deduce
+function etapaDe(cada) {
+    if (cada.etapa) {
+        return cada.etapa;
+    }
+    if (cada.horaRegreso) {
+        return 'terminada';
+    }
+    return cada.partida || cada.horaSalida ? 'caminando' : 'antes';
+}
+
+function pintarEtapa() {
+    const etapa = etapaDe(salida);
+    pantallaSalida.dataset.etapa = etapa;
+    pantallaSalida.querySelectorAll('[data-solo]').forEach((parte) => {
+        parte.hidden = !parte.dataset.solo.split(' ').includes(etapa);
+    });
+    pintarResumen();
+}
+
+// "Salió a las 7:05 a. m. del parque de Yotoco · volvió a las 10:20 a. m."
+function pintarResumen() {
+    textoFecha.textContent = fechaLarga(salida.fecha);
+    textoNombre.textContent = salida.nombre || 'Salida';
+
+    const partes = [];
+    if (salida.horaSalida) {
+        const desde = salida.nombrePartida ? ` de ${salida.nombrePartida}` : '';
+        partes.push(`Salió a las ${horaBonita(salida.horaSalida)}${desde}`);
+    }
+    if (salida.horaRegreso) {
+        const hasta = salida.nombreDestino ? ` hasta ${salida.nombreDestino}` : '';
+        partes.push(`llegó${hasta} a las ${horaBonita(salida.horaRegreso)}`);
+    }
+    if (salida.partida && !salida.nombrePartida) {
+        partes.push('punto de partida guardado ✓');
+    } else if (!salida.partida && salida.horaSalida) {
+        partes.push('sin punto de partida (márquelo en «Datos de la salida»)');
+    }
+    textoResumen.textContent = partes.join(' · ');
+}
+
+async function cambiarEtapa(etapa) {
+    salida.etapa = etapa;
+    await guardado.guardar('salidas', salida);
+    pintarEtapa();
+}
+
+// Empezar: hora, punto de partida y clima, de un solo toque
+document.querySelector('[data-accion="empezar"]').addEventListener('click', async () => {
+    salida.horaSalida = horaActual();
+    formSalida.elements.horaSalida.value = salida.horaSalida;
+    await cambiarEtapa('caminando');
+    avisar('¡A caminar! Buscando dónde está…');
+
+    const listo = await marcarPunto(bloquePartida, salida, 'partida', 'salidas');
+    pintarResumen();
+    if (listo && navigator.onLine) {
+        llenarClima(false);
+    }
+});
+
+// Terminé: pregunta, marca la llegada y abre el cierre
+document.querySelector('[data-accion="terminar-recorrido"]').addEventListener('click', async () => {
+    const seguro = await confirmar('¿Ya terminó el recorrido? Se marca aquí el punto de llegada.', 'Sí, terminé');
+    if (!seguro) {
+        return;
+    }
+
+    salida.horaRegreso = horaActual();
+    formSalida.elements.horaRegreso.value = salida.horaRegreso;
+    await cambiarEtapa('terminada');
+
+    // El cierre aparece; se lleva la vista hasta allá
+    document.querySelector('[data-cierre]').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    await marcarPunto(bloqueDestino, salida, 'destino', 'salidas');
+    pintarResumen();
+});
+
+document.querySelector('[data-accion="seguir-caminando"]').addEventListener('click', async () => {
+    salida.horaRegreso = '';
+    formSalida.elements.horaRegreso.value = '';
+    await cambiarEtapa('caminando');
+    avisar('Siga caminando: la llegada se marca otra vez al terminar');
+});
+
+document.querySelector('[data-accion="guardar-salir"]').addEventListener('click', async () => {
+    await guardarSalida.ahora();
+    await guardado.guardar('salidas', salida);
+    avisar(`«${salida.nombre || 'Salida'}» guardada ✓`);
+    volver();
 });
 
 
@@ -387,11 +552,12 @@ function pintarClima() {
         const { temperatura, descripcion, hora } = salida.clima;
         textoClima.textContent = `${temperatura} °C · ${descripcion} (a las ${hora})`;
         textoClima.dataset.lleno = '';
-        botonClima.textContent = 'Buscar otra vez';
+        botonClima.hidden = true;
     } else {
-        textoClima.textContent = 'Se llena solo cuando haya señal y un punto marcado.';
+        textoClima.textContent = 'El clima se llena solo cuando haya señal.';
         delete textoClima.dataset.lleno;
         botonClima.textContent = 'Buscar el clima';
+        botonClima.hidden = !salida.partida;
     }
 }
 
@@ -699,6 +865,26 @@ async function abrirHallazgo(id) {
     pintarDibujo();
 }
 
+// "Usar este nombre" de la ficha: llena nombre y científico,
+// y el dato curioso solo si estaba vacío
+iniciarAprender({
+    conClave: (accion) => conClave(accion),
+    alUsar: async (ficha) => {
+        hallazgo.nombre = ficha.nombre;
+        hallazgo.cientifico = ficha.cientifico;
+        if (!hallazgo.dato && ficha.datoCurioso) {
+            hallazgo.dato = ficha.datoCurioso;
+        }
+        CAMPOS_HALLAZGO.forEach((campo) => {
+            formHallazgo.elements[campo].value = hallazgo[campo] || '';
+        });
+        await guardado.guardar('hallazgos', hallazgo);
+        tituloBarra.textContent = hallazgo.nombre;
+        mostrarGuardado('listo');
+        avisar(`Ahora se llama «${hallazgo.nombre}»`);
+    }
+});
+
 const guardarHallazgo = guardarLuego(async () => {
     await guardado.guardar('hallazgos', hallazgo);
     tituloBarra.textContent = hallazgo.nombre || 'Hallazgo';
@@ -716,6 +902,15 @@ formHallazgo.addEventListener('input', (evento) => {
     hallazgo.tipo = formHallazgo.elements.tipo.value;
     hallazgo.esconderUbicacion = formHallazgo.elements.esconderUbicacion.checked;
     guardarHallazgo();
+});
+
+
+// Guardar hallazgo: guarda ya y vuelve a la salida
+document.querySelector('[data-accion="guardar-hallazgo"]').addEventListener('click', async () => {
+    await guardarHallazgo.ahora();
+    await guardado.guardar('hallazgos', hallazgo);
+    avisar(`«${hallazgo.nombre || 'Hallazgo'}» guardado ✓`);
+    volver();
 });
 
 
@@ -757,6 +952,7 @@ bloqueUbicacion.querySelector('[data-accion="marcar-punto"]').addEventListener('
 /* ===== FOTOS DEL HALLAZGO ===== */
 
 async function pintarFotos() {
+    mostrarAprender(hallazgo);
     const fotos = await Promise.all(hallazgo.fotos.map((id) => guardado.leer('fotos', id)));
 
     listaFotos.replaceChildren(...fotos.filter(Boolean).map((foto, posicion) => {
@@ -940,3 +1136,6 @@ document.querySelector('[data-accion="borrar-hallazgo"]').addEventListener('clic
 /* ===== ARRANCAR ===== */
 
 abrirRuta();
+
+// Lo que quedó esperando señal para reconocerse
+procesarFila();

@@ -38,7 +38,11 @@
             <span aria-hidden="true">←</span>
             <span class="solo-lector">Volver</span>
         </button>
-        <p class="barra__titulo" data-barra-titulo>El cuaderno</p>
+        <div class="barra__centro">
+            <p class="barra__titulo" data-barra-titulo>El cuaderno</p>
+            <!-- "Guardando…" / "Guardado ✓": todo se guarda solo al escribir -->
+            <p class="barra__guardado" data-guardado aria-live="polite" hidden></p>
+        </div>
         <p class="senal" data-senal="si">
             <span class="senal__punto" aria-hidden="true"></span>
             <span data-senal-texto>Con señal</span>
@@ -67,6 +71,15 @@
                 </p>
                 <button class="boton boton--secundario" type="button" data-instalar-boton hidden>Instalar</button>
             </div>
+
+            <!-- Repaso: tarjetas con las fotos de lo que ya conozco (js/repaso.js) -->
+            <a class="repaso-entrada" href="#/repaso" data-repaso-entrada hidden>
+                <span class="repaso-entrada__texto">
+                    <span class="repaso-entrada__titulo">Repasar</span>
+                    <span class="repaso-entrada__cuenta" data-repaso-cuenta></span>
+                </span>
+                <span class="repaso-entrada__flecha" aria-hidden="true">→</span>
+            </a>
 
             <h2 class="subtitulo">Mis salidas</h2>
             <ul class="lista" data-lista-salidas></ul>
@@ -97,13 +110,68 @@
 
 
         <!-- ===== UNA SALIDA =====
-             Datos de la caminata, de dónde salí, hasta dónde llegué,
-             el clima, el diario y la lista de lo que me encontré. -->
-        <section class="pantalla" data-pantalla="salida" aria-labelledby="titulo-salida" hidden>
-            <form class="formulario" data-formulario="salida" autocomplete="off">
+             Pensada para usarla caminando, en tres etapas (data-etapa):
+             - antes:      un solo botón grande, "Empezar caminata"
+             - caminando:  lo que me voy encontrando, "Me encontré algo" y "Terminé"
+             - terminada:  el cierre (diario, nombres de los sitios) y publicar
+             Lo que tiene data-solo="…" solo se ve en esas etapas (js/cuaderno.js).
+             Fecha, horas y puntos se llenan solos; si hay que corregirlos,
+             están en "Datos de la salida", al final. -->
+        <section class="pantalla" data-pantalla="salida" data-etapa="antes" aria-labelledby="titulo-salida" hidden>
 
-                <fieldset class="grupo">
-                    <legend class="grupo__titulo" id="titulo-salida">La salida</legend>
+            <!-- Tablero de arriba: cuándo, desde dónde y el clima -->
+            <div class="recorrido">
+                <p class="rotulo rotulo--naturaleza" data-salida-fecha></p>
+                <h1 class="recorrido__titulo" id="titulo-salida" data-salida-nombre>Salida</h1>
+
+                <div data-solo="antes">
+                    <p class="recorrido__texto">
+                        Cuando arranque a caminar, toque <strong>Empezar caminata</strong>:
+                        se guardan solos la hora, el punto de partida y el clima.
+                    </p>
+                </div>
+
+                <div data-solo="caminando terminada">
+                    <p class="recorrido__resumen" data-recorrido-resumen></p>
+                    <p class="clima" data-clima></p>
+                    <button class="boton-texto" type="button" data-accion="buscar-clima" hidden>Buscar el clima</button>
+                </div>
+            </div>
+
+            <div data-solo="caminando terminada">
+                <h2 class="subtitulo">
+                    Lo que me encontré
+                    <span class="subtitulo__cuenta" data-cuenta-hallazgos>0</span>
+                </h2>
+                <ul class="lista lista--hallazgos" data-lista-hallazgos></ul>
+                <p class="lista__vacia" data-hallazgos-vacio>
+                    Nada todavía. Cuando vea algo, toque «Me encontré algo».
+                </p>
+            </div>
+
+            <form class="formulario formulario--salida" data-formulario="salida" autocomplete="off">
+
+                <!-- Cierre: aparece al terminar el recorrido -->
+                <fieldset class="grupo" data-solo="terminada" data-cierre>
+                    <legend class="grupo__titulo">Para cerrar</legend>
+
+                    <label class="campo">
+                        <span class="campo__nombre">¿Cómo le fue?</span>
+                        <textarea class="campo__entrada campo__entrada--largo" name="diario" rows="6" placeholder="Puede dictarlo con el micrófono del teclado."></textarea>
+                    </label>
+                    <label class="campo">
+                        <span class="campo__nombre">¿De dónde salió?</span>
+                        <input class="campo__entrada" type="text" name="nombrePartida" maxlength="80" placeholder="Ej.: el parque de Yotoco">
+                    </label>
+                    <label class="campo">
+                        <span class="campo__nombre">¿Hasta dónde llegó?</span>
+                        <input class="campo__entrada" type="text" name="nombreDestino" maxlength="80" placeholder="Ej.: la loma de la cruz">
+                    </label>
+                </fieldset>
+
+                <!-- Lo que se llena solo, por si hay que corregirlo -->
+                <details class="grupo detalles">
+                    <summary class="detalles__resumen">Datos de la salida</summary>
 
                     <label class="campo">
                         <span class="campo__nombre">Nombre</span>
@@ -124,74 +192,39 @@
                             <input class="campo__entrada" type="time" name="horaRegreso">
                         </label>
                     </div>
-                </fieldset>
 
-                <!-- Punto de partida: el GPS lo marca al tocar el botón -->
-                <fieldset class="grupo" data-lugar="partida">
-                    <legend class="grupo__titulo">Punto de partida</legend>
-
-                    <div class="punto">
-                        <p class="punto__estado" data-punto-texto>Todavía sin marcar</p>
-                        <a class="punto__mapa" data-punto-mapa target="_blank" rel="noopener" hidden>Ver en el mapa</a>
+                    <div class="detalles__punto" data-lugar="partida">
+                        <p class="campo__nombre">Punto de partida</p>
+                        <div class="punto">
+                            <p class="punto__estado" data-punto-texto>Todavía sin marcar</p>
+                            <a class="punto__mapa" data-punto-mapa target="_blank" rel="noopener" hidden>Ver en el mapa</a>
+                        </div>
+                        <button class="boton-texto" type="button" data-accion="marcar-punto">Marcar aquí otra vez</button>
                     </div>
-                    <button class="boton boton--principal boton--ancho" type="button" data-accion="marcar-punto">Estoy aquí: empiezo</button>
-
-                    <label class="campo">
-                        <span class="campo__nombre">Cómo se llama el sitio</span>
-                        <input class="campo__entrada" type="text" name="nombrePartida" maxlength="80" placeholder="Ej.: el parque de Yotoco">
-                    </label>
 
                     <label class="interruptor">
                         <input class="interruptor__caja" type="checkbox" name="esconderPartida">
                         <span class="interruptor__texto">
-                            Esconder el punto exacto
+                            Esconder el punto exacto de partida
                             <small>En el blog sale redondeado a unos 200 m, para no mostrar dónde vivo.</small>
                         </span>
                     </label>
-                </fieldset>
 
-                <fieldset class="grupo" data-lugar="destino">
-                    <legend class="grupo__titulo">Punto de llegada</legend>
-
-                    <div class="punto">
-                        <p class="punto__estado" data-punto-texto>Todavía sin marcar</p>
-                        <a class="punto__mapa" data-punto-mapa target="_blank" rel="noopener" hidden>Ver en el mapa</a>
+                    <div class="detalles__punto" data-lugar="destino">
+                        <p class="campo__nombre">Punto de llegada</p>
+                        <div class="punto">
+                            <p class="punto__estado" data-punto-texto>Todavía sin marcar</p>
+                            <a class="punto__mapa" data-punto-mapa target="_blank" rel="noopener" hidden>Ver en el mapa</a>
+                        </div>
+                        <button class="boton-texto" type="button" data-accion="marcar-punto">Marcar aquí otra vez</button>
                     </div>
-                    <button class="boton boton--secundario boton--ancho" type="button" data-accion="marcar-punto">Llegué aquí</button>
 
-                    <label class="campo">
-                        <span class="campo__nombre">Cómo se llama el sitio</span>
-                        <input class="campo__entrada" type="text" name="nombreDestino" maxlength="80" placeholder="Ej.: la loma de la cruz">
-                    </label>
-                </fieldset>
-
-                <!-- Clima: se busca solo cuando hay señal y un punto marcado -->
-                <fieldset class="grupo">
-                    <legend class="grupo__titulo">El clima</legend>
-                    <p class="clima" data-clima>Se llena solo cuando haya señal y un punto marcado.</p>
-                    <button class="boton-texto" type="button" data-accion="buscar-clima">Buscar el clima</button>
-                </fieldset>
-
-                <fieldset class="grupo">
-                    <legend class="grupo__titulo">Diario</legend>
-                    <label class="campo">
-                        <span class="campo__nombre">Cómo me fue</span>
-                        <textarea class="campo__entrada campo__entrada--largo" name="diario" rows="6" placeholder="Puede dictarlo con el micrófono del teclado."></textarea>
-                    </label>
-                </fieldset>
+                    <button class="boton-texto" type="button" data-accion="seguir-caminando" data-solo="terminada">Me equivoqué: seguir caminando</button>
+                </details>
             </form>
 
-            <h2 class="subtitulo">
-                Lo que me encontré
-                <span class="subtitulo__cuenta" data-cuenta-hallazgos>0</span>
-            </h2>
-            <ul class="lista lista--hallazgos" data-lista-hallazgos></ul>
-            <p class="lista__vacia" data-hallazgos-vacio>
-                Nada todavía. Cuando vea algo, toque «Me encontré algo».
-            </p>
-
             <!-- Publicar: manda la salida al blog (js/publicar.js) -->
-            <section class="grupo publicacion" aria-labelledby="titulo-publicacion">
+            <section class="grupo publicacion" data-solo="terminada" aria-labelledby="titulo-publicacion">
                 <h2 class="grupo__titulo" id="titulo-publicacion">En el blog</h2>
                 <p class="publicacion__estado" data-publicacion-estado>Sin publicar</p>
                 <p class="publicacion__progreso" data-publicacion-progreso aria-live="polite"></p>
@@ -201,8 +234,16 @@
 
             <button class="boton-borrar" type="button" data-accion="borrar-salida">Borrar esta salida</button>
 
-            <div class="pie-fijo">
+            <!-- Botones de abajo, al alcance del pulgar, según la etapa -->
+            <div class="pie-fijo" data-solo="antes">
+                <button class="boton boton--principal" type="button" data-accion="empezar">Empezar caminata</button>
+            </div>
+            <div class="pie-fijo pie-fijo--doble" data-solo="caminando">
+                <button class="boton boton--secundario" type="button" data-accion="terminar-recorrido" aria-label="Terminé el recorrido">Terminé</button>
                 <button class="boton boton--principal" type="button" data-accion="nuevo-hallazgo">Me encontré algo</button>
+            </div>
+            <div class="pie-fijo" data-solo="terminada">
+                <button class="boton boton--secundario" type="button" data-accion="guardar-salir">Guardar y salir</button>
             </div>
         </section>
 
@@ -269,6 +310,23 @@
                     <ul class="fotos" data-lista-fotos></ul>
                 </fieldset>
 
+                <!-- ¿Qué es? Adivinar primero y después reconocer con la foto
+                     (js/aprender.js). Sin señal queda en fila. -->
+                <fieldset class="grupo aprender" data-aprender>
+                    <legend class="grupo__titulo">Aprender</legend>
+
+                    <label class="campo">
+                        <span class="campo__nombre">¿Qué cree que es? <small>(adivine antes de ver)</small></span>
+                        <input class="campo__entrada" type="text" maxlength="80" placeholder="Ej.: un guayacán" data-aprender-adivinanza>
+                    </label>
+
+                    <button class="boton boton--principal boton--ancho" type="button" data-accion="reconocer">Reconocer con la foto</button>
+                    <p class="aprender__estado" data-aprender-estado aria-live="polite"></p>
+                    <button class="boton boton--secundario boton--ancho" type="button" data-accion="ver-ficha" hidden>Ya está lista: ver qué es</button>
+
+                    <article class="ficha" data-ficha hidden></article>
+                </fieldset>
+
                 <fieldset class="grupo" data-lugar="hallazgo">
                     <legend class="grupo__titulo">El sitio exacto</legend>
 
@@ -313,6 +371,41 @@
             </form>
 
             <button class="boton-borrar" type="button" data-accion="borrar-hallazgo">Borrar este hallazgo</button>
+
+            <div class="pie-fijo">
+                <button class="boton boton--principal" type="button" data-accion="guardar-hallazgo">Guardar hallazgo</button>
+            </div>
+        </section>
+
+
+        <!-- ===== REPASO =====
+             Sale una foto de algo que ya encontré; trato de acordarme
+             del nombre y después miro. Lo que ya sé sale menos. -->
+        <section class="pantalla" data-pantalla="repaso" aria-labelledby="titulo-repaso" hidden>
+            <p class="rotulo rotulo--naturaleza" data-repaso-progreso></p>
+            <h1 class="titulo-seccion" id="titulo-repaso">¿Qué es?</h1>
+
+            <figure class="tarjeta-repaso" data-repaso-tarjeta>
+                <img class="tarjeta-repaso__foto" alt="Foto para adivinar" data-repaso-foto>
+                <figcaption class="tarjeta-repaso__respuesta" data-repaso-respuesta hidden>
+                    <span class="tarjeta-repaso__nombre" data-repaso-nombre></span>
+                    <span class="tarjeta-repaso__cientifico" data-repaso-cientifico></span>
+                    <span class="tarjeta-repaso__pista" data-repaso-pista></span>
+                </figcaption>
+            </figure>
+
+            <p class="lista__vacia" data-repaso-vacio hidden>
+                Todavía no hay nada para repasar. Cuando un hallazgo tenga foto
+                y nombre, aparece aquí.
+            </p>
+
+            <div class="pie-fijo" data-repaso-ver>
+                <button class="boton boton--principal" type="button" data-accion="repaso-ver">Ver qué es</button>
+            </div>
+            <div class="pie-fijo pie-fijo--doble" data-repaso-calificar hidden>
+                <button class="boton boton--secundario" type="button" data-accion="repaso-no">Todavía no</button>
+                <button class="boton boton--principal" type="button" data-accion="repaso-si">Me la sabía</button>
+            </div>
         </section>
 
 
@@ -351,26 +444,25 @@
                         </label>
                     </div>
 
-                    <!-- Grosor a la izquierda; los colores los pone js/dibujo.js
-                         (salen de la paleta del blog) y se corren con el dedo -->
-                    <div class="editor__fila editor__fila--sin-salto">
-                        <div class="editor__grosores" role="radiogroup" aria-label="Grosor">
-                            <label class="grosor">
-                                <input class="solo-lector" type="radio" name="grosor" value="2">
-                                <span class="grosor__punto grosor__punto--fino"><span class="solo-lector">Fino</span></span>
-                            </label>
-                            <label class="grosor">
-                                <input class="solo-lector" type="radio" name="grosor" value="4.5" checked>
-                                <span class="grosor__punto grosor__punto--medio"><span class="solo-lector">Medio</span></span>
-                            </label>
-                            <label class="grosor">
-                                <input class="solo-lector" type="radio" name="grosor" value="8">
-                                <span class="grosor__punto grosor__punto--grueso"><span class="solo-lector">Grueso</span></span>
-                            </label>
-                        </div>
-                        <span class="editor__separador" aria-hidden="true"></span>
-                        <div class="editor__colores" role="radiogroup" aria-label="Color" data-editor-colores></div>
+                    <div class="editor__fila" role="radiogroup" aria-label="Grosor">
+                        <label class="grosor">
+                            <input class="solo-lector" type="radio" name="grosor" value="2">
+                            <span class="grosor__punto grosor__punto--fino"><span class="solo-lector">Fino</span></span>
+                        </label>
+                        <label class="grosor">
+                            <input class="solo-lector" type="radio" name="grosor" value="4.5" checked>
+                            <span class="grosor__punto grosor__punto--medio"><span class="solo-lector">Medio</span></span>
+                        </label>
+                        <label class="grosor">
+                            <input class="solo-lector" type="radio" name="grosor" value="8">
+                            <span class="grosor__punto grosor__punto--grueso"><span class="solo-lector">Grueso</span></span>
+                        </label>
                     </div>
+
+                    <!-- Los colores los pone js/dibujo.js (salen de la paleta del blog).
+                         Son botones en dos filas, sin correr de lado: en el iPhone
+                         el toque dentro de una fila que se corre se confundía con arrastrar. -->
+                    <div class="editor__colores" aria-label="Color" data-editor-colores></div>
 
                     <div class="editor__fila">
                         <label class="interruptor interruptor--corto">

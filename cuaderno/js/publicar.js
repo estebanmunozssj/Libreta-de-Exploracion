@@ -77,6 +77,28 @@ export async function probarClave(clave) {
     await llamar('/probar-clave', {}, clave);
 }
 
+// Blob → texto base64 (sin el "data:…;base64," del principio)
+function base64De(blob) {
+    return new Promise((resolver, fallar) => {
+        const lector = new FileReader();
+        lector.onload = () => resolver(String(lector.result).split(',')[1]);
+        lector.onerror = () => fallar(lector.error);
+        lector.readAsDataURL(blob);
+    });
+}
+
+// Manda la foto al servidor y devuelve { ficha, fuente } (js/aprender.js)
+export async function reconocer({ foto, tipo, adivinanza, nota, fecha }, clave) {
+    return llamar('/reconocer', {
+        tipo,
+        adivinanza,
+        nota,
+        fecha,
+        formato: foto.type,
+        foto: await base64De(foto)
+    }, clave);
+}
+
 
 /* ===== HUELLAS =====
    GitHub nombra cada archivo por una huella SHA-1 de "blob TAMAÑO\0"

@@ -53,3 +53,42 @@ npx wrangler secret put CLAVE
 4. La primera vez que toque "Estoy aquí" o "Tomar foto", acepte los permisos de ubicación y cámara.
 5. Para probar que funciona sin señal: ábralo una vez con internet, ponga modo avión y ábralo otra vez.
 6. La primera vez que publique le pide la clave del paso 4.
+
+## 6. Llaves para reconocer plantas y animales
+El botón **Reconocer con la foto** usa dos servicios. Con uno solo también funciona,
+pero con los dos sale mejor:
+
+- **Pl@ntNet** (gratis, hasta 500 fotos al día): solo plantas, y es muy bueno.
+- **Claude** (se paga por uso, más o menos 4 centavos de dólar por foto): plantas,
+  animales y cosas; es el que escribe la ficha para aprender.
+
+### Pl@ntNet
+1. Entre a **my.plantnet.org** y cree una cuenta.
+2. En su cuenta, busque **API key** y cópiela.
+
+### Claude
+1. Entre a **console.anthropic.com** y cree una cuenta (es aparte de claude.ai).
+2. En **Billing** cargue saldo (lo mínimo alcanza para cientos de fotos).
+3. En **Limits** ponga un tope mensual bajo (por ejemplo 5 dólares). Así nunca se pasa.
+4. En **API Keys** → **Create Key**, póngale de nombre `cuaderno` y cópiela.
+   Solo se ve una vez.
+
+### Guardarlas en el servidor
+En la Terminal, uno por uno (pegue cada llave cuando la pida; no se ve mientras pega):
+```bash
+cd ~/Desktop/Proyectos/"Libreta de Exploracion"/servidor
+```
+```bash
+npm install
+```
+```bash
+npx wrangler secret put PLANTNET_KEY
+```
+```bash
+npx wrangler secret put ANTHROPIC_API_KEY
+```
+```bash
+npx wrangler deploy
+```
+
+No pegue nunca estas llaves en un chat, un correo ni en el código: solo en la Terminal.

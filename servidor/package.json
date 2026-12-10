@@ -1,0 +1,12 @@
+{
+  "name": "libreta-cuaderno-servidor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "probar": "node probar-local.mjs",
+    "publicar": "wrangler deploy"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0"
+  }
+}

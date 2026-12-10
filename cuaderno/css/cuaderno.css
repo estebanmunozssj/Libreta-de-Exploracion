@@ -83,8 +83,24 @@ html {
     cursor: pointer;
 }
 
-.barra__titulo {
+/* Título y, debajo, si ya se guardó */
+.barra__centro {
     flex: 1;
+    min-width: 0;
+}
+
+.barra__guardado {
+    margin-top: 0.125rem;
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+.barra__guardado[data-estado="listo"] {
+    color: var(--lima);
+}
+
+.barra__titulo {
     overflow: hidden;
     font-family: var(--letra-titulo);
     font-size: 1.5rem;
@@ -174,6 +190,24 @@ html {
     min-height: 3.5rem;
     font-size: 1.0625rem;
     pointer-events: auto;
+}
+
+/* Dos botones lado a lado; el principal (derecha) es más ancho */
+.pie-fijo--doble {
+    gap: var(--esp-3);
+}
+
+.pie-fijo--doble .boton {
+    padding: 0 var(--esp-3);
+    white-space: nowrap;
+}
+
+.pie-fijo--doble .boton--secundario {
+    flex: 1 1 40%;
+}
+
+.pie-fijo--doble .boton--principal {
+    flex: 1 1 60%;
 }
 
 
@@ -385,6 +419,16 @@ textarea.campo__entrada {
 }
 
 /* Fecha y horas lado a lado */
+/* En el iPhone la fecha y la hora traen un ancho propio que se salía
+   de la tarjeta; sin la apariencia nativa obedecen al ancho de la columna */
+.campo__entrada[type="date"],
+.campo__entrada[type="time"] {
+    display: block;
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: left;
+}
+
 .campos-juntos {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
@@ -495,6 +539,278 @@ textarea.campo__entrada {
     color: var(--texto);
     font-size: 1.125rem;
     font-weight: 600;
+}
+
+
+/* ===== LA CAMINATA =====
+   Tablero de arriba en la pantalla de la salida y la parte
+   plegable "Datos de la salida". */
+
+.recorrido {
+    display: grid;
+    gap: var(--esp-2);
+}
+
+.recorrido__titulo {
+    font-family: var(--letra-titulo);
+    font-size: 2.5rem;
+    font-weight: 900;
+    line-height: 0.95;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.recorrido__texto {
+    margin-top: var(--esp-2);
+    color: var(--texto-suave);
+}
+
+.recorrido__texto strong {
+    color: var(--texto);
+}
+
+.recorrido__resumen {
+    color: var(--texto);
+}
+
+/* Al terminar, el formulario (cierre y datos) va antes de publicar */
+.formulario--salida {
+    margin-top: var(--esp-6);
+}
+
+.detalles__resumen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.75rem;
+    color: var(--texto-suave);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+.detalles__resumen::-webkit-details-marker {
+    display: none;
+}
+
+.detalles__resumen::after {
+    content: "+";
+    color: var(--lima);
+    font-family: var(--letra-juego);
+    font-size: 0.75rem;
+}
+
+.detalles[open] .detalles__resumen::after {
+    content: "−";
+}
+
+/* Cerrado, el grupo es solo la línea del título */
+.detalles {
+    display: block;
+    padding-block: var(--esp-1);
+}
+
+.detalles[open] {
+    display: grid;
+    padding-block: var(--esp-1) var(--esp-4);
+}
+
+.detalles__punto {
+    display: grid;
+    gap: var(--esp-2);
+    justify-items: start;
+}
+
+
+/* ===== ¿QUÉ ES? =====
+   Adivinar, reconocer y la ficha para aprender (js/aprender.js). */
+
+.aprender__estado {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+}
+
+.ficha {
+    display: grid;
+    gap: var(--esp-4);
+    padding: var(--esp-4);
+    border: 2px solid var(--lima);
+    border-radius: var(--radio);
+    background-color: var(--fondo);
+    scroll-margin-top: calc(var(--alto-encabezado) + var(--esp-3));
+}
+
+.ficha__cabeza {
+    display: grid;
+    gap: var(--esp-1);
+}
+
+.ficha__nombre {
+    font-family: var(--letra-titulo);
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 0.95;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.ficha__cientifico {
+    font-style: italic;
+}
+
+.ficha__familia,
+.ficha__fuente {
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+}
+
+.ficha__sellos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    margin-top: var(--esp-2);
+}
+
+.ficha__sello {
+    padding: var(--esp-1) var(--esp-2);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ficha__sello[data-seguridad="alta"],
+.ficha__sello[data-origen="nativa"] {
+    border-color: var(--lima);
+    color: var(--lima);
+}
+
+.ficha__sello[data-seguridad="media"] {
+    border-color: var(--oro);
+    color: var(--oro);
+}
+
+.ficha__sello[data-seguridad="baja"],
+.ficha__sello[data-origen="introducida"] {
+    border-color: var(--cereza-texto);
+    color: var(--cereza-texto);
+}
+
+/* Lo que dijo de mi adivinanza, resaltado */
+.ficha__adivinanza {
+    padding: var(--esp-3);
+    border-left: 3px solid var(--lima);
+    background-color: rgb(180 255 0 / 0.08);
+}
+
+.ficha__cuidado {
+    padding: var(--esp-3);
+    border-left: 3px solid var(--cereza);
+    background-color: rgb(224 16 58 / 0.12);
+}
+
+.ficha__apartado {
+    display: grid;
+    gap: var(--esp-1);
+}
+
+.ficha__subtitulo {
+    color: var(--lima);
+    font-family: var(--letra-juego);
+    font-size: 0.5625rem;
+    line-height: 1.8;
+    text-transform: uppercase;
+}
+
+.ficha__pistas {
+    display: grid;
+    gap: var(--esp-2);
+    padding-left: 1.1rem;
+}
+
+
+/* ===== REPASO =====
+   Entrada en el inicio y la tarjeta de estudio (js/repaso.js). */
+
+.repaso-entrada {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-3);
+    margin-top: var(--esp-5);
+    padding: var(--esp-4);
+    border: 2px solid var(--lima);
+    border-radius: var(--radio);
+    background-color: var(--tarjeta);
+    box-shadow: 0.1875rem 0.1875rem 0 var(--lima);
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.repaso-entrada:active {
+    transform: translate(0.1875rem, 0.1875rem);
+    box-shadow: none;
+}
+
+.repaso-entrada__texto {
+    display: grid;
+    gap: var(--esp-1);
+}
+
+.repaso-entrada__titulo {
+    font-family: var(--letra-titulo);
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.repaso-entrada__cuenta {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+}
+
+.repaso-entrada__flecha {
+    color: var(--lima);
+    font-size: 1.25rem;
+}
+
+.tarjeta-repaso {
+    display: grid;
+    gap: var(--esp-3);
+    margin: var(--esp-5) 0 0;
+}
+
+.tarjeta-repaso__foto {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 50vh;
+    border: 2px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--tarjeta);
+    object-fit: cover;
+}
+
+.tarjeta-repaso__respuesta {
+    display: grid;
+    gap: var(--esp-1);
+}
+
+.tarjeta-repaso__nombre {
+    font-family: var(--letra-titulo);
+    font-size: 2.25rem;
+    font-weight: 900;
+    line-height: 0.95;
+    text-transform: uppercase;
+}
+
+.tarjeta-repaso__cientifico {
+    font-style: italic;
+}
+
+.tarjeta-repaso__pista {
+    margin-top: var(--esp-2);
+    color: var(--texto-suave);
 }
 
 
@@ -860,23 +1176,6 @@ textarea.campo__entrada {
     gap: var(--esp-2);
 }
 
-/* Grosor y colores van en una sola fila que no se parte */
-.editor__fila--sin-salto {
-    flex-wrap: nowrap;
-}
-
-.editor__grosores {
-    display: flex;
-    flex-shrink: 0;
-}
-
-.editor__separador {
-    width: 1px;
-    height: 1.75rem;
-    margin: 0 var(--esp-1);
-    background-color: var(--linea-fuerte);
-}
-
 /* Lápiz, Relleno, Borrar */
 .ficha-opcion span {
     display: grid;
@@ -930,36 +1229,34 @@ textarea.campo__entrada {
     height: 0.875rem;
 }
 
-/* Colores: círculos; el escogido lleva aro blanco */
+/* Colores: dos filas de círculos; el escogido lleva aro blanco */
 .editor__colores {
-    display: flex;
-    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(6, 2.5rem);
+    justify-content: space-between;
     gap: var(--esp-2);
-    min-width: 0;
-    overflow-x: auto;
-    padding: var(--esp-1);
-    scrollbar-width: none;
 }
 
 .color {
-    flex-shrink: 0;
-    cursor: pointer;
-}
-
-.color__muestra {
-    display: block;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
     border: 2px solid var(--linea-fuerte);
     border-radius: 50%;
+    cursor: pointer;
+    touch-action: manipulation;
 }
 
-.color input:checked + .color__muestra {
+.color[aria-pressed="true"] {
     border-color: var(--fondo);
-    box-shadow: 0 0 0 2px var(--texto);
+    box-shadow: 0 0 0 3px var(--texto);
 }
 
-.color input:focus-visible + .color__muestra,
+.color:focus-visible {
+    outline: 2px solid var(--lima);
+    outline-offset: 4px;
+}
+
 .grosor input:focus-visible + .grosor__punto,
 .ficha-opcion input:focus-visible + span {
     outline: 2px solid var(--lima);

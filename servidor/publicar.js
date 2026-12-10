@@ -25,10 +25,14 @@
    Otras direcciones:
    POST /probar-clave   ¿la clave está bien?
    POST /despublicar    quita una salida del blog
+   POST /reconocer      dice qué es lo de la foto (reconocer.js)
 
    Lo que necesita en Cloudflare (ver INSTALAR.md):
    - vars:    DUENO, REPO, RAMA, ORIGENES (wrangler.toml)
-   - secrets: GITHUB_TOKEN, CLAVE */
+   - secrets: GITHUB_TOKEN, CLAVE
+              ANTHROPIC_API_KEY, PLANTNET_KEY (para reconocer) */
+
+import { reconocer } from './reconocer.js';
 
 
 /* ===== LÍMITES =====
@@ -86,6 +90,9 @@ export default {
             if (ruta === '/publicar') {
                 const resultado = await publicar(datos.salida, entorno);
                 return responder({ ok: true, ...resultado }, 200, cabeceras);
+            }
+            if (ruta === '/reconocer') {
+                return responder({ ok: true, ...(await reconocer(datos, entorno)) }, 200, cabeceras);
             }
             if (ruta === '/despublicar') {
                 const resultado = await despublicar(datos.id, entorno);
