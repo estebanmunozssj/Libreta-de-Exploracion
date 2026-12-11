@@ -4,31 +4,37 @@
    con su clave, y este servidor la guarda en el repositorio del blog
    en un solo commit. GitHub Pages publica el cambio en ~1 minuto.
 
-   Qué escribe en el repositorio:
-   datos/indice.json                  lista de salidas publicadas
-   datos/salidas/ID.json              una salida con sus hallazgos
-   img/salidas/ID/HALLAZGO-1.webp     fotos (y su -mini)
-   img/salidas/ID/HALLAZGO.svg        dibujos
+   Dónde queda cada cosa:
+   GitHub (lo liviano, con historial):
+     datos/indice.json              lista de salidas publicadas
+     datos/salidas/ID.json          una salida con sus hallazgos
+     img/salidas/ID/HALLAZGO.svg    dibujos (pocos KB)
+   Cloudflare R2 (las fotos, sin historial: borrar libera espacio):
+     salidas/ID/HUELLA.webp         cada foto y su miniatura
+   El blog ve las fotos en GET /f/ID/HUELLA.webp (este mismo servidor).
 
-   Las rutas las arma este servidor a partir de los números (id),
-   nunca las manda el celular: así nadie puede escribir en otro lado.
+   Las rutas las arma este servidor a partir de los números (id) y de
+   la huella de cada foto, nunca las manda el celular: así nadie puede
+   escribir en otro lado.
 
-   Cloudflare gratis deja hacer 50 llamadas a GitHub por pedido.
-   Por eso las fotos van aparte y en tandas:
+   Publicar va en tres pasos:
    1. POST /revisar      el celular manda la huella (sha) de cada foto
-                         y el servidor dice cuáles no están todavía
+                         y el servidor dice cuáles no están en R2
    2. POST /subir        sube las que faltan, de a 20
-   3. POST /publicar     un solo commit con el JSON, los dibujos y las
-                         fotos (que ya están en GitHub, se nombran por su huella)
+   3. POST /publicar     un solo commit con el JSON y los dibujos;
+                         borra de R2 las fotos que ya no van
    Una foto que ya se subió antes no se vuelve a subir.
 
    Otras direcciones:
+   GET  /f/ID/HUELLA.ext una foto (para el blog y el cuaderno)
    POST /probar-clave   ¿la clave está bien?
-   POST /despublicar    quita una salida del blog
+   POST /despublicar    quita una salida del blog (y sus fotos de R2)
    POST /reconocer      dice qué es lo de la foto (reconocer.js)
 
    Lo que necesita en Cloudflare (ver INSTALAR.md):
    - vars:    DUENO, REPO, RAMA, ORIGENES (wrangler.toml)
+              FOTOS_URL (opcional: otra dirección para las fotos)
+   - r2:      FOTOS, el espacio "libreta-fotos" (wrangler.toml)
    - secrets: GITHUB_TOKEN, CLAVE
               ANTHROPIC_API_KEY, PLANTNET_KEY (para reconocer) */
 
@@ -46,6 +52,8 @@ const MAX_POR_TANDA = 20;
 const SHA_VALIDO = /^[0-9a-f]{40}$/;
 const ID_VALIDO = /^[a-z0-9]{6,24}$/;
 const TIPOS = ['planta', 'animal', 'lugar', 'curiosa'];
+const RUTA_FOTO = /^\/f\/([a-z0-9]{6,24})\/([0-9a-f]{40})\.(webp|jpg)$/;
+const FORMATOS = { webp: 'image/webp', jpg: 'image/jpeg' };
 
 
 /* ===== ENTRADA ===== */
@@ -58,7 +66,13 @@ export default {
             return new Response(null, { status: 204, headers: cabeceras });
         }
 
-        const ruta = new URL(pedido.url).pathname;
+        const direccion = new URL(pedido.url);
+        const ruta = direccion.pathname;
+
+        // Las fotos se ven sin clave (cualquiera que lea el blog)
+        if (pedido.method === 'GET' || pedido.method === 'HEAD') {
+            return servirFoto(ruta, pedido, entorno);
+        }
 
         if (pedido.method !== 'POST') {
             return responder({ error: 'Solo POST' }, 405, cabeceras);
@@ -82,13 +96,13 @@ export default {
                 return responder({ ok: true }, 200, cabeceras);
             }
             if (ruta === '/revisar') {
-                return responder({ ok: true, ...(await revisar(datos.shas, entorno)) }, 200, cabeceras);
+                return responder({ ok: true, ...(await revisar(datos.id, datos.shas, entorno)) }, 200, cabeceras);
             }
             if (ruta === '/subir') {
-                return responder({ ok: true, ...(await subir(datos.archivos, entorno)) }, 200, cabeceras);
+                return responder({ ok: true, ...(await subir(datos.id, datos.archivos, entorno)) }, 200, cabeceras);
             }
             if (ruta === '/publicar') {
-                const resultado = await publicar(datos.salida, entorno);
+                const resultado = await publicar(datos.salida, entorno, entorno.FOTOS_URL || direccion.origin);
                 return responder({ ok: true, ...resultado }, 200, cabeceras);
             }
             if (ruta === '/reconocer') {
@@ -123,7 +137,7 @@ function cabecerasCors(pedido, entorno) {
 
     return {
         'Access-Control-Allow-Origin': permitidos.includes(origen) ? origen : permitidos[0] || '',
-        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type',
         'Access-Control-Max-Age': '86400',
         Vary: 'Origin'
@@ -192,10 +206,12 @@ function svgSeguro(svg) {
 
 /* ===== ARMAR LO QUE SE GUARDA =====
    Revisa todo lo que mandó el celular y arma:
-   - el JSON público de la salida
-   - la lista de archivos (fotos y dibujos) */
+   - el JSON público de la salida (con la dirección de cada foto)
+   - la lista de dibujos que van a GitHub
+   - las huellas de las fotos que usa (las demás se borran de R2)
+   enR2: huella → nombre en R2, de las fotos que ya se subieron. */
 
-function armarSalida(salida) {
+function armarSalida(salida, enR2, baseFotos) {
     if (!salida || !ID_VALIDO.test(salida.id)) {
         throw falla('La salida no tiene un número válido');
     }
@@ -206,6 +222,20 @@ function armarSalida(salida) {
 
     const carpeta = `img/salidas/${salida.id}`;
     const archivos = [];
+    const usadas = new Set();
+
+    // Dirección pública de una foto subida; si no está en R2, no se publica
+    const direccionFoto = (sha) => {
+        if (!SHA_VALIDO.test(sha || '')) {
+            throw falla('Falta la huella de una foto');
+        }
+        const nombre = enR2.get(sha);
+        if (!nombre) {
+            throw falla('Falta subir una foto. Intente publicar otra vez.', 409);
+        }
+        usadas.add(sha);
+        return `${baseFotos}/f/${nombre.slice('salidas/'.length)}`;
+    };
 
     const publicos = hallazgos.map((hallazgo) => {
         if (!ID_VALIDO.test(hallazgo.id)) {
@@ -213,22 +243,13 @@ function armarSalida(salida) {
         }
         const fotos = Array.isArray(hallazgo.fotos) ? hallazgo.fotos.slice(0, MAX_FOTOS) : [];
 
-        // Cada foto llega con su huella (ya subida con /subir)
-        const fotosPublicas = fotos.map((foto, posicion) => {
-            const extension = foto.tipo === 'jpg' ? 'jpg' : 'webp';
-            if (!SHA_VALIDO.test(foto.sha || '') || !SHA_VALIDO.test(foto.shaMiniatura || '')) {
-                throw falla('Falta la huella de una foto');
-            }
-            const nombre = `${carpeta}/${hallazgo.id}-${posicion + 1}`;
-            archivos.push({ ruta: `${nombre}.${extension}`, sha: foto.sha });
-            archivos.push({ ruta: `${nombre}-mini.${extension}`, sha: foto.shaMiniatura });
-            return {
-                foto: `${nombre}.${extension}`,
-                miniatura: `${nombre}-mini.${extension}`,
-                ancho: numero(foto.ancho),
-                alto: numero(foto.alto)
-            };
-        });
+        // Cada foto llega con su huella (ya subida a R2 con /subir)
+        const fotosPublicas = fotos.map((foto) => ({
+            foto: direccionFoto(foto.sha),
+            miniatura: direccionFoto(foto.shaMiniatura),
+            ancho: numero(foto.ancho),
+            alto: numero(foto.alto)
+        }));
 
         let dibujo = null;
         if (hallazgo.dibujo) {
@@ -275,7 +296,7 @@ function armarSalida(salida) {
         publicada: new Date().toISOString()
     };
 
-    return { publica, archivos, carpeta };
+    return { publica, archivos, carpeta, usadas };
 }
 
 
@@ -353,36 +374,132 @@ function borrarSobrantes(repo, carpeta, quedan) {
 }
 
 
-/* ===== 1. REVISAR =====
-   De las huellas que manda el celular, ¿cuáles no están en el repositorio? */
+/* ===== R2: LAS FOTOS =====
+   Cada foto se llama por su huella: si llega dos veces, es el mismo
+   archivo. Van en una carpeta por salida para poder borrarlas juntas. */
 
-async function revisar(shas, entorno) {
-    if (!Array.isArray(shas) || shas.some((sha) => !SHA_VALIDO.test(sha))) {
+function carpetaR2(id) {
+    if (!ID_VALIDO.test(id || '')) {
+        throw falla('Número de salida no válido');
+    }
+    return `salidas/${id}/`;
+}
+
+// Huella → nombre completo, de todo lo que hay en la carpeta de la salida
+async function fotosEnR2(entorno, id) {
+    const prefijo = carpetaR2(id);
+    const hay = new Map();
+    let cursor;
+    do {
+        const pagina = await entorno.FOTOS.list({ prefix: prefijo, cursor });
+        pagina.objects.forEach((objeto) => {
+            hay.set(objeto.key.slice(prefijo.length).split('.')[0], objeto.key);
+        });
+        cursor = pagina.truncated ? pagina.cursor : undefined;
+    } while (cursor);
+    return hay;
+}
+
+async function borrarDeR2(entorno, nombres) {
+    for (let i = 0; i < nombres.length; i += 1000) {
+        await entorno.FOTOS.delete(nombres.slice(i, i + 1000));
+    }
+}
+
+// La misma huella que calcula el celular (SHA-1 al estilo de git)
+async function huellaGit(bytes) {
+    const cabeza = new TextEncoder().encode(`blob ${bytes.length}\0`);
+    const todo = new Uint8Array(cabeza.length + bytes.length);
+    todo.set(cabeza);
+    todo.set(bytes, cabeza.length);
+    const resumen = await crypto.subtle.digest('SHA-1', todo);
+    return Array.from(new Uint8Array(resumen), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+// Solo entran fotos de verdad: se mira cómo empieza el archivo
+function formatoDe(bytes) {
+    const letras = (desde, hasta) => String.fromCharCode(...bytes.slice(desde, hasta));
+    if (letras(0, 4) === 'RIFF' && letras(8, 12) === 'WEBP') {
+        return 'webp';
+    }
+    if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+        return 'jpg';
+    }
+    return null;
+}
+
+async function servirFoto(ruta, pedido, entorno) {
+    const partes = RUTA_FOTO.exec(ruta);
+    if (!partes) {
+        return new Response('No existe', { status: 404 });
+    }
+    const [, id, sha, extension] = partes;
+
+    // El nombre es la huella: si el navegador ya la tiene, es la misma
+    if (pedido.headers.get('If-None-Match') === `"${sha}"`) {
+        return new Response(null, { status: 304, headers: { ETag: `"${sha}"` } });
+    }
+
+    const objeto = await entorno.FOTOS.get(`salidas/${id}/${sha}.${extension}`);
+    if (!objeto) {
+        return new Response('No existe', { status: 404 });
+    }
+    return new Response(pedido.method === 'HEAD' ? null : objeto.body, {
+        headers: {
+            'Content-Type': FORMATOS[extension],
+            'Content-Length': String(objeto.size),
+            // Nunca cambia (si cambia la foto, cambia la huella): un año en caché
+            'Cache-Control': 'public, max-age=31536000, immutable',
+            ETag: `"${sha}"`,
+            'Access-Control-Allow-Origin': '*'
+        }
+    });
+}
+
+
+/* ===== 1. REVISAR =====
+   De las huellas que manda el celular, ¿cuáles no están en R2? */
+
+async function revisar(id, shas, entorno) {
+    if (!Array.isArray(shas) || shas.length > MAX_HALLAZGOS * MAX_FOTOS * 2
+        || shas.some((sha) => !SHA_VALIDO.test(sha))) {
         throw falla('Huellas no válidas');
     }
-    const repo = await leerRepositorio(github(entorno), entorno, false);
-    const hay = new Set(repo.rutas.map((cada) => cada.sha));
+    const hay = await fotosEnR2(entorno, id);
     return { faltan: [...new Set(shas)].filter((sha) => !hay.has(sha)) };
 }
 
 
 /* ===== 2. SUBIR FOTOS =====
-   Hasta 20 por pedido. Devuelve la huella que GitHub le dio a cada
-   una (el celular revisa que sea la misma que calculó). */
+   Hasta 20 por pedido, directo a R2. Devuelve la huella de cada una
+   (el celular revisa que sea la misma que calculó). */
 
-async function subir(archivos, entorno) {
+async function subir(id, archivos, entorno) {
+    const prefijo = carpetaR2(id);
     if (!Array.isArray(archivos) || archivos.length === 0 || archivos.length > MAX_POR_TANDA) {
         throw falla(`Se suben entre 1 y ${MAX_POR_TANDA} fotos por vez`);
     }
-    const api = github(entorno);
     const shas = [];
 
     for (const base64 of archivos) {
         if (typeof base64 !== 'string' || bytesDe(base64) > MAX_BYTES_FOTO) {
             throw falla('Una foto pesa demasiado o llegó dañada');
         }
-        const blob = await api('POST', '/git/blobs', { content: base64, encoding: 'base64' });
-        shas.push(blob.sha);
+        let bytes;
+        try {
+            bytes = Uint8Array.from(atob(base64), (letra) => letra.charCodeAt(0));
+        } catch (error) {
+            throw falla('Una foto llegó dañada');
+        }
+        const extension = formatoDe(bytes);
+        if (!extension) {
+            throw falla('Solo se suben fotos WebP o JPG');
+        }
+        const sha = await huellaGit(bytes);
+        await entorno.FOTOS.put(`${prefijo}${sha}.${extension}`, bytes, {
+            httpMetadata: { contentType: FORMATOS[extension] }
+        });
+        shas.push(sha);
     }
     return { shas };
 }
@@ -390,15 +507,15 @@ async function subir(archivos, entorno) {
 
 /* ===== 3. PUBLICAR ===== */
 
-async function publicar(salida, entorno) {
-    const { publica, archivos, carpeta } = armarSalida(salida);
+async function publicar(salida, entorno, baseFotos) {
+    const enR2 = await fotosEnR2(entorno, salida && salida.id);
+    const { publica, archivos, carpeta, usadas } = armarSalida(salida, enR2, baseFotos);
     const api = github(entorno);
 
-    // Fotos: ya están en GitHub, se nombran por su huella.
     // Dibujos y JSON: son texto, van directo en el commit.
-    const cambios = archivos.map((archivo) => (archivo.sha
-        ? { path: archivo.ruta, mode: '100644', type: 'blob', sha: archivo.sha }
-        : { path: archivo.ruta, mode: '100644', type: 'blob', content: archivo.texto }));
+    // Las fotos ya están en R2; en el JSON va su dirección.
+    const cambios = archivos.map((archivo) => (
+        { path: archivo.ruta, mode: '100644', type: 'blob', content: archivo.texto }));
 
     const rutaSalida = `datos/salidas/${publica.id}.json`;
     cambios.push({ path: rutaSalida, mode: '100644', type: 'blob', content: `${JSON.stringify(publica, null, 2)}\n` });
@@ -425,7 +542,16 @@ async function publicar(salida, entorno) {
 
         try {
             const sha = await hacerCommit(api, entorno, repo, todos, `Cuaderno: ${publica.nombre || publica.id}`);
-            return { commit: sha, archivos: archivos.length + 1 };
+
+            // Ya publicada: fuera de R2 las fotos que se quitaron.
+            // Si borrar falla, la salida igual quedó bien (se borran la próxima vez).
+            const sobran = [...enR2].filter(([huella]) => !usadas.has(huella)).map(([, nombre]) => nombre);
+            await borrarDeR2(entorno, sobran).catch(() => {});
+
+            const fotos = Object.fromEntries([...usadas].map((huella) => [
+                huella, `${baseFotos}/f/${enR2.get(huella).slice('salidas/'.length)}`
+            ]));
+            return { commit: sha, archivos: archivos.length + 1, fotos, borradas: sobran.length };
         } catch (error) {
             if (intento === 2) {
                 throw error;
@@ -455,5 +581,9 @@ async function despublicar(id, entorno) {
     cambios.push({ path: 'datos/indice.json', mode: '100644', type: 'blob', content: textoIndice(indice) });
 
     const sha = await hacerCommit(api, entorno, repo, cambios, `Cuaderno: quitar salida ${id}`);
-    return { commit: sha };
+
+    // Y sus fotos fuera de R2
+    const enR2 = await fotosEnR2(entorno, id);
+    await borrarDeR2(entorno, [...enR2.values()]);
+    return { commit: sha, borradas: enR2.size };
 }

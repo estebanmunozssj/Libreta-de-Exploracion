@@ -15,6 +15,7 @@
    reconocer    'pendiente' mientras espera señal */
 
 import * as guardado from './guardado.js';
+import { fotoGrande } from './fotos.js';
 import * as blog from './publicar.js';
 import { avisar } from './avisos.js';
 
@@ -86,9 +87,8 @@ async function fotosParaReconocer(hallazgo) {
     });
     sueltas.sort((a, b) => (b.id === hallazgo.portada) - (a.id === hallazgo.portada));
 
-    return [...sueltas.slice(0, 1), ...porParte.values(), ...sueltas.slice(1)]
-        .slice(0, 5)
-        .map((cada) => ({ foto: cada.foto, parte: cada.parte || '' }));
+    const escogidas = [...sueltas.slice(0, 1), ...porParte.values(), ...sueltas.slice(1)].slice(0, 5);
+    return Promise.all(escogidas.map(async (cada) => ({ foto: await fotoGrande(cada), parte: cada.parte || '' })));
 }
 
 

@@ -9,6 +9,7 @@
    y sale menos. */
 
 import * as guardado from './guardado.js';
+import { fotoGrande } from './fotos.js';
 
 const CONOCIDA = 2;
 
@@ -126,7 +127,7 @@ async function siguiente() {
     const hallazgo = turno.grupo[Math.floor(Math.random() * turno.grupo.length)];
     const fotoId = hallazgo.fotos[Math.floor(Math.random() * hallazgo.fotos.length)];
     const registro = await guardado.leer('fotos', fotoId);
-    direccion = URL.createObjectURL(registro.foto);
+    direccion = URL.createObjectURL(await fotoGrande(registro));
     imagen.src = direccion;
 
     const pista = hallazgo.ficha?.pistas?.[0] || hallazgo.dato || '';

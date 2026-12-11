@@ -1,10 +1,11 @@
 /* ===== REDUCIR FOTOS =====
-   Una foto del celular pesa 3 a 8 MB. Aquí se achica a 2000 px
-   del lado más largo (nítida a pantalla completa en el iPhone) y se
+   Una foto del celular pesa 3 a 8 MB. Aquí se achica a 1600 px
+   del lado más largo (nítida a pantalla completa en el iPhone, unos
+   250 KB en WebP) y se
    hace una miniatura de 720 px para las tarjetas. Al pasar por el lienzo se pierden los
    datos ocultos de la foto (modelo del celular, GPS), que es lo que queremos. */
 
-const LADO_FOTO = 2000;
+const LADO_FOTO = 1600;
 const LADO_MINIATURA = 720;
 const LADO_DIBUJO = 1200;
 
@@ -52,6 +53,30 @@ async function comprimir(lienzo, calidad) {
         return webp;
     }
     return lienzoABlob(lienzo, 'image/jpeg', calidad);
+}
+
+
+/* ===== LA FOTO GRANDE =====
+   Cuando una salida se publica, la foto grande queda en la nube (R2)
+   y en el celular solo se deja la miniatura, para que el cuaderno no
+   se llene (js/publicar.js). Esto trae la grande de donde esté; sin
+   señal, sirve la miniatura. */
+
+export async function fotoGrande(registro) {
+    if (registro.foto) {
+        return registro.foto;
+    }
+    if (registro.nube) {
+        try {
+            const respuesta = await fetch(registro.nube);
+            if (respuesta.ok) {
+                return await respuesta.blob();
+            }
+        } catch (error) {
+            // Sin señal: sigue con la miniatura
+        }
+    }
+    return registro.miniatura;
 }
 
 

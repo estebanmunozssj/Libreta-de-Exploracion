@@ -8,7 +8,7 @@
      muestra la copia guardada.
    Si cambio la lista de ARCHIVOS, subir VERSION obliga a renovar todo. */
 
-const VERSION = 'cuaderno-v11';
+const VERSION = 'cuaderno-v12';
 
 const ARCHIVOS = [
     './',

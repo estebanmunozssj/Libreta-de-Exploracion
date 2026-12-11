@@ -94,3 +94,28 @@ npx wrangler deploy
 ```
 
 No pegue nunca estas llaves en un chat, un correo ni en el código: solo en la Terminal.
+
+## 7. Espacio para las fotos (Cloudflare R2)
+Las fotos ya no van al repositorio de GitHub (se llenaría y guarda todo para siempre):
+van a **R2**, el disco de Cloudflare. Gratis hasta **10 GB**, unas 20.000 fotos, y
+ver las fotos no cobra nada aunque entre mucha gente. En GitHub solo quedan los textos y los dibujos.
+
+1. En **dash.cloudflare.com** → menú **R2 Object Storage** → **Activar / Purchase R2**.
+   Cloudflare pide una tarjeta aunque el plan sea gratis; no cobra mientras no pase de 10 GB.
+   (Esto lo hace usted: yo no meto datos de tarjetas.)
+2. En la Terminal, uno por uno:
+```bash
+cd ~/Desktop/Proyectos/"Libreta de Exploracion"/servidor
+```
+```bash
+npx wrangler r2 bucket create libreta-fotos
+```
+```bash
+npx wrangler deploy
+```
+3. Haga el commit y "Sincronizar cambios" del cuaderno (trae las fotos a 1600 px y la limpieza).
+
+**Qué cambia en el celular:** apenas una salida queda publicada, el cuaderno borra
+sus fotos grandes y deja solo la miniatura; la grande se ve desde la nube. Sin señal
+se ve la miniatura. Si quita la salida del blog, primero trae las grandes de vuelta
+al celular y después las borra de la nube.

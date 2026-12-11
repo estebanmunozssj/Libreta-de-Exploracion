@@ -14,3 +14,9 @@ RAMA = "main"
 
 # Desde dónde se puede llamar al servidor (la dirección del cuaderno)
 ORIGENES = "https://estebanmunozssj.github.io"
+
+# Las fotos van en Cloudflare R2 (gratis hasta 10 GB), no en GitHub.
+# El espacio se crea una vez: npx wrangler r2 bucket create libreta-fotos
+[[r2_buckets]]
+binding = "FOTOS"
+bucket_name = "libreta-fotos"

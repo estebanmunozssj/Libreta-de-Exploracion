@@ -1,6 +1,7 @@
 /* ===== PUBLICAR EN EL BLOG =====
    Arma la versión pública de una salida y se la manda al servidor
-   de Cloudflare (servidor/publicar.js), que la guarda en GitHub.
+   de Cloudflare (servidor/publicar.js): el texto y los dibujos van a
+   GitHub y las fotos a Cloudflare R2.
 
    Qué NO sale del celular:
    - el punto de partida exacto, si está marcado "Esconder"
@@ -8,11 +9,14 @@
    - la ubicación de los hallazgos marcados "Esconder dónde está"
    - los datos ocultos de las fotos (ya se borraron al reducirlas)
 
-   Pasos (por el límite de Cloudflare gratis):
-   1. Se calcula la huella de cada foto, igual a como la calcula GitHub.
-   2. El servidor dice cuáles no tiene todavía.
+   Pasos:
+   1. Se calcula la huella de cada foto (SHA-1, como la calcula git).
+   2. El servidor dice cuáles no tiene todavía en R2.
    3. Solo esas se suben, en tandas.
-   4. Un solo commit con todo. */
+   4. Un solo commit con el texto y los dibujos.
+   5. Ya publicada, el celular borra sus fotos grandes y deja solo la
+      miniatura (la grande queda en la nube, foto.nube). Así el cuaderno
+      no se llena. Al quitar la salida del blog, primero se traen de vuelta. */
 
 import * as guardado from './guardado.js';
 import { redondear } from './ubicacion.js';
@@ -125,6 +129,9 @@ async function huellaGit(blob) {
 // Las huellas se guardan con la foto para no recalcularlas cada vez
 async function huellasDe(foto) {
     if (!foto.sha || !foto.shaMiniatura) {
+        if (!foto.foto) {
+            throw new Error('Falta una foto grande en el celular');
+        }
         foto.sha = await huellaGit(foto.foto);
         foto.shaMiniatura = await huellaGit(foto.miniatura);
         await guardado.guardar('fotos', foto);
@@ -176,12 +183,15 @@ export async function armarPaquete(salida) {
         const fotosPublicas = [];
         for (const foto of fotos) {
             await huellasDe(foto);
-            archivos.set(foto.sha, foto.foto);
+            // Si ya solo está en la nube, no hay nada que subir
+            if (foto.foto) {
+                archivos.set(foto.sha, foto.foto);
+            }
             archivos.set(foto.shaMiniatura, foto.miniatura);
             fotosPublicas.push({
                 sha: foto.sha,
                 shaMiniatura: foto.shaMiniatura,
-                tipo: foto.foto.type === 'image/jpeg' ? 'jpg' : 'webp',
+                tipo: (foto.foto || foto.miniatura).type === 'image/jpeg' ? 'jpg' : 'webp',
                 ancho: foto.ancho,
                 alto: foto.alto
             });
@@ -241,8 +251,13 @@ export async function publicar(salida, clave, alAvanzar) {
     alAvanzar('Preparando las fotos…');
     const { publica, archivos, huella } = await armarPaquete(salida);
 
-    // 2. ¿Cuáles faltan en GitHub?
-    const { faltan } = await llamar('/revisar', { shas: [...archivos.keys()] }, clave);
+    // 2. ¿Cuáles faltan en la nube? (las huellas de todas las fotos, aun
+    //    las que el celular ya no tiene)
+    const huellas = publica.hallazgos.flatMap((cada) => cada.fotos.flatMap((foto) => [foto.sha, foto.shaMiniatura]));
+    const { faltan } = await llamar('/revisar', { id: publica.id, shas: huellas }, clave);
+    if (faltan.some((sha) => !archivos.has(sha))) {
+        throw new Error('Una foto ya no está ni en el celular ni en la nube');
+    }
 
     // 3. Subir solo esas, en tandas que no pasen de 6 MB
     const tandas = [];
@@ -266,9 +281,9 @@ export async function publicar(salida, clave, alAvanzar) {
     for (const grupo of tandas) {
         alAvanzar(`Subiendo fotos: ${subidas} de ${faltan.length}…`);
         const contenido = await Promise.all(grupo.map((sha) => blobABase64(archivos.get(sha))));
-        const { shas } = await llamar('/subir', { archivos: contenido }, clave);
+        const { shas } = await llamar('/subir', { id: publica.id, archivos: contenido }, clave);
 
-        // GitHub debe haberles puesto la misma huella que calculó el celular
+        // El servidor debe haberles puesto la misma huella que calculó el celular
         if (shas.some((sha, i) => sha !== grupo[i])) {
             throw new Error('Una foto llegó distinta a GitHub. Intente otra vez.');
         }
@@ -281,14 +296,65 @@ export async function publicar(salida, clave, alAvanzar) {
 
     salida.publicacion = { cuando: Date.now(), huella, commit: resultado.commit };
     await guardado.guardar('salidas', salida);
+
+    // 5. Ya está en la nube: fuera del celular las fotos grandes
+    await soltarFotosGrandes(salida, resultado.fotos || {});
     return resultado;
+}
+
+async function fotosDeSalida(salida) {
+    const hallazgos = await guardado.buscar('hallazgos', 'salidaId', salida.id);
+    const ids = hallazgos.flatMap((hallazgo) => hallazgo.fotos);
+    return (await Promise.all(ids.map((id) => guardado.leer('fotos', id)))).filter(Boolean);
+}
+
+// fotos: huella → dirección en la nube (lo devuelve /publicar)
+async function soltarFotosGrandes(salida, fotos) {
+    for (const foto of await fotosDeSalida(salida)) {
+        if (foto.foto && fotos[foto.sha]) {
+            foto.nube = fotos[foto.sha];
+            foto.foto = null;
+            await guardado.guardar('fotos', foto);
+        }
+    }
+}
+
+// Antes de quitar la salida (y sus fotos de la nube), las grandes vuelven al celular
+async function traerFotosGrandes(salida, alAvanzar) {
+    const faltan = (await fotosDeSalida(salida)).filter((foto) => !foto.foto && foto.nube);
+    let traidas = 0;
+    for (const foto of faltan) {
+        alAvanzar(`Trayendo fotos: ${traidas} de ${faltan.length}…`);
+        let respuesta;
+        try {
+            respuesta = await fetch(foto.nube);
+        } catch (error) {
+            throw new Error('No hay conexión para traer las fotos. Revise la señal.');
+        }
+        if (!respuesta.ok) {
+            throw new Error('No se pudo traer una foto de la nube. No se quitó nada.');
+        }
+        foto.foto = await respuesta.blob();
+        await guardado.guardar('fotos', foto);
+        traidas += 1;
+    }
 }
 
 
 /* ===== QUITAR DEL BLOG ===== */
 
-export async function despublicar(salida, clave) {
+export async function despublicar(salida, clave, alAvanzar = () => {}) {
+    // Primero se prueba la clave: no traer fotos para nada
+    await probarClave(clave);
+    await traerFotosGrandes(salida, alAvanzar);
+    alAvanzar('Quitando del blog…');
     await llamar('/despublicar', { id: salida.id }, clave);
+    for (const foto of await fotosDeSalida(salida)) {
+        if (foto.nube) {
+            foto.nube = null;
+            await guardado.guardar('fotos', foto);
+        }
+    }
     salida.publicacion = null;
     await guardado.guardar('salidas', salida);
 }

@@ -10,7 +10,7 @@
 
 import * as guardado from './guardado.js';
 import { pedirUbicacion, textoPunto, enlaceMaps, buscarClima } from './ubicacion.js';
-import { reducirFoto, dibujoDeCampo } from './fotos.js';
+import { reducirFoto, dibujoDeCampo, fotoGrande } from './fotos.js';
 import { avisar, confirmar, pedirClave } from './avisos.js';
 import { guardarCopia, recuperarCopia } from './copia.js';
 import * as blog from './publicar.js';
@@ -817,13 +817,16 @@ botonDespublicar.addEventListener('click', async () => {
     const esta = salida;
 
     try {
-        const hecho = await conClave((clave) => blog.despublicar(esta, clave));
+        const hecho = await conClave((clave) => blog.despublicar(esta, clave, (texto) => {
+            progresoPublicacion.textContent = texto;
+        }));
         if (hecho !== null) {
             avisar('Quitada del blog');
         }
     } catch (error) {
         avisar(error.message);
     } finally {
+        progresoPublicacion.textContent = '';
         if (salida === esta) {
             pintarPublicacion();
         }
@@ -1041,8 +1044,16 @@ async function pintarFotos() {
 
         const imagen = document.createElement('img');
         imagen.className = 'foto__imagen';
-        // La portada se ve en grande: va la foto completa, no la miniatura
-        imagen.src = direccionDe(esPortada ? foto.foto : foto.miniatura);
+        // La portada se ve en grande: va la foto completa, no la miniatura.
+        // Si la grande ya solo está en la nube y no hay señal, la miniatura.
+        if (esPortada && !foto.foto && foto.nube) {
+            imagen.src = foto.nube;
+            imagen.addEventListener('error', () => {
+                imagen.src = direccionDe(foto.miniatura);
+            }, { once: true });
+        } else {
+            imagen.src = direccionDe(esPortada ? foto.foto : foto.miniatura);
+        }
         imagen.alt = `Foto ${posicion + 1}`;
 
         const botones = document.createElement('div');
@@ -1151,7 +1162,7 @@ async function pintarIlustracion() {
     dibujando.add(este.id);
     try {
         const portada = await guardado.leer('fotos', este.portada);
-        const dibujo = await dibujoDeCampo(portada.foto);
+        const dibujo = await dibujoDeCampo(await fotoGrande(portada));
         await quitarIlustracion(este);
         const registro = await guardado.guardar('fotos', {
             id: guardado.nuevoId(),

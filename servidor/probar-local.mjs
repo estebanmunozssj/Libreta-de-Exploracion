@@ -1,6 +1,7 @@
 /* ===== SERVIDOR DE PRUEBAS =====
    Corre servidor/publicar.js en el computador (http://localhost:8787)
-   con un GitHub de mentiras: no toca internet ni el repositorio real.
+   con un GitHub y un R2 de mentiras: no toca internet, ni el
+   repositorio real, ni el espacio de fotos de Cloudflare.
    Lo que "publica" queda escrito en la carpeta que diga REPO_PRUEBA
    para revisarlo a mano.
 
@@ -25,6 +26,38 @@ const entorno = {
     // SIN_CLAUDE=1 prueba el modo de solo Pl@ntNet + Wikipedia
     ANTHROPIC_API_KEY: process.env.SIN_CLAUDE ? '' : 'llave-de-mentiras',
     PLANTNET_KEY: 'llave-de-mentiras'
+};
+
+
+/* ===== R2 DE MENTIRAS =====
+   Lo mismo que usa publicar.js de R2 (list, get, put, delete), en memoria. */
+
+const r2 = new Map();   // nombre → { bytes, tipo }
+
+entorno.FOTOS = {
+    async list({ prefix = '', cursor } = {}) {
+        const nombres = [...r2.keys()].filter((nombre) => nombre.startsWith(prefix)).sort();
+        const desde = cursor ? Number(cursor) : 0;
+        const pagina = nombres.slice(desde, desde + 1000);
+        const truncated = desde + 1000 < nombres.length;
+        return {
+            objects: pagina.map((key) => ({ key, size: r2.get(key).bytes.length })),
+            truncated,
+            cursor: truncated ? String(desde + 1000) : undefined
+        };
+    },
+    async get(nombre) {
+        const objeto = r2.get(nombre);
+        return objeto ? { body: objeto.bytes, size: objeto.bytes.length } : null;
+    },
+    async put(nombre, bytes, opciones = {}) {
+        r2.set(nombre, { bytes: new Uint8Array(bytes), tipo: opciones.httpMetadata?.contentType });
+        console.log(`R2: guardada ${nombre} (${Math.round(bytes.length / 1024)} KB)`);
+    },
+    async delete(nombres) {
+        [].concat(nombres).forEach((nombre) => r2.delete(nombre));
+        console.log(`R2: borradas ${[].concat(nombres).length} fotos`);
+    }
 };
 
 

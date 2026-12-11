@@ -1,6 +1,7 @@
 /* ===== COPIA DE SEGURIDAD =====
    Todo el cuaderno en un solo archivo .json (las fotos van adentro
-   como texto). En el celular se abre el menú de compartir para
+   como texto). Las fotos grandes que ya están solo en la nube (salidas
+   publicadas) no van: la copia guarda su dirección y la miniatura. En el celular se abre el menú de compartir para
    guardarlo en Archivos, Drive o mandarlo por WhatsApp. */
 
 import * as guardado from './guardado.js';
@@ -35,7 +36,7 @@ export async function guardarCopia() {
         hallazgos: await guardado.todos('hallazgos'),
         fotos: await Promise.all(fotos.map(async (foto) => ({
             ...foto,
-            foto: await blobATexto(foto.foto),
+            foto: foto.foto ? await blobATexto(foto.foto) : null,
             miniatura: await blobATexto(foto.miniatura)
         })))
     };
@@ -80,7 +81,7 @@ export async function recuperarCopia(archivo) {
     for (const foto of copia.fotos) {
         await guardado.guardar('fotos', {
             ...foto,
-            foto: await textoABlob(foto.foto),
+            foto: foto.foto ? await textoABlob(foto.foto) : null,
             miniatura: await textoABlob(foto.miniatura)
         });
     }
