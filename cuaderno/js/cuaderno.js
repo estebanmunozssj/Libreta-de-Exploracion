@@ -1247,14 +1247,22 @@ async function borrarDibujosViejos() {
 
 borrarDibujosViejos().catch((error) => console.error(error));
 
-// La portada se va apenas la primera pantalla está lista (y nunca antes de 1 s)
+// La portada dura lo que tarda su animación (3,2 s desde que se abrió la app),
+// o más si la primera pantalla no está lista. Tocarla la salta.
 const portada = document.querySelector('[data-portada]');
-const abierta = Date.now();
+const DURA_PORTADA = 3200;
+
+function despedirPortada() {
+    if (!portada.isConnected || portada.classList.contains('portada--sale')) {
+        return;
+    }
+    portada.classList.add('portada--sale');
+    setTimeout(() => portada.remove(), 600);
+}
+
+portada.addEventListener('click', despedirPortada);
 abrirRuta().finally(() => {
-    setTimeout(() => {
-        portada.classList.add('portada--sale');
-        portada.addEventListener('animationend', () => portada.remove(), { once: true });
-    }, Math.max(0, 1000 - (Date.now() - abierta)));
+    setTimeout(despedirPortada, Math.max(0, DURA_PORTADA - performance.now()));
 });
 
 // Lo que quedó esperando señal para reconocerse

@@ -5,7 +5,7 @@
    Guarda una copia del cuaderno en el celular y siempre abre desde ahí.
    Subir VERSION hace que se baje todo de nuevo (hacerlo en cada cambio). */
 
-const VERSION = 'cuaderno-v17';
+const VERSION = 'cuaderno-v18';
 
 const ARCHIVOS = [
     './',
@@ -35,7 +35,10 @@ const ARCHIVOS = [
     'img/icono.svg',
     'img/icono-180.png',
     'img/icono-192.png',
-    'img/icono-512.png'
+    'img/icono-512.png',
+    'fuentes/big-shoulders-900.woff2',
+    'fuentes/inter.woff2',
+    'fuentes/press-start-2p.woff2'
 ];
 
 // Al instalar: guarda todos los archivos
@@ -67,10 +70,8 @@ self.addEventListener('fetch', (evento) => {
         return;
     }
 
-    // Solo lo del cuaderno y las letras de Google
-    const esPropio = direccion.origin === self.location.origin;
-    const esLetra = direccion.hostname === 'fonts.googleapis.com' || direccion.hostname === 'fonts.gstatic.com';
-    if (!esPropio && !esLetra) {
+    // Solo lo del cuaderno
+    if (direccion.origin !== self.location.origin) {
         return;
     }
 
