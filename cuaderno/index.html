@@ -75,7 +75,10 @@
         <section class="pantalla" data-pantalla="inicio" aria-labelledby="titulo-inicio">
             <p class="rotulo rotulo--naturaleza">Libro de registros</p>
             <h1 class="titulo-seccion" id="titulo-inicio">Mis registros</h1>
-            <p class="libro__cuenta" data-libro-cuenta></p>
+            <div class="libro__resumen">
+                <p class="libro__cuenta" data-libro-cuenta></p>
+                <button class="boton-texto" type="button" data-accion="lamina-album" data-album hidden>Compartir mi álbum</button>
+            </div>
 
             <!-- Rango y estrellas; lleva a los logros (js/medallero.js) -->
             <a class="rango" href="#/logros" data-rango-entrada>
@@ -442,7 +445,11 @@
                 </fieldset>
 
                 <!-- Su carta de colección, para historias (js/laminas.js) -->
-                <button class="boton boton--secundario boton--ancho registro__lamina" type="button" data-accion="lamina-registro">Lámina para redes</button>
+                <!-- Para historias: la foto sin nombre (encuesta) y después la respuesta -->
+                <div class="registro__laminas" data-laminas-registro>
+                    <button class="boton boton--secundario" type="button" data-accion="lamina-que-sera">¿Qué será?</button>
+                    <button class="boton boton--secundario" type="button" data-accion="lamina-registro">Respuesta</button>
+                </div>
 
                 <fieldset class="grupo">
                     <legend class="grupo__titulo" id="titulo-hallazgo">Nombre</legend>

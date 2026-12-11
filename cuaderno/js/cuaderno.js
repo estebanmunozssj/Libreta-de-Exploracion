@@ -978,11 +978,17 @@ document.querySelector('[data-accion="guardar-hallazgo"]').addEventListener('cli
     volver();
 });
 
-const botonLaminaRegistro = document.querySelector('[data-accion="lamina-registro"]');
-botonLaminaRegistro.addEventListener('click', async () => {
+const botonLaminaRegistro = document.querySelector('[data-laminas-registro]');
+botonLaminaRegistro.querySelector('[data-accion="lamina-registro"]').addEventListener('click', async () => {
     await guardarHallazgo.ahora();
     compartir('registro', hallazgo);
 });
+botonLaminaRegistro.querySelector('[data-accion="lamina-que-sera"]').addEventListener('click', async () => {
+    await guardarHallazgo.ahora();
+    compartir('queSera', hallazgo);
+});
+
+document.querySelector('[data-accion="lamina-album"]').addEventListener('click', () => compartir('album'));
 
 document.querySelector('[data-accion="lamina-ruta"]').addEventListener('click', async () => {
     await guardarSalida.ahora();

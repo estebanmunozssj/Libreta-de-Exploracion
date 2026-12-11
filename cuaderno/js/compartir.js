@@ -7,13 +7,17 @@ export async function compartir(tipo, ...datos) {
         registro: laminas.laminaRegistro,
         ruta: laminas.laminaRuta,
         medalla: laminas.laminaMedalla,
-        semana: laminas.laminaSemana
+        semana: laminas.laminaSemana,
+        queSera: laminas.laminaQueSera,
+        album: laminas.laminaAlbum
     }[tipo];
     const nombre = {
         registro: datos[0]?.nombre || 'registro',
         ruta: datos[0]?.nombre || 'ruta',
         medalla: `medalla-${datos[0]?.nombre}`,
-        semana: 'mis-misiones'
+        semana: 'mis-misiones',
+        queSera: 'que-sera',
+        album: 'mi-album'
     }[tipo];
     laminas.abrirLamina(hacer, datos, laminas.nombreArchivo(nombre));
 }

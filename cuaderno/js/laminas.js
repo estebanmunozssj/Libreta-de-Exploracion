@@ -6,8 +6,9 @@
 
 import { fotoGrande, abrirImagen, lienzoABlob } from './fotos.js';
 import {
-    datosDeColeccion, datosDeRuta, paraLetraJuego, portadaDe, horaEnMinutos, numeroLamina, sinTildes
+    datosDeColeccion, datosDeRuta, paraLetraJuego, portadaDe, horaEnMinutos, numeroLamina, sinTildes, primerasVeces
 } from './especies.js';
+import * as guardado from './guardado.js';
 import { calcularLogros, nombreNivel } from './logros.js';
 import { crear, abrirDialogo } from './avisos.js';
 
@@ -54,7 +55,10 @@ const LETRA_JUEGO = '"Press Start 2P", monospace';
 const LETRA_TEXTO = 'Inter, system-ui, -apple-system, sans-serif';
 const LETRA_EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 
-const MARCA = 'Libreta de campo';
+// El usuario de Instagram va en el pie de todas las láminas ('' = sin usuario)
+const USUARIO = '';
+const MARCA = USUARIO ? `@${USUARIO}` : 'Libreta de campo';
+const LUGAR = 'Yotoco';
 
 
 /* ===== AYUDANTES DE DIBUJO ===== */
@@ -203,6 +207,18 @@ function imagenDe(registro) {
         imagenesAbiertas.set(registro.id, fotoGrande(registro).then(abrirImagen).catch(() => null));
     }
     return imagenesAbiertas.get(registro.id);
+}
+
+// Para el álbum basta la miniatura, abierta chiquita (son muchas)
+function miniaturaDe(registro, lado) {
+    if (!registro) {
+        return null;
+    }
+    const llave = `chica:${registro.id}`;
+    if (!imagenesAbiertas.has(llave)) {
+        imagenesAbiertas.set(llave, createImageBitmap(registro.miniatura, { resizeWidth: lado, resizeQuality: 'medium' }).catch(() => null));
+    }
+    return imagenesAbiertas.get(llave);
 }
 
 function cerrarImagenes() {
@@ -801,6 +817,172 @@ export async function laminaSemana(datos, estilo = 'noche') {
         juego(pincel, `Racha: ${datos.racha} semanas seguidas`, 540, 1520, 22, oscuro ? NOCHE.oro : '#A06A00', 'center');
     }
     pie(pincel, estilo, resultado);
+    return aBlob(lienzo);
+}
+
+
+/* ===== 5. ¿QUÉ SERÁ? =====
+   La foto sin nombre, para la encuesta de la historia. La respuesta
+   es la lámina normal del registro. */
+
+function signo(pincel, x, y, radio, fondo, color) {
+    pincel.save();
+    pincel.translate(x, y);
+    pincel.rotate(-0.16);
+    pincel.fillStyle = 'rgb(0 0 0 / 0.35)';
+    pincel.beginPath();
+    pincel.arc(10, 12, radio, 0, Math.PI * 2);
+    pincel.fill();
+    pincel.fillStyle = fondo;
+    pincel.beginPath();
+    pincel.arc(0, 0, radio, 0, Math.PI * 2);
+    pincel.fill();
+    titulo(pincel, '?', 0, radio * 0.52, radio * 1.5, color, radio * 2, 'center');
+    pincel.restore();
+}
+
+export async function laminaQueSera(hallazgo, estilo = 'noche') {
+    const [imagen, resultado] = await Promise.all([
+        portadaDe(hallazgo).then(imagenDe),
+        calcularLogros(),
+        cargarLetras()
+    ]);
+    const tipo = TIPOS[hallazgo.tipo] || TIPOS.curiosa;
+    const { lienzo, pincel } = nuevoLienzo();
+    const oscuro = estilo !== 'papel';
+
+    if (oscuro) {
+        const color = tipo.noche;
+        fondoNoche(pincel, color);
+        juego(pincel, '// Adivine', 110, 290, 26, NOCHE.oro);
+
+        redondeado(pincel, 104, 334, 872, 1032, 40);
+        pincel.fillStyle = color;
+        pincel.fill();
+        if (imagen) {
+            fotoCubriendo(pincel, imagen, 118, 348, 844, 1004, 30);
+        } else {
+            sinFoto(pincel, 118, 348, 844, 1004, 30, NOCHE.tarjeta, color);
+        }
+        // Etiqueta del tipo: la única pista
+        pincel.font = `20px ${LETRA_JUEGO}`;
+        const anchoTipo = pincel.measureText(paraLetraJuego(tipo.nombre)).width + 48;
+        redondeado(pincel, 150, 380, anchoTipo, 56, 28);
+        pincel.fillStyle = NOCHE.fondo;
+        pincel.fill();
+        juego(pincel, tipo.nombre, 150 + anchoTipo / 2, 418, 20, color, 'center');
+        signo(pincel, 880, 1310, 120, NOCHE.oro, NOCHE.fondo);
+
+        titulo(pincel, '¿Qué será?', 110, 1500, 190, NOCHE.texto, 700);
+        parrafo(pincel, 'Escriba su respuesta. Mañana le cuento qué era.', 112, 1566, { tamano: 34, color: NOCHE.suave, ancho: 860, maximo: 2 });
+    } else {
+        fondoPapel(pincel);
+        juego(pincel, '// Adivine', 150, 280, 24, PAPEL.tinta);
+
+        // La foto como polaroid torcida
+        pincel.save();
+        pincel.translate(540, 840);
+        pincel.rotate(-0.03);
+        pincel.fillStyle = 'rgb(60 40 20 / 0.18)';
+        pincel.fillRect(-404, -474, 820, 980);
+        pincel.fillStyle = '#FFFDF7';
+        pincel.fillRect(-410, -480, 820, 980);
+        if (imagen) {
+            fotoCubriendo(pincel, imagen, -380, -450, 760, 800, 4);
+        } else {
+            sinFoto(pincel, -380, -450, 760, 800, 4, '#E6DCC6', PAPEL.suave);
+        }
+        juego(pincel, `${tipo.nombre} · ${LUGAR}`, 0, 430, 22, tipo.papel, 'center');
+        pincel.restore();
+        cinta(pincel, 540, 372, -0.05);
+        signo(pincel, 850, 1220, 115, '#B0102F', '#FFFDF7');
+
+        titulo(pincel, '¿Qué será?', 150, 1490, 170, PAPEL.tinta, 800);
+        parrafo(pincel, 'Escriba su respuesta. Mañana le cuento qué era.', 152, 1556, { tamano: 32, color: PAPEL.suave, ancho: 820, maximo: 2 });
+    }
+
+    pie(pincel, estilo, resultado);
+    return aBlob(lienzo);
+}
+
+
+/* ===== 6. ÁLBUM =====
+   Todas las especies en el orden en que fueron apareciendo, y los
+   huecos que faltan para la meta (100, después 150, 200…). */
+
+export async function laminaAlbum(estilo = 'noche') {
+    const [hallazgos, resultado] = await Promise.all([guardado.todos('hallazgos'), calcularLogros(), cargarLetras()]);
+    const especies = [...primerasVeces(hallazgos).values()];
+    const meta = Math.max(100, Math.ceil((especies.length + 1) / 50) * 50);
+
+    const columnas = 10;
+    const filas = meta / columnas;
+    const hueco = 8;
+    const lado = Math.min(86, Math.floor((900 - hueco * (filas - 1)) / filas) + hueco) - hueco;
+    const anchoGrilla = columnas * lado + (columnas - 1) * hueco;
+    const izquierda = (ANCHO - anchoGrilla) / 2;
+    const arriba = 600;
+
+    const imagenes = await Promise.all(especies.map((cada) => portadaDe(cada).then((registro) => miniaturaDe(registro, lado * 2))));
+
+    const { lienzo, pincel } = nuevoLienzo();
+    const oscuro = estilo !== 'papel';
+    const tinta = oscuro ? NOCHE.texto : PAPEL.tinta;
+    const suave = oscuro ? NOCHE.suave : PAPEL.suave;
+
+    if (oscuro) {
+        fondoNoche(pincel, NOCHE.lima);
+    } else {
+        fondoPapel(pincel);
+    }
+    const margen = oscuro ? 110 : 150;
+    juego(pincel, `// Album de ${LUGAR}`, margen, 280, 24, oscuro ? NOCHE.oro : PAPEL.tinta);
+    titulo(pincel, `${especies.length} de ${meta}`, margen - 4, 470, 200, tinta, 860 - (margen - 110));
+    pincel.font = `400 36px ${LETRA_TEXTO}`;
+    pincel.fillStyle = suave;
+    pincel.textAlign = 'left';
+    const faltan = meta - especies.length;
+    pincel.fillText(`especies encontradas · faltan ${faltan}`, margen, 532);
+
+    for (let i = 0; i < meta; i += 1) {
+        const x = izquierda + (i % columnas) * (lado + hueco);
+        const y = arriba + Math.floor(i / columnas) * (lado + hueco);
+        const especie = especies[i];
+        if (!especie) {
+            // Hueco por llenar
+            redondeado(pincel, x + 2, y + 2, lado - 4, lado - 4, 10);
+            pincel.setLineDash([6, 6]);
+            pincel.strokeStyle = oscuro ? 'rgb(255 255 255 / 0.24)' : 'rgb(52 40 30 / 0.26)';
+            pincel.lineWidth = 2;
+            pincel.stroke();
+            pincel.setLineDash([]);
+            continue;
+        }
+        const color = (TIPOS[especie.tipo] || TIPOS.curiosa)[oscuro ? 'noche' : 'papel'];
+        redondeado(pincel, x, y, lado, lado, 12);
+        pincel.fillStyle = color;
+        pincel.fill();
+        if (imagenes[i]) {
+            fotoCubriendo(pincel, imagenes[i], x + 4, y + 4, lado - 8, lado - 8, 9);
+        } else {
+            redondeado(pincel, x + 4, y + 4, lado - 8, lado - 8, 9);
+            pincel.fillStyle = oscuro ? NOCHE.tarjeta : '#E6DCC6';
+            pincel.fill();
+        }
+    }
+
+    // La última que entró, resaltada
+    const ultima = especies.length - 1;
+    if (ultima >= 0) {
+        const x = izquierda + (ultima % columnas) * (lado + hueco);
+        const y = arriba + Math.floor(ultima / columnas) * (lado + hueco);
+        pincel.lineWidth = 5;
+        pincel.strokeStyle = oscuro ? NOCHE.oro : '#B0102F';
+        redondeado(pincel, x - 5, y - 5, lado + 10, lado + 10, 16);
+        pincel.stroke();
+    }
+
+    pie(pincel, estilo, resultado, ultima >= 0 ? `La última: ${especies[ultima].nombre}` : '');
     return aBlob(lienzo);
 }
 

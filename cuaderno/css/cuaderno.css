@@ -1843,9 +1843,23 @@ textarea.campo__entrada {
     line-height: 1.35;
 }
 
-.registro__lamina,
 .salida__lamina {
     margin-top: var(--esp-5);
+}
+
+.registro__laminas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--esp-3);
+    margin-top: var(--esp-5);
+}
+
+.libro__resumen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--esp-2) var(--esp-4);
 }
 
 .inicio__guia {

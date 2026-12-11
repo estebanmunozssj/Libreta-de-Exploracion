@@ -34,6 +34,7 @@ export const TIPOS = {
 /* ===== PIEZAS DE LA PANTALLA ===== */
 
 const textoCuentaLibro = document.querySelector('[data-libro-cuenta]');
+const botonAlbum = document.querySelector('[data-album]');
 const rutaActivaEnlace = document.querySelector('[data-ruta-activa]');
 const rutaActivaNombre = document.querySelector('[data-ruta-activa-nombre]');
 const categorias = document.querySelectorAll('.categoria');
@@ -133,6 +134,7 @@ export async function pintarLibro(rutaActiva) {
     const hallazgos = await guardado.todos('hallazgos');
     hallazgos.sort(masNuevo);
 
+    botonAlbum.hidden = hallazgos.length === 0;
     textoCuentaLibro.textContent = hallazgos.length
         ? plural(hallazgos.length, 'registro', 'registros')
         : 'Toque una tarjeta para registrar lo primero que vea.';
