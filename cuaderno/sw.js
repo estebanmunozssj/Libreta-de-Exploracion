@@ -2,13 +2,10 @@
    Este archivo tiene que estar aquí, al lado de index.html y no en js/:
    el navegador solo lo deja cuidar las páginas de su misma carpeta.
 
-   Guarda una copia de la página en el celular. Al abrirla:
-   - si hay señal, trae la versión nueva (y renueva la copia)
-   - si no hay o tarda más de 3 segundos (señal débil en el monte),
-     muestra la copia guardada.
-   Si cambio la lista de ARCHIVOS, subir VERSION obliga a renovar todo. */
+   Guarda una copia del cuaderno en el celular y siempre abre desde ahí.
+   Subir VERSION hace que se baje todo de nuevo (hacerlo en cada cambio). */
 
-const VERSION = 'cuaderno-v12';
+const VERSION = 'cuaderno-v14';
 
 const ARCHIVOS = [
     './',
@@ -20,9 +17,6 @@ const ARCHIVOS = [
     'js/guardado.js',
     'js/ubicacion.js',
     'js/fotos.js',
-    'js/pulir.js',
-    'js/dibujo-svg.js',
-    'js/dibujo.js',
     'js/avisos.js',
     'js/copia.js',
     'js/publicar.js',
@@ -31,6 +25,12 @@ const ARCHIVOS = [
     'js/libro.js',
     'js/logros.js',
     'js/medallero.js',
+    'js/especies.js',
+    'js/misiones.js',
+    'js/laminas.js',
+    'js/compartir.js',
+    'js/premios.js',
+    'js/guia.js',
     'js/instalar.js',
     'img/icono.svg',
     'img/icono-180.png',
@@ -74,12 +74,12 @@ self.addEventListener('fetch', (evento) => {
         return;
     }
 
-    evento.respondWith(desdeInternetOCopia(pedido));
+    evento.respondWith(desdeInternetOCopia(pedido, evento));
 });
 
-const ESPERA = 3000;
-
-async function desdeInternetOCopia(pedido) {
+// Primero la copia guardada (abre al instante aunque la señal sea mala)
+// y por detrás se trae la nueva para la próxima vez.
+async function desdeInternetOCopia(pedido, evento) {
     const cajon = await caches.open(VERSION);
     const guardada = await cajon.match(pedido, { ignoreSearch: true });
 
@@ -90,12 +90,9 @@ async function desdeInternetOCopia(pedido) {
         return respuesta;
     });
 
-    // Sin copia guardada no queda sino esperar a internet
-    if (!guardada) {
-        return deInternet;
+    if (guardada) {
+        evento.waitUntil(deInternet.catch(() => null));
+        return guardada;
     }
-
-    // Con copia: gana internet si responde rápido; si no, la copia
-    const plazo = new Promise((resolver) => setTimeout(() => resolver(guardada), ESPERA));
-    return Promise.race([deInternet.catch(() => guardada), plazo]);
+    return deInternet;
 }

@@ -1,10 +1,8 @@
 /* ===== EL LIBRO DE REGISTROS =====
-   Lo que se ve en el inicio (las cuatro tarjetas, la ruta en curso y
-   lo último) y la sección de cada tipo (#/tipo/planta, etc.) con su
-   colección en tarjetas. Crear el registro con la foto lo hace
-   cuaderno.js (necesita la cámara, la ubicación y el reconocedor). */
+   Las cuatro tarjetas del inicio y la colección de cada tipo. */
 
 import * as guardado from './guardado.js';
+import { portadaDe, plural } from './especies.js';
 
 
 /* ===== LOS CUATRO TIPOS ===== */
@@ -70,8 +68,7 @@ export function soltarLibro() {
 }
 
 async function miniaturaDe(hallazgo) {
-    const id = hallazgo.portada || hallazgo.fotos[0];
-    const registro = id ? await guardado.leer('fotos', id) : null;
+    const registro = await portadaDe(hallazgo);
     return registro ? registro.miniatura : null;
 }
 
@@ -137,11 +134,11 @@ export async function pintarLibro(rutaActiva) {
     hallazgos.sort(masNuevo);
 
     textoCuentaLibro.textContent = hallazgos.length
-        ? `${hallazgos.length} ${hallazgos.length === 1 ? 'registro' : 'registros'}`
+        ? plural(hallazgos.length, 'registro', 'registros')
         : 'Toque una tarjeta para registrar lo primero que vea.';
 
     // Cada tarjeta: cuántos hay y, de fondo, la foto del último
-    for (const tarjeta of categorias) {
+    await Promise.all([...categorias].map(async (tarjeta) => {
         const delTipo = hallazgos.filter((cada) => cada.tipo === tarjeta.dataset.tipo);
         tarjeta.querySelector('[data-categoria-cuenta]').textContent = delTipo.length;
 
@@ -150,7 +147,7 @@ export async function pintarLibro(rutaActiva) {
         const miniatura = conFoto ? await miniaturaDe(conFoto) : null;
         fondo.style.backgroundImage = miniatura ? `url("${direccionDe(miniatura)}")` : '';
         tarjeta.classList.toggle('categoria--con-foto', Boolean(miniatura));
-    }
+    }));
 
     rutaActivaEnlace.hidden = !rutaActiva;
     if (rutaActiva) {
@@ -180,7 +177,7 @@ export async function abrirTipo(tipo) {
 
     textoCuentaTipo.textContent = delTipo.length
         ? `${delTipo.length} en el libro`
-        : 'Sección vacía';
+        : 'Por estrenar';
     coleccionVacia.hidden = delTipo.length > 0;
     coleccion.replaceChildren(...await Promise.all(delTipo.map(tarjetaDe)));
 

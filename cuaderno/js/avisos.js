@@ -1,6 +1,24 @@
-/* ===== AVISOS =====
-   avisar("Guardado"): el mensajito de abajo que se va solo.
-   confirmar("¿Borrar?"): la pregunta antes de algo que no se puede deshacer. */
+/* ===== AVISOS Y VENTANAS ===== */
+
+export function crear(etiqueta, clase, texto) {
+    const elemento = document.createElement(etiqueta);
+    if (clase) {
+        elemento.className = clase;
+    }
+    if (texto !== undefined && texto !== null) {
+        elemento.textContent = texto;
+    }
+    return elemento;
+}
+
+// Abre la ventana y espera a que se cierre (devuelve el botón con que cerró)
+export function abrirDialogo(dialogo) {
+    dialogo.returnValue = '';
+    return new Promise((resolver) => {
+        dialogo.addEventListener('close', () => resolver(dialogo.returnValue), { once: true });
+        dialogo.showModal();
+    });
+}
 
 const aviso = document.querySelector('[data-aviso]');
 let temporizador = null;
@@ -18,41 +36,26 @@ const pregunta = document.querySelector('[data-pregunta]');
 const textoPregunta = pregunta.querySelector('[data-pregunta-texto]');
 const botonSi = pregunta.querySelector('[data-pregunta-si]');
 
-// Devuelve una promesa: true si tocó el botón rojo, false si no
-export function confirmar(texto, textoSi = 'Borrar') {
+export async function confirmar(texto, textoSi = 'Borrar') {
     textoPregunta.textContent = texto;
     botonSi.textContent = textoSi;
-    pregunta.returnValue = '';
-    pregunta.showModal();
-
-    return new Promise((resolver) => {
-        pregunta.addEventListener('close', () => resolver(pregunta.returnValue === 'si'), { once: true });
-    });
+    return (await abrirDialogo(pregunta)) === 'si';
 }
 
 
-/* ===== PEDIR LA CLAVE =====
-   Devuelve { clave, recordar } o null si cancela.
-   conError: muestra "Esa clave no es" (cuando la anterior falló). */
+// { clave, recordar } o null si cancela
 
 const dialogoClave = document.querySelector('[data-dialogo-clave]');
 const formClave = dialogoClave.querySelector('form');
 const errorClave = dialogoClave.querySelector('[data-clave-error]');
 
-export function pedirClave(conError = false) {
+export async function pedirClave(conError = false) {
     formClave.reset();
     errorClave.hidden = !conError;
-    dialogoClave.returnValue = '';
-    dialogoClave.showModal();
-
-    return new Promise((resolver) => {
-        dialogoClave.addEventListener('close', () => {
-            const clave = formClave.elements.clave.value;
-            if (dialogoClave.returnValue !== 'si' || !clave) {
-                resolver(null);
-                return;
-            }
-            resolver({ clave, recordar: formClave.elements.recordar.checked });
-        }, { once: true });
-    });
+    const boton = await abrirDialogo(dialogoClave);
+    const clave = formClave.elements.clave.value;
+    if (boton !== 'si' || !clave) {
+        return null;
+    }
+    return { clave, recordar: formClave.elements.recordar.checked };
 }

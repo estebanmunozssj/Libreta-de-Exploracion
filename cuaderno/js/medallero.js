@@ -1,9 +1,10 @@
 /* ===== MEDALLERO =====
-   Lo que se ve de los logros (js/logros.js hace las cuentas):
-   la franja del rango en el inicio, la pantalla #/logros y la
-   tarjeta grande que sale al ganar una medalla. */
+   Lo que se ve de los logros: el rango, #/logros y la medalla nueva. */
 
 import { calcularLogros, medallasNuevas, nombreNivel } from './logros.js';
+import { plural } from './especies.js';
+import { crear, abrirDialogo } from './avisos.js';
+import { compartir } from './compartir.js';
 
 
 /* ===== EL RANGO ===== */
@@ -13,7 +14,6 @@ const entradaRelleno = document.querySelector('[data-rango-relleno]');
 const entradaFalta = document.querySelector('[data-rango-falta]');
 const entradaEstrellas = document.querySelector('[data-rango-estrellas]');
 
-// Qué tanto lleva hacia el siguiente rango (0 a 100) y el texto
 function avanceDe({ estrellas, rango, siguienteRango }) {
     if (!siguienteRango) {
         return { porcentaje: 100, texto: 'Llegó al rango más alto' };
@@ -22,11 +22,11 @@ function avanceDe({ estrellas, rango, siguienteRango }) {
     const faltan = siguienteRango.desde - estrellas;
     return {
         porcentaje: Math.round(((estrellas - rango.desde) / tramo) * 100),
-        texto: `${faltan} ${faltan === 1 ? 'estrella' : 'estrellas'} para ${siguienteRango.nombre}`
+        texto: `${plural(faltan, 'estrella', 'estrellas')} para ${siguienteRango.nombre}`
     };
 }
 
-function pintarRango(resultado) {
+export function pintarRango(resultado) {
     const avance = avanceDe(resultado);
     entradaNombre.textContent = resultado.rango.nombre;
     entradaRelleno.style.width = `${avance.porcentaje}%`;
@@ -42,15 +42,6 @@ const textoRango = document.querySelector('[data-logros-rango]');
 const rellenoRango = document.querySelector('[data-logros-relleno]');
 const textoFalta = document.querySelector('[data-logros-falta]');
 const listaMedallas = document.querySelector('[data-medallas]');
-
-function crear(etiqueta, clase, texto) {
-    const elemento = document.createElement(etiqueta);
-    elemento.className = clase;
-    if (texto !== undefined) {
-        elemento.textContent = texto;
-    }
-    return elemento;
-}
 
 function medallaDe(logro) {
     const escondido = logro.secreto && logro.nivel === 0;
@@ -98,7 +89,7 @@ export async function abrirLogros() {
     listaMedallas.replaceChildren(...ordenados.map(medallaDe));
 
     // Viéndolas todas, ya no hay nuevas por avisar
-    await medallasNuevas();
+    await medallasNuevas(resultado);
     pintarRango(resultado);
 }
 
@@ -112,9 +103,17 @@ const textoRangoNuevo = document.querySelector('[data-medalla-rango]');
 
 dialogo.querySelector('[data-medalla-ver]').addEventListener('click', () => dialogo.close());
 
-// Se llama al pasar por el inicio o una sección: si ganó algo, lo celebra
-export async function revisarMedallas() {
-    const { nuevas, rangoNuevo, resultado } = await medallasNuevas();
+// Se comparte la más alta de las que acaba de ganar
+const botonCompartir = dialogo.querySelector('[data-medalla-compartir]');
+let paraCompartir = null;
+botonCompartir.addEventListener('click', () => {
+    if (paraCompartir) {
+        compartir('medalla', paraCompartir.logro, paraCompartir.nivel);
+    }
+});
+
+export async function revisarMedallas(calculado) {
+    const { nuevas, rangoNuevo, resultado } = await medallasNuevas(calculado);
     pintarRango(resultado);
 
     if (!nuevas.length && !rangoNuevo) {
@@ -125,6 +124,8 @@ export async function revisarMedallas() {
     }
 
     rotulo.textContent = nuevas.length > 1 ? `${nuevas.length} medallas nuevas` : 'Medalla nueva';
+    paraCompartir = [...nuevas].sort((a, b) => b.nivel - a.nivel)[0] || null;
+    botonCompartir.hidden = !paraCompartir;
     lista.replaceChildren(...nuevas.map(({ logro, nivel }) => {
         const item = crear('li', 'medalla-nueva__item');
         item.dataset.nivel = nombreNivel(logro, nivel);
@@ -141,6 +142,6 @@ export async function revisarMedallas() {
         textoRangoNuevo.textContent = `Subió de rango: ahora es ${rangoNuevo.nombre}`;
     }
 
-    dialogo.showModal();
     navigator.vibrate?.([40, 60, 40]);
+    await abrirDialogo(dialogo);
 }

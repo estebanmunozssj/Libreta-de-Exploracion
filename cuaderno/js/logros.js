@@ -1,29 +1,30 @@
 /* ===== LOGROS =====
-   Medallas que se ganan solas con lo que ya hay en el cuaderno (no se
-   guarda nada aparte, así también cuentan los registros viejos).
-   Cada logro tiene tres niveles: bronce, plata y oro. Cada nivel da una
-   estrella; los secretos dan dos. Las estrellas suben el rango.
-   Lo único que se guarda es qué medallas ya se mostraron, para avisar
-   de las nuevas con una tarjeta grande. */
+   Las medallas salen de lo que ya hay en el cuaderno, así cuentan
+   también los registros viejos. Tres niveles (bronce, plata, oro),
+   una estrella cada uno; los secretos dan dos. */
 
 import * as guardado from './guardado.js';
+import {
+    especieDe, especiesDelTipo, acerto, semanaDe, horaEnMinutos, etapaDeSalida, partesDe, diasCompletos, plural
+} from './especies.js';
+import { misionesCumplidas } from './misiones.js';
 
-
-/* ===== LA LISTA ===== */
 
 const LOGROS = [
-    { id: 'herbolario', icono: '🌿', nombre: 'Herbolario', que: 'Especies de plantas', metas: [5, 20, 50] },
-    { id: 'avistador', icono: '🦜', nombre: 'Avistador', que: 'Especies de animales', metas: [3, 10, 30] },
-    { id: 'cartografo', icono: '🏞️', nombre: 'Cartógrafo', que: 'Lugares registrados', metas: [3, 10, 25] },
-    { id: 'coleccionista', icono: '🪶', nombre: 'Coleccionista', que: 'Cosas curiosas', metas: [3, 10, 25] },
-    { id: 'caminante', icono: '🥾', nombre: 'Caminante', que: 'Rutas terminadas', metas: [1, 5, 20] },
-    { id: 'ojo', icono: '👁️', nombre: 'Ojo de naturalista', que: 'Adivinó antes de reconocer', metas: [1, 10, 30] },
-    { id: 'botanico', icono: '🍃', nombre: 'Botánico de campo', que: 'Plantas con 3 partes o más', metas: [1, 5, 20] },
-    { id: 'memoria', icono: '🧠', nombre: 'Memoria de monte', que: 'Especies que ya conoce en el repaso', metas: [3, 15, 40] },
-    { id: 'madrugador', icono: '🌅', nombre: 'Madrugador', que: 'Registros antes de las 7 a. m.', metas: [1, 5, 15] },
-    { id: 'nocturno', icono: '🦉', nombre: 'Búho', que: 'Registros después de las 6:30 p. m.', metas: [1, 5, 15] },
-    { id: 'todoterreno', icono: '🧭', nombre: 'Todo terreno', que: 'Días con planta, animal, lugar y cosa', metas: [1, 3, 10] },
-    { id: 'constante', icono: '🔥', nombre: 'Constante', que: 'Semanas seguidas registrando', metas: [2, 4, 12] },
+    { id: 'herbolario', icono: '🌿', nombre: 'Herbolario', que: 'Especies de plantas', metas: [5, 20, 50], unidad: ['especie de planta', 'especies de plantas'], tipo: 'planta' },
+    { id: 'avistador', icono: '🦜', nombre: 'Avistador', que: 'Especies de animales', metas: [3, 10, 30], unidad: ['especie de animal', 'especies de animales'], tipo: 'animal' },
+    { id: 'cartografo', icono: '🏞️', nombre: 'Cartógrafo', que: 'Lugares registrados', metas: [3, 10, 25], unidad: ['lugar', 'lugares'], tipo: 'lugar' },
+    { id: 'coleccionista', icono: '🪶', nombre: 'Coleccionista', que: 'Cosas curiosas', metas: [3, 10, 25], unidad: ['cosa curiosa', 'cosas curiosas'], tipo: 'curiosa' },
+    { id: 'caminante', icono: '🥾', nombre: 'Caminante', que: 'Rutas terminadas', metas: [1, 5, 20], unidad: ['ruta', 'rutas'] },
+    { id: 'ojo', icono: '👁️', nombre: 'Ojo de naturalista', que: 'Adivinó antes de reconocer', metas: [1, 10, 30], unidad: ['adivinanza acertada', 'adivinanzas acertadas'] },
+    { id: 'botanico', icono: '🍃', nombre: 'Botánico de campo', que: 'Plantas con 3 partes o más', metas: [1, 5, 20], unidad: ['planta con 3 partes', 'plantas con 3 partes'] },
+    { id: 'memoria', icono: '🧠', nombre: 'Memoria de monte', que: 'Especies que ya conoce en el repaso', metas: [3, 15, 40], unidad: ['especie aprendida', 'especies aprendidas'] },
+    { id: 'madrugador', icono: '🌅', nombre: 'Madrugador', que: 'Registros antes de las 7 a. m.', metas: [1, 5, 15], unidad: ['registro temprano', 'registros tempranos'] },
+    { id: 'nocturno', icono: '🦉', nombre: 'Búho', que: 'Registros después de las 6:30 p. m.', metas: [1, 5, 15], unidad: ['registro de noche', 'registros de noche'] },
+    { id: 'todoterreno', icono: '🧭', nombre: 'Todo terreno', que: 'Días con planta, animal, lugar y cosa', metas: [1, 3, 10], unidad: ['día completo', 'días completos'] },
+    { id: 'constante', icono: '🔥', nombre: 'Constante', que: 'Semanas seguidas registrando', metas: [2, 4, 12], unidad: ['semana seguida', 'semanas seguidas'] },
+    { id: 'misionero', icono: '🎯', nombre: 'Misionero', que: 'Misiones cumplidas', metas: [3, 12, 40], unidad: ['misión', 'misiones'] },
+    { id: 'semanaCompleta', icono: '🏆', nombre: 'Semana redonda', que: 'Semanas con las 3 misiones', metas: [1, 4, 12], unidad: ['semana redonda', 'semanas redondas'] },
 
     // Secretos: no se dice cómo se ganan hasta ganarlos
     { id: 'cinco', icono: '🌳', nombre: 'Cinco de cinco', que: 'Una planta con hoja, flor, fruto, tallo y entera', pista: 'Una planta, completa', metas: [1], secreto: true },
@@ -44,57 +45,11 @@ const RANGOS = [
 const LLAVE_VISTOS = 'cuaderno-logros';
 
 
-/* ===== CONTAR =====
-   Todo sale de los registros, las rutas y las fotos. */
-
-function sinTildes(texto) {
-    return (texto || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
-        .trim();
-}
-
-function especieDe(hallazgo) {
-    return sinTildes(hallazgo.cientifico || hallazgo.nombre);
-}
-
-// ¿Su adivinanza coincide con lo que se reconoció? Basta el género
-// (la primera palabra del científico) o una palabra del nombre común.
-function acerto(hallazgo) {
-    const ficha = hallazgo.ficha;
-    const adivinanza = sinTildes(hallazgo.adivinanza);
-    if (!ficha || !ficha.encontrado || adivinanza.length < 3) {
-        return false;
-    }
-    const genero = sinTildes(ficha.cientifico).split(' ')[0];
-    const palabras = sinTildes(ficha.nombre).split(/\s+/).filter((cada) => cada.length >= 4);
-    const suyas = adivinanza.split(/\s+/);
-    return (genero.length >= 4 && suyas.includes(genero))
-        || palabras.some((cada) => suyas.includes(cada));
-}
-
-function horaEnMinutos(hora) {
-    const [h, m] = (hora || '').split(':').map(Number);
-    return Number.isFinite(h) ? h * 60 + (m || 0) : null;
-}
-
-function diaDe(hallazgo) {
-    return new Date(hallazgo.creado || 0).toDateString();
-}
-
-// Semanas desde 1970, empezando el lunes
-function semanaDe(hallazgo) {
-    return Math.floor(((hallazgo.creado || 0) / 86400000 + 3) / 7);
-}
+/* ===== CONTAR ===== */
 
 function mesDe(hallazgo) {
     const fecha = new Date(hallazgo.creado || 0);
     return `${fecha.getFullYear()}-${fecha.getMonth()}`;
-}
-
-function especiesDelTipo(hallazgos, tipo) {
-    return new Set(hallazgos.filter((cada) => cada.tipo === tipo).map(especieDe).filter(Boolean)).size;
 }
 
 function mayorRacha(numeros) {
@@ -108,21 +63,12 @@ function mayorRacha(numeros) {
     return mejor;
 }
 
-// Cuántas partes distintas (hoja, flor…) tiene cada planta
-async function partesPorPlanta(hallazgos) {
-    const plantas = hallazgos.filter((cada) => cada.tipo === 'planta' && cada.fotos.length > 1);
-    return Promise.all(plantas.map(async (planta) => {
-        const fotos = await Promise.all(planta.fotos.map((id) => guardado.leer('fotos', id)));
-        return new Set(fotos.filter((cada) => cada && cada.parte).map((cada) => cada.parte)).size;
-    }));
-}
-
 async function contar() {
-    const hallazgos = await guardado.todos('hallazgos');
-    const salidas = await guardado.todos('salidas');
-    const partes = await partesPorPlanta(hallazgos);
+    const [hallazgos, salidas] = await Promise.all([guardado.todos('hallazgos'), guardado.todos('salidas')]);
+    const plantas = hallazgos.filter((cada) => cada.tipo === 'planta' && cada.fotos.length > 1);
+    const partes = (await Promise.all(plantas.map(partesDe))).map((cada) => cada.size);
 
-    // Repaso: la racha de cada especie es la de su registro más repasado
+    // La racha de cada especie es la de su registro más repasado
     const rachas = new Map();
     hallazgos.forEach((cada) => {
         const especie = especieDe(cada);
@@ -131,14 +77,6 @@ async function contar() {
         }
     });
 
-    // Días con los cuatro tipos
-    const tiposPorDia = new Map();
-    hallazgos.forEach((cada) => {
-        const dia = diaDe(cada);
-        tiposPorDia.set(dia, (tiposPorDia.get(dia) || new Set()).add(cada.tipo));
-    });
-
-    // Meses distintos de cada especie
     const mesesPorEspecie = new Map();
     hallazgos.forEach((cada) => {
         const especie = especieDe(cada);
@@ -147,6 +85,8 @@ async function contar() {
         }
     });
 
+    const misiones = await misionesCumplidas(hallazgos, salidas);
+
     const minutos = hallazgos.map((cada) => horaEnMinutos(cada.hora)).filter((cada) => cada !== null);
 
     return {
@@ -154,24 +94,25 @@ async function contar() {
         avistador: especiesDelTipo(hallazgos, 'animal'),
         cartografo: hallazgos.filter((cada) => cada.tipo === 'lugar').length,
         coleccionista: hallazgos.filter((cada) => cada.tipo === 'curiosa').length,
-        caminante: salidas.filter((cada) => (cada.etapa || (cada.horaRegreso ? 'terminada' : '')) === 'terminada').length,
+        caminante: salidas.filter((cada) => etapaDeSalida(cada) === 'terminada').length,
         ojo: hallazgos.filter(acerto).length,
         botanico: partes.filter((cada) => cada >= 3).length,
         memoria: [...rachas.values()].filter((cada) => cada >= 2).length,
         madrugador: minutos.filter((cada) => cada < 7 * 60).length,
         nocturno: minutos.filter((cada) => cada >= 18 * 60 + 30).length,
-        todoterreno: [...tiposPorDia.values()].filter((cada) => cada.size === 4).length,
+        todoterreno: diasCompletos(hallazgos),
         constante: mayorRacha(hallazgos.map(semanaDe)),
+        misionero: misiones.total,
+        semanaCompleta: misiones.semanasCompletas,
         cinco: partes.some((cada) => cada >= 5) ? 1 : 0,
         viejo: [...mesesPorEspecie.values()].some((cada) => cada.size >= 3) ? 1 : 0
     };
 }
 
+// Se recalcula solo cuando algo cambió en el cuaderno
+export const calcularLogros = guardado.hastaQueCambie(calcularDeNuevo);
 
-/* ===== RESULTADO ===== */
-
-// Cada logro con su nivel (0 = todavía nada) y lo que falta para el siguiente
-export async function calcularLogros() {
+async function calcularDeNuevo() {
     const cuentas = await contar();
 
     const logros = LOGROS.map((logro) => {
@@ -206,12 +147,10 @@ export function nombreNivel(logro, nivel = logro.nivel) {
 }
 
 
-/* ===== LAS NUEVAS =====
-   Compara con lo que ya se mostró. La primera vez solo se anota
-   (para no soltar diez medallas juntas de registros viejos). */
-
-export async function medallasNuevas() {
-    const resultado = await calcularLogros();
+// Lo ganado desde la última vez. La primera vez solo se anota,
+// para no soltar diez medallas juntas de registros viejos.
+export async function medallasNuevas(resultado) {
+    resultado = resultado || await calcularLogros();
     const ganadas = resultado.logros.flatMap((logro) =>
         Array.from({ length: logro.nivel }, (_, i) => `${logro.id}:${i + 1}`));
 
@@ -234,4 +173,25 @@ export async function medallasNuevas() {
         : null;
 
     return { nuevas, rangoNuevo, resultado };
+}
+
+
+// Lo que sale en el inicio: "le falta 1 planta para…"
+export function logroMasCerca(resultado) {
+    const candidatos = resultado.logros.filter((cada) => !cada.secreto && cada.siguiente);
+    if (!candidatos.length) {
+        return null;
+    }
+    const masCerca = candidatos.reduce((mejor, cada) => {
+        const avance = cada.valor / cada.siguiente;
+        return !mejor || avance > mejor.avance ? { logro: cada, avance } : mejor;
+    }, null).logro;
+
+    const faltan = masCerca.siguiente - masCerca.valor;
+    return {
+        logro: masCerca,
+        faltan,
+        nivel: nombreNivel(masCerca, masCerca.nivel + 1),
+        texto: `Le ${faltan === 1 ? 'falta' : 'faltan'} ${plural(faltan, ...masCerca.unidad)}`
+    };
 }

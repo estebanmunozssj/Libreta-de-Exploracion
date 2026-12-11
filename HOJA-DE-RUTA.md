@@ -28,7 +28,12 @@ lugar) y en servirle **al lugar que recibe visitantes**.
 - Aprender: adivinar antes de ver, ficha con pistas, repaso con tarjetas.
 - Rutas con etapas (antes, caminando, terminada), punto de partida y llegada, y clima.
 - Dibujo a mano, copia de seguridad, funciona sin señal, se instala en el iPhone.
-- Publicar las rutas en el blog.
+- Publicar las rutas en el blog (fotos en Cloudflare R2).
+- Misiones de la semana: 3 retos que cambian cada lunes, racha de semanas.
+- Láminas para redes (historias 1080 × 1920) en dos estilos, noche y papel:
+  carta de colección de cada registro, medalla, ruta y semana.
+- Premios en el momento: especie nueva, ruta terminada, misión cumplida.
+- Guía de 3 pasos la primera vez y "lo que le falta" para la medalla más cercana.
 
 ## Ideas para que la gente quiera salir
 
@@ -64,8 +69,10 @@ Ordenadas de la más fácil a la más ambiciosa.
 
 ### Etapa 1 · Usted la usa (ahora, 1 a 2 meses)
 - [x] Libro de registros, registrar con foto, partes de la planta
-- [ ] Logros y rangos (en construcción)
-- [ ] Ojo de naturalista (adivinanzas que suman)
+- [x] Logros y rangos
+- [x] Ojo de naturalista (adivinanzas que suman)
+- [x] Misiones de la semana y racha semanal
+- [x] Láminas para compartir en historias
 - [ ] Anotar lo que molesta al usarla en el monte (lista abajo)
 - [ ] El blog muestra también los registros sueltos
 

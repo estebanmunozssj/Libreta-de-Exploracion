@@ -1,12 +1,6 @@
 /* ===== EL CUADERNO: PANTALLAS =====
-   Une todo: muestra la pantalla que toca, llena los formularios
-   y guarda cada cambio apenas se escribe (no hay botón "Guardar").
-   Las pantallas van por la dirección (#/salida/abc), así el botón
-   "atrás" del celular funciona como uno espera:
-   #/                 inicio, la lista de salidas
-   #/salida/ID        una salida
-   #/hallazgo/ID      un hallazgo
-   #/dibujo/ID        el recuadro para dibujar ese hallazgo */
+   Todo se guarda apenas se escribe. Las pantallas van en la dirección
+   (#/salida/abc) para que el botón "atrás" del celular funcione. */
 
 import * as guardado from './guardado.js';
 import { pedirUbicacion, textoPunto, enlaceMaps, buscarClima } from './ubicacion.js';
@@ -16,7 +10,11 @@ import { guardarCopia, recuperarCopia } from './copia.js';
 import * as blog from './publicar.js';
 import { iniciarAprender, mostrarAprender, procesarFila, reconocerSiSePuede, reconocerDeNuevo } from './aprender.js';
 import { abrirTipo, pintarLibro, soltarLibro, tipoActual } from './libro.js';
-import { abrirLogros, revisarMedallas } from './medallero.js';
+import { abrirLogros } from './medallero.js';
+import { revisarPremios, pintarMisiones, celebrarSiEsNueva, celebrarRuta } from './premios.js';
+import { compartir } from './compartir.js';
+import { etapaDeSalida, fotosDe, portadaDe, plural } from './especies.js';
+import { guiaSiEsNuevo } from './guia.js';
 import { abrirRepaso, cerrarRepaso, pintarEntradaRepaso } from './repaso.js';
 
 const pantallas = {};
@@ -29,7 +27,6 @@ const botonVolver = document.querySelector('[data-accion="volver"]');
 const formSalida = document.querySelector('[data-formulario="salida"]');
 const formHallazgo = document.querySelector('[data-formulario="hallazgo"]');
 
-// Lo que está abierto ahora
 let salida = null;
 let hallazgo = null;
 let padre = '#/';
@@ -79,10 +76,6 @@ function horaBonita(texto) {
         .toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' });
 }
 
-function plural(cantidad, una, varias) {
-    return `${cantidad} ${cantidad === 1 ? una : varias}`;
-}
-
 // Las fotos se muestran con direcciones temporales (blob:);
 // al cambiar de pantalla se sueltan para no llenar la memoria
 let direcciones = [];
@@ -108,7 +101,7 @@ function mostrarGuardado(estado) {
 }
 
 // Guarda un rato después de la última tecla (no en cada letra).
-// .ahora() guarda ya mismo lo que esté pendiente (botón Guardar).
+// .ahora() guarda ya lo pendiente (antes de salir de la pantalla).
 function guardarLuego(guardar) {
     let espera = null;
     let pendiente = false;
@@ -145,7 +138,6 @@ function mostrar(nombre, titulo, volverA) {
     avisoGuardado.hidden = true;
     padre = volverA;
     botonVolver.hidden = !volverA;
-    document.documentElement.classList.toggle('editor-abierto', nombre === 'dibujo');
 }
 
 // Para saber si "volver" puede usar el atrás del navegador
@@ -194,7 +186,7 @@ async function abrirRuta() {
         } else if (ruta === 'tipo' && id) {
             const datos = await abrirTipo(id);
             mostrar('tipo', datos.plural, '#/');
-            revisarMedallas();
+            revisarPremios();
         } else if (ruta === 'logros') {
             mostrar('logros', 'Logros', '#/');
             await abrirLogros();
@@ -203,7 +195,12 @@ async function abrirRuta() {
             await abrirRepaso();
         } else {
             await abrirInicio();
-            revisarMedallas();
+            // La primera vez sale la guía; los premios esperan a la próxima
+            if (guiaSiEsNuevo()) {
+                pintarMisiones();
+            } else {
+                revisarPremios();
+            }
         }
     } catch (error) {
         // Si lo que se buscaba ya no existe (lo borré), vuelve al inicio
@@ -222,7 +219,7 @@ const listaSalidas = document.querySelector('[data-lista-salidas]');
 // La ruta que va "caminando" ahora (o null): los registros nuevos quedan en ella
 async function rutaActiva() {
     const salidas = await guardado.todos('salidas');
-    return salidas.find((cada) => etapaDe(cada) === 'caminando') || null;
+    return salidas.find((cada) => etapaDeSalida(cada) === 'caminando') || null;
 }
 
 async function abrirInicio() {
@@ -233,7 +230,6 @@ async function abrirInicio() {
     const salidas = await guardado.todos('salidas');
     const hallazgos = await guardado.todos('hallazgos');
 
-    // La más reciente arriba
     salidas.sort((a, b) => (b.fecha + b.creada).localeCompare(a.fecha + a.creada));
 
     listaSalidas.replaceChildren(...salidas.map((cada) => {
@@ -253,7 +249,7 @@ async function abrirInicio() {
 
         const detalle = document.createElement('span');
         detalle.className = 'renglon__detalle';
-        const enCurso = etapaDe(cada) === 'caminando' ? ' · caminando' : '';
+        const enCurso = etapaDeSalida(cada) === 'caminando' ? ' · caminando' : '';
         detalle.textContent = `${fechaCorta(cada.fecha)} · ${plural(cuantos, 'registro', 'registros')}${enCurso}`;
 
         const flecha = document.createElement('span');
@@ -329,7 +325,7 @@ document.querySelector('[data-recuperar-copia]').addEventListener('change', asyn
     try {
         const cuantas = await recuperarCopia(archivo);
         avisar(`Listo: ${plural(cuantas, 'salida recuperada', 'salidas recuperadas')}`);
-        abrirInicio();
+        abrirRuta();
     } catch (error) {
         avisar('Ese archivo no es una copia del cuaderno');
     }
@@ -463,19 +459,8 @@ const textoFecha = document.querySelector('[data-salida-fecha]');
 const textoNombre = document.querySelector('[data-salida-nombre]');
 const textoResumen = document.querySelector('[data-recorrido-resumen]');
 
-// Las salidas hechas antes de las etapas no tienen el dato: se deduce
-function etapaDe(cada) {
-    if (cada.etapa) {
-        return cada.etapa;
-    }
-    if (cada.horaRegreso) {
-        return 'terminada';
-    }
-    return cada.partida || cada.horaSalida ? 'caminando' : 'antes';
-}
-
 function pintarEtapa() {
-    const etapa = etapaDe(salida);
+    const etapa = etapaDeSalida(salida);
     pantallaSalida.dataset.etapa = etapa;
     pantallaSalida.querySelectorAll('[data-solo]').forEach((parte) => {
         parte.hidden = !parte.dataset.solo.split(' ').includes(etapa);
@@ -536,9 +521,13 @@ document.querySelector('[data-accion="terminar-recorrido"]').addEventListener('c
     formSalida.elements.horaRegreso.value = salida.horaRegreso;
     await cambiarEtapa('terminada');
 
+    // La llegada se marca mientras se celebra lo que trajo
+    const llegada = marcarPunto(bloqueDestino, salida, 'destino', 'salidas');
+    await celebrarRuta(salida);
+
     // El cierre aparece; se lleva la vista hasta allá
     document.querySelector('[data-cierre]').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    await marcarPunto(bloqueDestino, salida, 'destino', 'salidas');
+    await llegada;
     pintarResumen();
 });
 
@@ -623,10 +612,10 @@ async function pintarHallazgos() {
         enlace.dataset.tipo = cada.tipo;
         enlace.href = `#/hallazgo/${cada.id}`;
 
-        // Miniatura: la foto de portada; si no hay, el dibujo; si no, "?"
+        // La portada; si no hay, el dibujo; si no, "?"
         const imagen = document.createElement('span');
         imagen.className = 'renglon__imagen';
-        const portada = cada.portada ? await guardado.leer('fotos', cada.portada) : null;
+        const portada = await portadaDe(cada);
 
         if (portada) {
             const foto = document.createElement('img');
@@ -964,7 +953,6 @@ const guardarHallazgo = guardarLuego(async () => {
 });
 
 formHallazgo.addEventListener('input', (evento) => {
-    // Las fotos tienen su propio manejo
     if (evento.target.matches('[data-fotos]')) {
         return;
     }
@@ -982,12 +970,23 @@ formHallazgo.addEventListener('input', (evento) => {
 });
 
 
-// Guardar hallazgo: guarda ya y vuelve a la salida
 document.querySelector('[data-accion="guardar-hallazgo"]').addEventListener('click', async () => {
     await guardarHallazgo.ahora();
     await guardado.guardar('hallazgos', hallazgo);
+    await celebrarSiEsNueva(hallazgo);
     avisar(`«${hallazgo.nombre || 'Registro'}» guardado ✓`);
     volver();
+});
+
+const botonLaminaRegistro = document.querySelector('[data-accion="lamina-registro"]');
+botonLaminaRegistro.addEventListener('click', async () => {
+    await guardarHallazgo.ahora();
+    compartir('registro', hallazgo);
+});
+
+document.querySelector('[data-accion="lamina-ruta"]').addEventListener('click', async () => {
+    await guardarSalida.ahora();
+    compartir('ruta', salida);
 });
 
 
@@ -1033,10 +1032,11 @@ const textoTomarFoto = document.querySelector('[data-tomar-foto-texto]');
 async function pintarFotos() {
     mostrarAprender(hallazgo);
     textoTomarFoto.textContent = hallazgo.fotos.length ? 'Otra foto' : 'Tomar foto';
+    botonLaminaRegistro.hidden = hallazgo.fotos.length === 0;
     pintarPartes();
-    const fotos = await Promise.all(hallazgo.fotos.map((id) => guardado.leer('fotos', id)));
+    const fotos = await fotosDe(hallazgo);
 
-    listaFotos.replaceChildren(...fotos.filter(Boolean).map((foto, posicion) => {
+    listaFotos.replaceChildren(...fotos.map((foto, posicion) => {
         const esPortada = foto.id === hallazgo.portada;
 
         const item = document.createElement('li');
@@ -1242,7 +1242,7 @@ async function pintarPartes() {
         return;
     }
 
-    const registros = (await Promise.all(hallazgo.fotos.map((id) => guardado.leer('fotos', id)))).filter(Boolean);
+    const registros = await fotosDe(hallazgo);
     let listas = 0;
 
     casillasPartes.forEach((casilla) => {

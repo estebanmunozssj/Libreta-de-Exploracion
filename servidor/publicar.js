@@ -1,42 +1,14 @@
 /* ===== EL SERVIDOR DEL CUADERNO =====
-   Corre en Cloudflare (gratis). Es el único que tiene la llave de
-   GitHub: el celular nunca la ve. El cuaderno le manda una salida
-   con su clave, y este servidor la guarda en el repositorio del blog
-   en un solo commit. GitHub Pages publica el cambio en ~1 minuto.
+   Corre en Cloudflare. Es el único que tiene la llave de GitHub: el
+   celular nunca la ve.
 
-   Dónde queda cada cosa:
-   GitHub (lo liviano, con historial):
-     datos/indice.json              lista de salidas publicadas
-     datos/salidas/ID.json          una salida con sus hallazgos
-     img/salidas/ID/HALLAZGO.svg    dibujos (pocos KB)
-   Cloudflare R2 (las fotos, sin historial: borrar libera espacio):
-     salidas/ID/HUELLA.webp         cada foto y su miniatura
-   El blog ve las fotos en GET /f/ID/HUELLA.webp (este mismo servidor).
+   GitHub (liviano, con historial): datos/indice.json,
+   datos/salidas/ID.json y los dibujos img/salidas/ID/HALLAZGO.svg.
+   R2 (fotos, sin historial): salidas/ID/HUELLA.webp, servidas en GET /f/…
 
-   Las rutas las arma este servidor a partir de los números (id) y de
-   la huella de cada foto, nunca las manda el celular: así nadie puede
-   escribir en otro lado.
-
-   Publicar va en tres pasos:
-   1. POST /revisar      el celular manda la huella (sha) de cada foto
-                         y el servidor dice cuáles no están en R2
-   2. POST /subir        sube las que faltan, de a 20
-   3. POST /publicar     un solo commit con el JSON y los dibujos;
-                         borra de R2 las fotos que ya no van
-   Una foto que ya se subió antes no se vuelve a subir.
-
-   Otras direcciones:
-   GET  /f/ID/HUELLA.ext una foto (para el blog y el cuaderno)
-   POST /probar-clave   ¿la clave está bien?
-   POST /despublicar    quita una salida del blog (y sus fotos de R2)
-   POST /reconocer      dice qué es lo de la foto (reconocer.js)
-
-   Lo que necesita en Cloudflare (ver INSTALAR.md):
-   - vars:    DUENO, REPO, RAMA, ORIGENES (wrangler.toml)
-              FOTOS_URL (opcional: otra dirección para las fotos)
-   - r2:      FOTOS, el espacio "libreta-fotos" (wrangler.toml)
-   - secrets: GITHUB_TOKEN, CLAVE
-              ANTHROPIC_API_KEY, PLANTNET_KEY (para reconocer) */
+   Las rutas las arma este servidor con el id y la huella de cada foto;
+   el celular nunca las manda, así nadie puede escribir en otro lado.
+   Variables y secretos: ver wrangler.toml e INSTALAR.md. */
 
 import { reconocer } from './reconocer.js';
 

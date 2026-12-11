@@ -1,30 +1,21 @@
 /* ===== PUBLICAR EN EL BLOG =====
-   Arma la versión pública de una salida y se la manda al servidor
-   de Cloudflare (servidor/publicar.js): el texto y los dibujos van a
-   GitHub y las fotos a Cloudflare R2.
+   El texto y los dibujos van a GitHub; las fotos, a Cloudflare R2.
 
    Qué NO sale del celular:
-   - el punto de partida exacto, si está marcado "Esconder"
-     (se manda redondeado a ~200 m)
+   - el punto de partida exacto si está en "Esconder" (va redondeado a ~200 m)
    - la ubicación de los hallazgos marcados "Esconder dónde está"
-   - los datos ocultos de las fotos (ya se borraron al reducirlas)
+   - los datos ocultos de las fotos (se borraron al reducirlas)
 
-   Pasos:
-   1. Se calcula la huella de cada foto (SHA-1, como la calcula git).
-   2. El servidor dice cuáles no tiene todavía en R2.
-   3. Solo esas se suben, en tandas.
-   4. Un solo commit con el texto y los dibujos.
-   5. Ya publicada, el celular borra sus fotos grandes y deja solo la
-      miniatura (la grande queda en la nube, foto.nube). Así el cuaderno
-      no se llena. Al quitar la salida del blog, primero se traen de vuelta. */
+   Cada foto se nombra por su huella SHA-1 (la misma de git), así solo se
+   suben las que faltan. Ya publicada, las fotos grandes se borran del
+   celular (queda la miniatura); al quitarla del blog, vuelven. */
 
 import * as guardado from './guardado.js';
 import { redondear } from './ubicacion.js';
 
-// La dirección del servidor la da Cloudflare al instalarlo (INSTALAR.md, paso 4)
 const SERVIDOR_PUBLICO = 'https://libreta-cuaderno.estebandev.workers.dev';
 
-// En el computador se prueba con el servidor de pruebas
+// En el computador, el servidor de pruebas
 const SERVIDOR = location.hostname === 'localhost'
     ? 'http://localhost:8787'
     : SERVIDOR_PUBLICO;
@@ -139,15 +130,6 @@ async function huellasDe(foto) {
     return foto;
 }
 
-function blobABase64(blob) {
-    return new Promise((resolver, rechazar) => {
-        const lector = new FileReader();
-        lector.onload = () => resolver(lector.result.split(',')[1]);
-        lector.onerror = () => rechazar(lector.error);
-        lector.readAsDataURL(blob);
-    });
-}
-
 // Huella corta de un texto, para saber si algo cambió desde que se publicó
 function huellaTexto(texto) {
     let valor = 5381;
@@ -178,7 +160,7 @@ export async function armarPaquete(salida) {
 
     const publicos = [];
     for (const hallazgo of hallazgos) {
-        const fotos = (await Promise.all(hallazgo.fotos.map((id) => guardado.leer('fotos', id)))).filter(Boolean);
+        const fotos = await guardado.leerVarios('fotos', hallazgo.fotos);
 
         const fotosPublicas = [];
         for (const foto of fotos) {
@@ -280,7 +262,7 @@ export async function publicar(salida, clave, alAvanzar) {
     let subidas = 0;
     for (const grupo of tandas) {
         alAvanzar(`Subiendo fotos: ${subidas} de ${faltan.length}…`);
-        const contenido = await Promise.all(grupo.map((sha) => blobABase64(archivos.get(sha))));
+        const contenido = await Promise.all(grupo.map((sha) => base64De(archivos.get(sha))));
         const { shas } = await llamar('/subir', { id: publica.id, archivos: contenido }, clave);
 
         // El servidor debe haberles puesto la misma huella que calculó el celular
@@ -305,7 +287,7 @@ export async function publicar(salida, clave, alAvanzar) {
 async function fotosDeSalida(salida) {
     const hallazgos = await guardado.buscar('hallazgos', 'salidaId', salida.id);
     const ids = hallazgos.flatMap((hallazgo) => hallazgo.fotos);
-    return (await Promise.all(ids.map((id) => guardado.leer('fotos', id)))).filter(Boolean);
+    return guardado.leerVarios('fotos', ids);
 }
 
 // fotos: huella → dirección en la nube (lo devuelve /publicar)

@@ -26,6 +26,24 @@
     <link rel="stylesheet" href="../css/estilos.css">
     <link rel="stylesheet" href="css/cuaderno.css">
 
+    <!-- Los módulos se piden todos de una vez, no uno detrás del otro.
+         laminas.js no: se carga al compartir. -->
+    <link rel="modulepreload" href="js/guardado.js">
+    <link rel="modulepreload" href="js/ubicacion.js">
+    <link rel="modulepreload" href="js/fotos.js">
+    <link rel="modulepreload" href="js/avisos.js">
+    <link rel="modulepreload" href="js/copia.js">
+    <link rel="modulepreload" href="js/publicar.js">
+    <link rel="modulepreload" href="js/aprender.js">
+    <link rel="modulepreload" href="js/repaso.js">
+    <link rel="modulepreload" href="js/libro.js">
+    <link rel="modulepreload" href="js/logros.js">
+    <link rel="modulepreload" href="js/medallero.js">
+    <link rel="modulepreload" href="js/especies.js">
+    <link rel="modulepreload" href="js/misiones.js">
+    <link rel="modulepreload" href="js/compartir.js">
+    <link rel="modulepreload" href="js/premios.js">
+    <link rel="modulepreload" href="js/guia.js">
     <script type="module" src="js/cuaderno.js"></script>
     <script type="module" src="js/instalar.js"></script>
 </head>
@@ -66,6 +84,7 @@
                     <span class="rango__nombre" data-rango-nombre>Caminante</span>
                     <span class="rango__barra"><span class="rango__relleno" data-rango-relleno></span></span>
                     <span class="rango__falta" data-rango-falta></span>
+                    <span class="rango__cerca" data-rango-cerca hidden></span>
                 </span>
                 <span class="rango__estrellas" data-rango-estrellas>0 ★</span>
             </a>
@@ -118,6 +137,19 @@
                 </a>
             </nav>
 
+            <!-- Misiones de la semana: tres retos que cambian cada lunes (js/premios.js) -->
+            <section class="misiones" aria-labelledby="titulo-misiones">
+                <div class="misiones__cabeza">
+                    <h2 class="subtitulo" id="titulo-misiones">Misiones de la semana</h2>
+                    <span class="misiones__quedan" data-misiones-quedan></span>
+                </div>
+                <ol class="misiones__lista" data-misiones-lista></ol>
+                <div class="misiones__pie">
+                    <p class="misiones__racha" data-misiones-racha></p>
+                    <button class="boton-texto" type="button" data-accion="lamina-semana">Compartir mi semana</button>
+                </div>
+            </section>
+
             <!-- Repaso: tarjetas con las fotos de lo que ya conozco (js/repaso.js) -->
             <a class="repaso-entrada" href="#/repaso" data-repaso-entrada hidden>
                 <span class="repaso-entrada__texto">
@@ -152,6 +184,8 @@
                 </div>
                 <p class="copia__espacio" data-espacio></p>
             </details>
+
+            <button class="boton-texto inicio__guia" type="button" data-accion="abrir-guia">¿Cómo funciona el cuaderno?</button>
         </section>
 
 
@@ -295,6 +329,9 @@
                 </details>
             </form>
 
+            <!-- La lámina de la ruta, para historias (js/laminas.js) -->
+            <button class="boton boton--secundario boton--ancho salida__lamina" type="button" data-solo="terminada" data-accion="lamina-ruta">Lámina de la ruta para redes</button>
+
             <!-- Publicar: manda la salida al blog (js/publicar.js) -->
             <section class="grupo publicacion" data-solo="terminada" aria-labelledby="titulo-publicacion">
                 <h2 class="grupo__titulo" id="titulo-publicacion">En el blog</h2>
@@ -403,6 +440,9 @@
                     <article class="ficha" data-ficha hidden></article>
                     <button class="boton-texto aprender__otra" type="button" data-accion="reconocer-otra" hidden>¿No es esa? Reconocer otra vez</button>
                 </fieldset>
+
+                <!-- Su carta de colección, para historias (js/laminas.js) -->
+                <button class="boton boton--secundario boton--ancho registro__lamina" type="button" data-accion="lamina-registro">Lámina para redes</button>
 
                 <fieldset class="grupo">
                     <legend class="grupo__titulo" id="titulo-hallazgo">Nombre</legend>
@@ -521,78 +561,6 @@
         </section>
 
 
-        <!-- ===== EL RECUADRO PARA DIBUJAR =====
-             Ocupa toda la pantalla. Cada trazo se guarda como línea
-             (no como foto), por eso sale un SVG de verdad. -->
-        <section class="pantalla pantalla--dibujo" data-pantalla="dibujo" aria-label="Dibujar" hidden>
-            <div class="editor">
-
-                <div class="editor__arriba">
-                    <button class="boton-texto" type="button" data-editor="cancelar">Cancelar</button>
-                    <div class="editor__historia">
-                        <button class="editor__icono" type="button" data-editor="deshacer" aria-label="Deshacer">↶</button>
-                        <button class="editor__icono" type="button" data-editor="rehacer" aria-label="Rehacer">↷</button>
-                    </div>
-                    <button class="boton boton--principal boton--corto" type="button" data-editor="listo">Listo</button>
-                </div>
-
-                <div class="editor__lienzo" data-editor-marco>
-                    <canvas class="editor__canvas" data-editor-canvas aria-label="Recuadro para dibujar con el dedo"></canvas>
-                </div>
-
-                <div class="editor__herramientas">
-                    <div class="editor__fila" role="radiogroup" aria-label="Herramienta">
-                        <label class="ficha-opcion">
-                            <input class="solo-lector" type="radio" name="herramienta" value="linea" checked>
-                            <span>Lápiz</span>
-                        </label>
-                        <label class="ficha-opcion">
-                            <input class="solo-lector" type="radio" name="herramienta" value="relleno">
-                            <span>Relleno</span>
-                        </label>
-                        <label class="ficha-opcion">
-                            <input class="solo-lector" type="radio" name="herramienta" value="borrar">
-                            <span>Borrar</span>
-                        </label>
-                    </div>
-
-                    <div class="editor__fila" role="radiogroup" aria-label="Grosor">
-                        <label class="grosor">
-                            <input class="solo-lector" type="radio" name="grosor" value="2">
-                            <span class="grosor__punto grosor__punto--fino"><span class="solo-lector">Fino</span></span>
-                        </label>
-                        <label class="grosor">
-                            <input class="solo-lector" type="radio" name="grosor" value="4.5" checked>
-                            <span class="grosor__punto grosor__punto--medio"><span class="solo-lector">Medio</span></span>
-                        </label>
-                        <label class="grosor">
-                            <input class="solo-lector" type="radio" name="grosor" value="8">
-                            <span class="grosor__punto grosor__punto--grueso"><span class="solo-lector">Grueso</span></span>
-                        </label>
-                    </div>
-
-                    <!-- Los colores los pone js/dibujo.js (salen de la paleta del blog).
-                         Son botones en dos filas, sin correr de lado: en el iPhone
-                         el toque dentro de una fila que se corre se confundía con arrastrar. -->
-                    <div class="editor__colores" aria-label="Color" data-editor-colores></div>
-
-                    <div class="editor__fila">
-                        <label class="interruptor interruptor--corto">
-                            <input class="interruptor__caja" type="checkbox" data-editor="pulir" checked>
-                            <span class="interruptor__texto">Pulir</span>
-                        </label>
-                        <label class="interruptor interruptor--corto" data-editor-calcar-caja>
-                            <input class="interruptor__caja" type="checkbox" data-editor="calcar">
-                            <span class="interruptor__texto">Calcar foto</span>
-                        </label>
-                        <label class="editor__opacidad" data-editor-opacidad hidden>
-                            <span class="solo-lector">Qué tanto se ve la foto</span>
-                            <input type="range" min="0.1" max="0.8" step="0.05" value="0.4" data-editor="opacidad">
-                        </label>
-                    </div>
-                </div>
-            </div>
-        </section>
     </main>
 
 
@@ -617,8 +585,76 @@
             <ul class="medalla-nueva__lista" data-medalla-lista></ul>
             <p class="medalla-nueva__rango" data-medalla-rango hidden></p>
             <div class="pregunta__botones">
-                <a class="boton boton--secundario boton--corto" href="#/logros" data-medalla-ver>Ver logros</a>
-                <button class="boton boton--principal boton--corto" value="ok">¡Bien!</button>
+                <button class="boton boton--secundario boton--corto" value="ok">¡Bien!</button>
+                <button class="boton boton--principal boton--corto" type="button" data-medalla-compartir>Compartir</button>
+            </div>
+            <a class="boton-texto premio__enlace" href="#/logros" data-medalla-ver>Ver todos los logros</a>
+        </form>
+    </dialog>
+
+    <!-- Premio: especie nueva o misión cumplida (js/premios.js) -->
+    <dialog class="pregunta premio" data-premio>
+        <form method="dialog" class="pregunta__caja">
+            <p class="premio__rotulo" data-premio-rotulo></p>
+            <div class="premio__figura" data-premio-figura></div>
+            <p class="premio__titulo" data-premio-titulo></p>
+            <p class="premio__texto" data-premio-texto></p>
+            <div class="premio__avance" data-premio-avance hidden>
+                <span class="premio__avance-texto" data-premio-avance-texto></span>
+                <span class="rango__barra"><span class="rango__relleno" data-premio-avance-relleno></span></span>
+            </div>
+            <div class="pregunta__botones">
+                <button class="boton boton--secundario boton--corto" value="ok" data-premio-seguir>Seguir</button>
+                <button class="boton boton--principal boton--corto" type="button" data-premio-lamina>Ver lámina</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Lámina para redes: se ve, se cambia el estilo y se comparte (js/laminas.js) -->
+    <dialog class="lamina" data-lamina>
+        <form method="dialog" class="lamina__caja">
+            <div class="lamina__marco">
+                <img class="lamina__imagen" alt="La lámina para compartir" data-lamina-imagen>
+                <p class="lamina__cargando" data-lamina-cargando>Preparando…</p>
+            </div>
+            <div class="lamina__estilos" aria-label="Estilo">
+                <button class="lamina__estilo" type="button" data-lamina-estilo="noche" aria-pressed="true">Noche</button>
+                <button class="lamina__estilo" type="button" data-lamina-estilo="papel" aria-pressed="false">Papel</button>
+            </div>
+            <div class="pregunta__botones">
+                <button class="boton boton--secundario boton--corto" value="cerrar">Cerrar</button>
+                <button class="boton boton--principal boton--corto" type="button" data-lamina-compartir>Compartir</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Cómo funciona: sale la primera vez (js/guia.js) -->
+    <dialog class="pregunta guia" data-guia>
+        <form method="dialog" class="pregunta__caja">
+            <ol class="guia__pasos" data-guia-pasos>
+                <li class="guia__paso" data-guia-paso>
+                    <span class="guia__numero">1</span>
+                    <span class="guia__icono" aria-hidden="true">📸</span>
+                    <p class="guia__titulo">Salga y tome la foto</p>
+                    <p class="guia__texto">Toque <strong>Plantas</strong>, <strong>Animales</strong>, <strong>Lugares</strong> o <strong>Cosas</strong> y tome la foto. Se guarda sola, con la hora y el lugar. Funciona sin señal.</p>
+                </li>
+                <li class="guia__paso" data-guia-paso hidden>
+                    <span class="guia__numero">2</span>
+                    <span class="guia__icono" aria-hidden="true">🔎</span>
+                    <p class="guia__titulo">Adivine y aprenda</p>
+                    <p class="guia__texto">Escriba qué cree que es y después toque <strong>Reconocer</strong>. Si atina, suma. Con <strong>Repasar</strong> se le queda en la memoria.</p>
+                </li>
+                <li class="guia__paso" data-guia-paso hidden>
+                    <span class="guia__numero">3</span>
+                    <span class="guia__icono" aria-hidden="true">🏆</span>
+                    <p class="guia__titulo">Gane y comparta</p>
+                    <p class="guia__texto">Cada lunes hay <strong>3 misiones</strong> nuevas. Cada especie nueva es una lámina de su colección, y las medallas suben su rango. Todo se puede compartir en historias.</p>
+                </li>
+            </ol>
+            <div class="guia__puntos" aria-hidden="true" data-guia-puntos><span></span><span></span><span></span></div>
+            <div class="pregunta__botones">
+                <button class="boton boton--secundario boton--corto" value="saltar" data-guia-saltar>Saltar</button>
+                <button class="boton boton--principal boton--corto" type="button" data-guia-siguiente>Siguiente</button>
             </div>
         </form>
     </dialog>

@@ -1,19 +1,20 @@
 /* ===== GUARDADO EN EL CELULAR =====
-   Todo se guarda en IndexedDB, la "bodega" del navegador: aguanta
-   fotos y funciona sin internet. Hay tres cajones:
-   - salidas:   cada caminata
-   - hallazgos: lo que me encontré (cada uno sabe de qué salida es)
-   - fotos:     las fotos ya reducidas (cada una sabe de qué hallazgo es)
-   Este archivo solo abre, lee, guarda y borra; no sabe de pantallas. */
+   IndexedDB, con tres cajones: salidas, hallazgos (cada uno con su
+   salidaId) y fotos (cada una con su hallazgoId). */
 
 const NOMBRE = 'libreta-cuaderno';
 const VERSION = 1;
 
 let conexion = null;
+let cambios = 0;
+
+// Salidas y hallazgos se leen enteros muchas veces por pantalla: se guardan
+// en memoria hasta el próximo cambio. Las fotos no (pesan).
+const enMemoria = new Map();
+const SE_RECUERDAN = ['salidas', 'hallazgos'];
 
 
-/* ===== ABRIR =====
-   La primera vez crea los cajones. Después reusa la misma conexión. */
+/* ===== ABRIR ===== */
 
 function abrir() {
     if (conexion) {
@@ -46,7 +47,6 @@ function abrir() {
     return conexion;
 }
 
-// Convierte un pedido de IndexedDB en una promesa (para usar await)
 function esperar(pedido) {
     return new Promise((resolver, rechazar) => {
         pedido.onsuccess = () => resolver(pedido.result);
@@ -67,7 +67,23 @@ export async function leer(nombre, id) {
 }
 
 export async function todos(nombre) {
-    return esperar((await cajon(nombre)).getAll());
+    if (!SE_RECUERDAN.includes(nombre)) {
+        return esperar((await cajon(nombre)).getAll());
+    }
+    if (!enMemoria.has(nombre)) {
+        const lectura = cajon(nombre).then((almacen) => esperar(almacen.getAll()));
+        lectura.catch(() => enMemoria.delete(nombre));
+        enMemoria.set(nombre, lectura);
+    }
+    // Copia de la lista: hay quien la ordena
+    return (await enMemoria.get(nombre)).slice();
+}
+
+// Varias de una vez, en una sola transacción (las que no existen se saltan)
+export async function leerVarios(nombre, ids) {
+    const almacen = await cajon(nombre);
+    const leidos = await Promise.all(ids.map((id) => esperar(almacen.get(id))));
+    return leidos.filter(Boolean);
 }
 
 // Ej.: todos los hallazgos de una salida
@@ -81,24 +97,46 @@ export async function buscar(nombre, indice, valor) {
 export async function guardar(nombre, objeto) {
     objeto.actualizado = Date.now();
     await esperar((await cajon(nombre, 'readwrite')).put(objeto));
+    cambiado(nombre);
     return objeto;
 }
 
 export async function borrar(nombre, id) {
-    return esperar((await cajon(nombre, 'readwrite')).delete(id));
+    await esperar((await cajon(nombre, 'readwrite')).delete(id));
+    cambiado(nombre);
+}
+
+function cambiado(nombre) {
+    cambios += 1;
+    enMemoria.delete(nombre);
+}
+
+// Guarda el resultado de una cuenta pesada hasta que algo se guarde o se borre.
+// Así el inicio no recalcula los logros tres veces seguidas.
+export function hastaQueCambie(calcular) {
+    let calculadoEn = -1;
+    let resultado = null;
+    return () => {
+        if (calculadoEn !== cambios) {
+            calculadoEn = cambios;
+            resultado = calcular();
+            resultado.catch(() => {
+                calculadoEn = -1;
+            });
+        }
+        return resultado;
+    };
 }
 
 
-/* ===== NÚMERO ÚNICO =====
-   Cada salida, hallazgo y foto lleva uno: la hora + algo al azar. */
+// La hora + algo al azar
 
 export function nuevoId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
 
-/* ===== QUE NO SE BORRE =====
-   Le pide al navegador que no limpie estos datos cuando le falte espacio. */
+// Que el navegador no lo borre cuando le falte espacio
 
 export async function pedirQueNoSeBorre() {
     if (navigator.storage && navigator.storage.persist) {

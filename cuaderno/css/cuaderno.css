@@ -65,9 +65,8 @@ html {
     min-height: var(--alto-encabezado);
     padding: env(safe-area-inset-top) var(--esp-4) 0;
     border-bottom: 1px solid var(--linea);
-    background: rgb(8 9 10 / 0.92);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    /* Casi sólida y sin desenfoque: el blur hace pesado el scroll en iPhone */
+    background: rgb(8 9 10 / 0.97);
 }
 
 .barra__volver {
@@ -143,11 +142,6 @@ html {
 
 .pantalla {
     padding: var(--esp-5) var(--esp-4) calc(7rem + env(safe-area-inset-bottom));
-}
-
-.pantalla__intro {
-    margin-top: var(--esp-3);
-    color: var(--texto-suave);
 }
 
 .subtitulo {
@@ -433,10 +427,6 @@ textarea.campo__entrada {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
     gap: var(--esp-3);
-}
-
-.campo--crece {
-    grid-column: span 2;
 }
 
 
@@ -1588,74 +1578,6 @@ textarea.campo__entrada {
 }
 
 
-/* ===== VISTA DEL DIBUJO =====
-   El SVG guardado, en su recuadro 4:3. Al tocar "Ver cómo se dibuja"
-   cada trazo aparece en el orden en que lo hice (así se verá en el blog). */
-
-.dibujo-vista {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    border: 2px dashed var(--linea-fuerte);
-    border-radius: var(--radio);
-    background-color: var(--fondo);
-}
-
-.dibujo-vista svg {
-    width: 100%;
-    height: 100%;
-}
-
-.dibujo-vista__vacio {
-    color: var(--texto-suave);
-    font-size: 0.875rem;
-}
-
-.dibujo-vista__botones {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--esp-4);
-}
-
-/* Cada trazo se "dibuja" uno tras otro; --orden lo pone js/cuaderno.js */
-.dibujo-vista--dibujandose .trazo {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    animation: trazar 0.5s ease-out forwards;
-    animation-delay: calc(var(--orden) * 0.18s);
-}
-
-.dibujo-vista--dibujandose .trazo--relleno {
-    fill-opacity: 0;
-    animation-name: trazar, rellenar;
-    animation-duration: 0.5s, 0.35s;
-    animation-delay: calc(var(--orden) * 0.18s), calc(var(--orden) * 0.18s + 0.4s);
-}
-
-@keyframes trazar {
-    to {
-        stroke-dashoffset: 0;
-    }
-}
-
-@keyframes rellenar {
-    to {
-        fill-opacity: 1;
-    }
-}
-
-/* Sin movimiento si el celular lo pide */
-@media (prefers-reduced-motion: reduce) {
-    .dibujo-vista--dibujandose .trazo {
-        animation: none;
-        stroke-dashoffset: 0;
-        fill-opacity: 1;
-    }
-}
-
-
 /* ===== EN EL BLOG =====
    Estado de la publicación: gris sin publicar, verde al día,
    oro si hay cambios que todavía no están en el blog. */
@@ -1746,200 +1668,6 @@ textarea.campo__entrada {
 }
 
 
-/* ===== EL RECUADRO PARA DIBUJAR =====
-   Tapa toda la pantalla (también la barra). Arriba: cancelar,
-   deshacer y listo. Al medio: el lienzo 4:3. Abajo: herramientas. */
-
-/* Mientras se dibuja, la página de atrás no se mueve */
-.editor-abierto,
-.editor-abierto body {
-    overflow: hidden;
-}
-
-.pantalla--dibujo {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    padding: 0;
-    background-color: var(--fondo);
-}
-
-.editor {
-    display: grid;
-    /* minmax(0, …): el lienzo se ajusta al espacio, no al revés */
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    height: 100%;
-    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-}
-
-.editor__arriba {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--esp-3);
-    padding: var(--esp-2) var(--esp-4);
-}
-
-.editor__arriba .boton-texto {
-    color: var(--texto-suave);
-}
-
-.editor__historia {
-    display: flex;
-    gap: var(--esp-2);
-}
-
-.editor__icono {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 1px solid var(--linea-fuerte);
-    border-radius: 50%;
-    background-color: var(--tarjeta);
-    font-size: 1.25rem;
-    cursor: pointer;
-}
-
-.editor__icono:disabled {
-    opacity: 0.3;
-}
-
-/* El lienzo ocupa lo que sobra; js/dibujo.js lo ajusta a 4:3 */
-.editor__lienzo {
-    display: grid;
-    place-items: center;
-    min-width: 0;
-    min-height: 0;
-    overflow: hidden;
-    padding: 0 var(--esp-2);
-}
-
-.editor__canvas {
-    display: block;
-    border-radius: var(--radio);
-    box-shadow: 0 0 0 1px var(--linea-fuerte);
-    /* El dedo dibuja: no mueve ni agranda la página */
-    touch-action: none;
-    -webkit-user-select: none;
-    user-select: none;
-    -webkit-touch-callout: none;
-}
-
-.editor__herramientas {
-    display: grid;
-    gap: var(--esp-3);
-    padding: var(--esp-3) var(--esp-4) var(--esp-4);
-    border-top: 1px solid var(--linea);
-    background-color: var(--tarjeta);
-}
-
-.editor__fila {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--esp-2);
-}
-
-/* Lápiz, Relleno, Borrar */
-.ficha-opcion span {
-    display: grid;
-    place-items: center;
-    min-height: 2.5rem;
-    padding: 0 var(--esp-3);
-    border: 1px solid var(--linea-fuerte);
-    border-radius: 999px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.ficha-opcion input:checked + span {
-    border-color: var(--texto);
-    background-color: var(--texto);
-    color: var(--fondo);
-}
-
-/* Grosor: tres puntos de distinto tamaño */
-.grosor {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    cursor: pointer;
-}
-
-.grosor:has(input:checked) {
-    box-shadow: inset 0 0 0 2px var(--texto);
-}
-
-.grosor__punto {
-    border-radius: 50%;
-    background-color: var(--texto);
-}
-
-.grosor__punto--fino {
-    width: 0.25rem;
-    height: 0.25rem;
-}
-
-.grosor__punto--medio {
-    width: 0.5rem;
-    height: 0.5rem;
-}
-
-.grosor__punto--grueso {
-    width: 0.875rem;
-    height: 0.875rem;
-}
-
-/* Colores: dos filas de círculos; el escogido lleva aro blanco */
-.editor__colores {
-    display: grid;
-    grid-template-columns: repeat(6, 2.5rem);
-    justify-content: space-between;
-    gap: var(--esp-2);
-}
-
-.color {
-    width: 2.5rem;
-    height: 2.5rem;
-    padding: 0;
-    border: 2px solid var(--linea-fuerte);
-    border-radius: 50%;
-    cursor: pointer;
-    touch-action: manipulation;
-}
-
-.color[aria-pressed="true"] {
-    border-color: var(--fondo);
-    box-shadow: 0 0 0 3px var(--texto);
-}
-
-.color:focus-visible {
-    outline: 2px solid var(--lima);
-    outline-offset: 4px;
-}
-
-.grosor input:focus-visible + .grosor__punto,
-.ficha-opcion input:focus-visible + span {
-    outline: 2px solid var(--lima);
-    outline-offset: 3px;
-}
-
-.editor__opacidad {
-    flex: 1 1 5rem;
-    min-width: 0;
-}
-
-.editor__opacidad input {
-    width: 100%;
-    accent-color: var(--lima);
-}
-
-
 /* ===== AVISOS =====
    "Guardado", "Foto lista"… aparece abajo y se va solo. */
 
@@ -1993,17 +1721,466 @@ textarea.campo__entrada {
 }
 
 
+/* ===== MISIONES DE LA SEMANA =====
+   Tres retos en el inicio (js/premios.js). La cumplida se pinta de
+   lima y su barra queda llena. */
+
+.misiones {
+    margin-top: var(--esp-6);
+    padding: var(--esp-4);
+    border: 2px solid var(--oro);
+    border-radius: 0.875rem;
+    background-color: var(--tarjeta);
+    box-shadow: 0.25rem 0.25rem 0 var(--oro);
+}
+
+.misiones__cabeza {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--esp-3);
+}
+
+.misiones__cabeza .subtitulo {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.misiones__quedan {
+    flex-shrink: 0;
+    color: var(--oro);
+    font-family: var(--letra-juego);
+    font-size: 0.5625rem;
+    text-transform: uppercase;
+}
+
+.misiones__lista {
+    display: grid;
+    gap: var(--esp-3);
+    margin-top: var(--esp-4);
+    list-style: none;
+}
+
+.mision {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+}
+
+.mision__icono {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px solid var(--linea-fuerte);
+    border-radius: 50%;
+    background-color: var(--fondo);
+    font-size: 1.25rem;
+}
+
+.mision__cuerpo {
+    display: grid;
+    flex: 1;
+    gap: 0.375rem;
+}
+
+.mision__texto {
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.mision__estado {
+    flex-shrink: 0;
+    min-width: 2.5rem;
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    text-align: right;
+}
+
+.mision[data-cumplida="true"] .mision__icono {
+    border-color: var(--lima);
+    box-shadow: 0 0 0.75rem rgb(180 255 0 / 0.35);
+}
+
+.mision[data-cumplida="true"] .mision__texto {
+    color: var(--texto-suave);
+    text-decoration: line-through;
+    text-decoration-color: var(--lima);
+}
+
+.mision[data-cumplida="true"] .rango__relleno {
+    background-color: var(--lima);
+}
+
+.mision[data-cumplida="true"] .mision__estado {
+    color: var(--lima);
+    font-size: 1rem;
+}
+
+.misiones__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-2) var(--esp-4);
+    margin-top: var(--esp-3);
+    padding-top: var(--esp-3);
+    border-top: 1px dashed var(--linea-fuerte);
+}
+
+.misiones__racha {
+    flex: 1 1 12rem;
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+/* Racha a punto de perderse: en rojo */
+.misiones__racha[data-peligro="true"] {
+    color: var(--cereza-texto);
+    font-weight: 600;
+}
+
+/* "Le falta 1 planta para…" dentro de la franja del rango */
+.rango__cerca {
+    color: var(--lima);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.registro__lamina,
+.salida__lamina {
+    margin-top: var(--esp-5);
+}
+
+.inicio__guia {
+    display: flex;
+    margin: var(--esp-5) auto 0;
+}
+
+
+/* ===== PREMIO =====
+   Especie nueva o misión cumplida: entra rebotando, con la foto en
+   un círculo brillante y la barra que se llena (js/premios.js). */
+
+.premio[open] {
+    animation: medalla-entra 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.premio .pregunta__caja {
+    justify-items: center;
+    gap: var(--esp-3);
+    text-align: center;
+}
+
+.premio__rotulo {
+    color: var(--oro);
+    font-family: var(--letra-juego);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.premio__figura {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 8.5rem;
+    height: 8.5rem;
+    margin: var(--esp-2) 0;
+}
+
+/* Rayos que giran detrás */
+.premio__figura::before {
+    content: "";
+    position: absolute;
+    inset: -2.5rem;
+    background: repeating-conic-gradient(rgb(255 194 26 / 0.22) 0 10deg, transparent 10deg 20deg);
+    border-radius: 50%;
+    mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+    animation: girar 14s linear infinite;
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(1turn);
+    }
+}
+
+.premio__foto,
+.premio__icono {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 4px solid var(--oro);
+    border-radius: 50%;
+    background-color: var(--fondo);
+    box-shadow: 0 0 1.5rem rgb(255 194 26 / 0.5);
+    object-fit: cover;
+}
+
+.premio__icono {
+    font-size: 3.5rem;
+}
+
+.premio__titulo {
+    font-family: var(--letra-titulo);
+    font-size: 2.25rem;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.premio__texto {
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+}
+
+.premio__avance {
+    display: grid;
+    gap: var(--esp-2);
+    width: 100%;
+    padding: var(--esp-3);
+    border-radius: var(--radio);
+    background-color: var(--fondo);
+    text-align: left;
+}
+
+.premio__avance-texto {
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.premio__avance .rango__relleno {
+    transition-duration: 1s;
+}
+
+.premio .pregunta__botones {
+    justify-content: center;
+    width: 100%;
+    margin-top: var(--esp-2);
+}
+
+.premio__enlace {
+    justify-self: center;
+    font-size: 0.8125rem;
+}
+
+.medalla-nueva .premio__enlace {
+    margin-top: calc(var(--esp-3) * -1);
+}
+
+
+/* ===== LÁMINA PARA REDES =====
+   La vista previa ocupa casi toda la pantalla, con la proporción de
+   una historia (9:16). Debajo: el estilo y "Compartir". */
+
+.lamina {
+    width: min(24rem, calc(100% - 1.5rem));
+    max-width: none;
+    max-height: calc(100dvh - 1.5rem);
+    padding: 0;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 1rem;
+    background-color: var(--tarjeta);
+    color: var(--texto);
+}
+
+.lamina::backdrop {
+    background: rgb(0 0 0 / 0.85);
+}
+
+.lamina[open] {
+    animation: lamina-entra 0.35s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+@keyframes lamina-entra {
+    from {
+        opacity: 0;
+        transform: translateY(2rem) scale(0.96);
+    }
+}
+
+.lamina__caja {
+    display: grid;
+    gap: var(--esp-4);
+    padding: var(--esp-4);
+}
+
+.lamina__marco {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 9 / 16;
+    max-height: calc(100dvh - 12rem);
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: 0.625rem;
+    background-color: var(--fondo);
+}
+
+.lamina__imagen {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.lamina__imagen:not([src]) {
+    visibility: hidden;
+}
+
+.lamina__cargando {
+    position: absolute;
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.5625rem;
+    text-transform: uppercase;
+    animation: parpadear 1.2s ease-in-out infinite;
+}
+
+.lamina__estilos {
+    display: flex;
+    justify-content: center;
+    gap: var(--esp-2);
+}
+
+.lamina__estilo {
+    min-height: 2.5rem;
+    padding: 0 var(--esp-4);
+    border: 2px solid var(--linea-fuerte);
+    border-radius: 999px;
+    background: none;
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.lamina__estilo[aria-pressed="true"] {
+    border-color: var(--lima);
+    color: var(--texto);
+}
+
+.lamina .pregunta__botones {
+    justify-content: space-between;
+}
+
+.lamina .pregunta__botones .boton {
+    flex: 1;
+}
+
+.lamina [data-lamina-compartir]:disabled {
+    opacity: 0.5;
+}
+
+
+/* ===== GUÍA: CÓMO FUNCIONA ===== */
+
+.guia .pregunta__caja {
+    gap: var(--esp-4);
+}
+
+.guia__pasos {
+    list-style: none;
+}
+
+.guia__paso {
+    display: grid;
+    justify-items: center;
+    gap: var(--esp-3);
+    min-height: 16rem;
+    text-align: center;
+    animation: guia-entra 0.3s ease-out;
+}
+
+@keyframes guia-entra {
+    from {
+        opacity: 0;
+        transform: translateX(1.5rem);
+    }
+}
+
+.guia__numero {
+    color: var(--lima);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+}
+
+.guia__numero::before {
+    content: "PASO ";
+}
+
+.guia__icono {
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    border: 3px solid var(--lima);
+    border-radius: 50%;
+    background-color: var(--fondo);
+    box-shadow: 0.25rem 0.25rem 0 var(--lima);
+    font-size: 2.5rem;
+}
+
+.guia__titulo {
+    font-family: var(--letra-titulo);
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.guia__texto {
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.guia__texto strong {
+    color: var(--texto);
+}
+
+.guia__puntos {
+    display: flex;
+    justify-content: center;
+    gap: var(--esp-2);
+}
+
+.guia__puntos span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: var(--linea-fuerte);
+    transition: width var(--transicion), background-color var(--transicion);
+}
+
+.guia__puntos .guia__punto--activo {
+    width: 1.5rem;
+    background-color: var(--lima);
+}
+
+.guia .pregunta__botones {
+    justify-content: space-between;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .premio__figura::before,
+    .lamina__cargando {
+        animation: none;
+    }
+}
+
+
 /* Computador o tableta: el cuaderno también se puede usar ahí */
 @media (min-width: 48rem) {
     .pantalla {
         padding-top: var(--esp-6);
-    }
-
-    .editor__lienzo {
-        padding: var(--esp-4);
-    }
-
-    .editor__herramientas {
-        justify-items: center;
     }
 }

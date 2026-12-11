@@ -1,8 +1,6 @@
 /* ===== COPIA DE SEGURIDAD =====
-   Todo el cuaderno en un solo archivo .json (las fotos van adentro
-   como texto). Las fotos grandes que ya están solo en la nube (salidas
-   publicadas) no van: la copia guarda su dirección y la miniatura. En el celular se abre el menú de compartir para
-   guardarlo en Archivos, Drive o mandarlo por WhatsApp. */
+   Todo el cuaderno en un .json, fotos incluidas. Las que ya solo están
+   en la nube van como dirección + miniatura. */
 
 import * as guardado from './guardado.js';
 

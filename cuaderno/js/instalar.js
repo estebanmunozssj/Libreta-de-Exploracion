@@ -1,9 +1,5 @@
 /* ===== SIN SEÑAL E INSTALAR =====
-   1. Registra sw.js: guarda la página en el celular para que
-      abra aunque no haya internet.
-   2. Muestra si hay señal o no en la barra de arriba.
-   3. Pide instalarla en la pantalla de inicio (en iPhone es
-      importante: si no, Safari puede borrar los datos). */
+   En iPhone instalarla importa: si no, Safari puede borrar los datos. */
 
 
 /* ===== 1. QUE ABRA SIN INTERNET ===== */

@@ -1,18 +1,15 @@
-/* ===== REDUCIR FOTOS =====
-   Una foto del celular pesa 3 a 8 MB. Aquí se achica a 1600 px
-   del lado más largo (nítida a pantalla completa en el iPhone, unos
-   250 KB en WebP) y se
-   hace una miniatura de 720 px para las tarjetas. Al pasar por el lienzo se pierden los
-   datos ocultos de la foto (modelo del celular, GPS), que es lo que queremos. */
+/* ===== FOTOS =====
+   Una foto del celular pesa 3 a 8 MB: se deja en 1600 px (unos 250 KB)
+   y una miniatura de 720 px. Al pasar por el lienzo se pierden los datos
+   ocultos (modelo del celular, GPS), que es justo lo que queremos. */
 
 const LADO_FOTO = 1600;
 const LADO_MINIATURA = 720;
 const LADO_DIBUJO = 1200;
 
 
-// Abre el archivo como imagen. Si el navegador no puede de la forma rápida,
-// usa la forma de siempre (<img>).
-async function abrirImagen(archivo) {
+// Si createImageBitmap falla (pasa con algunos HEIC), se usa <img>
+export async function abrirImagen(archivo) {
     if ('createImageBitmap' in window) {
         try {
             return await createImageBitmap(archivo);
@@ -29,7 +26,7 @@ async function abrirImagen(archivo) {
     return imagen;
 }
 
-// Dibuja la imagen en un lienzo del tamaño pedido (sin agrandar nunca)
+// Nunca agranda
 function aLienzo(imagen, ladoMaximo) {
     const escala = Math.min(1, ladoMaximo / Math.max(imagen.width, imagen.height));
     const lienzo = document.createElement('canvas');
@@ -41,12 +38,11 @@ function aLienzo(imagen, ladoMaximo) {
     return lienzo;
 }
 
-function lienzoABlob(lienzo, tipo, calidad) {
+export function lienzoABlob(lienzo, tipo, calidad) {
     return new Promise((resolver) => lienzo.toBlob(resolver, tipo, calidad));
 }
 
-// WebP pesa menos. El iPhone no sabe guardar WebP y devuelve PNG
-// (que pesa mucho): en ese caso se guarda en JPG.
+// El iPhone no sabe guardar WebP y devuelve PNG (pesadísimo): ahí va en JPG
 async function comprimir(lienzo, calidad) {
     const webp = await lienzoABlob(lienzo, 'image/webp', calidad);
     if (webp && webp.type === 'image/webp') {
@@ -57,10 +53,8 @@ async function comprimir(lienzo, calidad) {
 
 
 /* ===== LA FOTO GRANDE =====
-   Cuando una salida se publica, la foto grande queda en la nube (R2)
-   y en el celular solo se deja la miniatura, para que el cuaderno no
-   se llene (js/publicar.js). Esto trae la grande de donde esté; sin
-   señal, sirve la miniatura. */
+   Al publicar, la grande se va a la nube (R2) y en el celular queda la
+   miniatura. Con señal mala no se espera más de 4 segundos. */
 
 export async function fotoGrande(registro) {
     if (registro.foto) {
@@ -68,21 +62,18 @@ export async function fotoGrande(registro) {
     }
     if (registro.nube) {
         try {
-            const respuesta = await fetch(registro.nube);
+            const respuesta = await fetch(registro.nube, { signal: AbortSignal.timeout(4000) });
             if (respuesta.ok) {
                 return await respuesta.blob();
             }
         } catch (error) {
-            // Sin señal: sigue con la miniatura
         }
     }
     return registro.miniatura;
 }
 
 
-/* ===== LO QUE USA EL CUADERNO =====
-   Devuelve { foto, miniatura, ancho, alto }. */
-
+// { foto, miniatura, ancho, alto }
 export async function reducirFoto(archivo) {
     const imagen = await abrirImagen(archivo);
 

@@ -1,12 +1,8 @@
 /* ===== ¿QUÉ ES? =====
-   La parte de "aprender" de un hallazgo:
-   1. Esteban escribe qué cree que es (adivinar primero ayuda a recordar).
-   2. "Reconocer con la foto" manda la foto de portada al servidor,
-      que pregunta a Pl@ntNet (plantas) y a Claude, y devuelve una ficha.
-   3. Sin señal queda en fila (hallazgo.reconocer = 'pendiente') y se
-      reconoce sola apenas vuelva la señal.
-   4. Si la ficha llega cuando él no está mirando, queda tapada
-      ("Ya está lista: ver qué es") para que pueda adivinar antes.
+   Primero adivino (así se recuerda mejor) y después la foto va al
+   servidor (Pl@ntNet + Claude). Sin señal queda en fila y se reconoce
+   sola al volver la señal; si la ficha llega sin que yo esté mirando,
+   queda tapada para poder adivinar antes.
 
    Lo que se guarda en el hallazgo:
    adivinanza   lo que él creía
@@ -17,7 +13,8 @@
 import * as guardado from './guardado.js';
 import { fotoGrande } from './fotos.js';
 import * as blog from './publicar.js';
-import { avisar } from './avisos.js';
+import { avisar, crear } from './avisos.js';
+import { fotosDe, generoDe } from './especies.js';
 
 
 /* ===== PIEZAS DE LA PANTALLA ===== */
@@ -51,18 +48,6 @@ let conClave = async () => null;
 const enCamino = new Set();
 
 
-/* ===== AYUDANTES ===== */
-
-function crear(etiqueta, clase, texto) {
-    const elemento = document.createElement(etiqueta);
-    if (clase) {
-        elemento.className = clase;
-    }
-    if (texto) {
-        elemento.textContent = texto;
-    }
-    return elemento;
-}
 
 function apartado(titulo, contenido) {
     const caja = crear('section', 'ficha__apartado');
@@ -74,7 +59,7 @@ function apartado(titulo, contenido) {
 // Hasta 5 fotos para reconocer: la última de cada parte (hoja, flor…)
 // y, si queda espacio, las demás, empezando por la portada
 async function fotosParaReconocer(hallazgo) {
-    const registros = (await Promise.all(hallazgo.fotos.map((id) => guardado.leer('fotos', id)))).filter(Boolean);
+    const registros = await fotosDe(hallazgo);
     const porParte = new Map();
     const sueltas = [];
 
@@ -147,7 +132,7 @@ function pintarFicha(ficha) {
         cabeza.append(cientifico);
     }
     // Género (la primera palabra del científico) y familia
-    const genero = (ficha.cientifico || '').split(' ')[0];
+    const genero = generoDe(ficha.cientifico);
     const grupo = [
         genero ? `Género ${genero}` : '',
         ficha.familia ? `Familia ${ficha.familia}` : ''

@@ -2,14 +2,14 @@
    Tarjetas de estudio con lo que ya me encontré: sale la foto, trato
    de acordarme del nombre, miro la respuesta y digo si me la sabía.
 
-   Cada especie cuenta una vez (aunque la haya encontrado en varias
-   salidas). Se agrupa por nombre científico o, si no hay, por nombre.
+   Cada especie cuenta una vez, con la misma regla de los logros.
    Lo que se guarda en cada hallazgo: repaso = { racha, vistas, ultima }.
    Racha = cuántas veces seguidas me la supe. Con 2 o más, "la conozco"
    y sale menos. */
 
 import * as guardado from './guardado.js';
 import { fotoGrande } from './fotos.js';
+import { especieDe } from './especies.js';
 
 const CONOCIDA = 2;
 
@@ -38,17 +38,13 @@ let direccion = null;
 /* ===== ESPECIES =====
    Solo entra lo que tiene foto y nombre. */
 
-function claveDe(hallazgo) {
-    return (hallazgo.cientifico || hallazgo.nombre).trim().toLowerCase();
-}
-
 async function juntarEspecies() {
     const hallazgos = (await guardado.todos('hallazgos'))
         .filter((cada) => cada.nombre && cada.nombre.trim() && cada.fotos.length);
 
     const grupos = new Map();
     hallazgos.forEach((cada) => {
-        const clave = claveDe(cada);
+        const clave = especieDe(cada);
         if (!grupos.has(clave)) {
             grupos.set(clave, []);
         }
