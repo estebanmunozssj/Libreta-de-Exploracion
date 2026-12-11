@@ -4,8 +4,8 @@
 
 import * as guardado from './guardado.js';
 import { pedirUbicacion, textoPunto, enlaceMaps, buscarClima } from './ubicacion.js';
-import { reducirFoto, dibujoDeCampo, fotoGrande } from './fotos.js';
-import { avisar, confirmar, pedirClave } from './avisos.js';
+import { reducirFoto } from './fotos.js';
+import { avisar, confirmar, pedirClave, crear } from './avisos.js';
 import { guardarCopia, recuperarCopia } from './copia.js';
 import * as blog from './publicar.js';
 import { iniciarAprender, mostrarAprender, procesarFila, reconocerSiSePuede, reconocerDeNuevo } from './aprender.js';
@@ -1090,101 +1090,21 @@ async function pintarFotos() {
             pintarFotos();
         });
 
+        if (!esPortada) {
+            imagen.addEventListener('click', () => portada.click());
+        }
+
         botones.append(portada, quitar);
         item.append(imagen, botones);
+        if (foto.parte) {
+            item.append(crear('span', 'foto__parte', NOMBRE_PARTE[foto.parte] || foto.parte));
+        }
         return item;
     }));
-
-    await pintarIlustracion();
 }
 
+const NOMBRE_PARTE = { hoja: 'Hoja', flor: 'Flor', fruto: 'Fruto', tallo: 'Tallo', planta: 'Entera' };
 
-/* ===== DIBUJO DE CAMPO =====
-   La app dibuja la portada como en una libreta (js/fotos.js) y lo pone
-   junto a las fotos. Si cambia la portada, se dibuja de nuevo. Se guarda
-   en "fotos" (así entra en la copia) pero no en hallazgo.fotos, para
-   que no se mande a reconocer. */
-
-const dibujando = new Set();
-
-async function quitarIlustracion(este) {
-    if (este.ilustracion) {
-        await guardado.borrar('fotos', este.ilustracion.id);
-        este.ilustracion = null;
-    }
-}
-
-function tarjetaIlustracion(contenido) {
-    const item = document.createElement('li');
-    item.className = 'foto foto--dibujo';
-    item.append(contenido);
-    const pie = document.createElement('p');
-    pie.className = 'foto__pie';
-    pie.textContent = '✎ Dibujo de campo';
-    item.append(pie);
-    return item;
-}
-
-async function pintarIlustracion() {
-    const este = hallazgo;
-    listaFotos.querySelectorAll('.foto--dibujo').forEach((vieja) => vieja.remove());
-
-    if (!este.portada) {
-        if (este.ilustracion) {
-            await quitarIlustracion(este);
-            await guardado.guardar('hallazgos', este);
-        }
-        return;
-    }
-
-    // Ya está hecho y es de esta portada
-    if (este.ilustracion && este.ilustracion.de === este.portada) {
-        const registro = await guardado.leer('fotos', este.ilustracion.id);
-        if (registro && hallazgo === este) {
-            const imagen = document.createElement('img');
-            imagen.className = 'foto__imagen';
-            imagen.src = direccionDe(registro.miniatura);
-            imagen.alt = 'Dibujo de campo hecho de la portada';
-            listaFotos.append(tarjetaIlustracion(imagen));
-            return;
-        }
-    }
-
-    // Hay que dibujarlo: mientras tanto, un aviso en su lugar
-    const espera = document.createElement('p');
-    espera.className = 'foto__dibujando';
-    espera.textContent = 'Dibujando…';
-    listaFotos.append(tarjetaIlustracion(espera));
-
-    if (dibujando.has(este.id)) {
-        return;
-    }
-    dibujando.add(este.id);
-    try {
-        const portada = await guardado.leer('fotos', este.portada);
-        const dibujo = await dibujoDeCampo(await fotoGrande(portada));
-        await quitarIlustracion(este);
-        const registro = await guardado.guardar('fotos', {
-            id: guardado.nuevoId(),
-            hallazgoId: este.id,
-            clase: 'dibujo',
-            ...dibujo
-        });
-        este.ilustracion = { id: registro.id, de: portada.id };
-        await guardado.guardar('hallazgos', este);
-    } catch (error) {
-        console.error(error);
-        espera.textContent = 'No se pudo dibujar';
-        return;
-    } finally {
-        dibujando.delete(este.id);
-    }
-
-    if (hallazgo === este) {
-        soltarDirecciones();
-        await pintarFotos();
-    }
-}
 
 // Guarda las fotos en el registro; parte = 'hoja', 'flor'… o '' (sin decir)
 async function guardarFotosEn(este, archivos, parte = '') {
@@ -1292,7 +1212,6 @@ async function borrarHallazgoCompleto(objeto) {
     for (const id of objeto.fotos) {
         await guardado.borrar('fotos', id);
     }
-    await quitarIlustracion(objeto);
     await guardado.borrar('hallazgos', objeto.id);
 }
 
@@ -1310,6 +1229,17 @@ document.querySelector('[data-accion="borrar-hallazgo"]').addEventListener('clic
 
 /* ===== ARRANCAR ===== */
 
+// Antes había un "dibujo de campo" hecho de la portada: se borra lo que quedó
+async function borrarDibujosViejos() {
+    const conDibujo = (await guardado.todos('hallazgos')).filter((cada) => cada.ilustracion);
+    for (const cada of conDibujo) {
+        await guardado.borrar('fotos', cada.ilustracion.id);
+        delete cada.ilustracion;
+        await guardado.guardar('hallazgos', cada);
+    }
+}
+
+borrarDibujosViejos().catch((error) => console.error(error));
 abrirRuta();
 
 // Lo que quedó esperando señal para reconocerse

@@ -1149,33 +1149,6 @@ textarea.campo__entrada {
     align-items: center;
 }
 
-/* El dibujo de campo: papel crema, al lado de las fotos */
-.foto--dibujo {
-    border-color: #d8c9a8;
-    background-color: #f4ecda;
-}
-
-.foto--dibujo .foto__imagen {
-    aspect-ratio: 4 / 3;
-}
-
-.foto__pie {
-    padding: var(--esp-2);
-    color: #5a4632;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    text-align: center;
-}
-
-.foto__dibujando {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 3;
-    color: #5a4632;
-    font-size: 0.875rem;
-    animation: latir 1.4s ease-in-out infinite;
-}
-
 /* "¿No es esa?": enlace pequeño debajo de la ficha */
 .aprender__otra {
     justify-self: center;
@@ -1552,6 +1525,24 @@ textarea.campo__entrada {
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
+}
+
+/* Tocar una foto la vuelve portada */
+.foto:not(.foto--portada) .foto__imagen {
+    cursor: pointer;
+}
+
+/* La parte de la planta, encima de la foto */
+.foto__parte {
+    position: absolute;
+    top: var(--esp-2);
+    left: var(--esp-2);
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    background-color: rgb(8 9 10 / 0.8);
+    color: var(--lima);
+    font-size: 0.75rem;
+    font-weight: 600;
 }
 
 .foto__botones {
