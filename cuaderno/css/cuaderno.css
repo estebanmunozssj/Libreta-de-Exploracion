@@ -1659,6 +1659,85 @@ textarea.campo__entrada {
 }
 
 
+/* ===== PORTADA =====
+   La hoja aparece por escalones (como pixel art) y después todo se va.
+   Por si el JS no corre, se esconde sola a los 3 s. */
+
+.portada {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: var(--esp-3);
+    padding: env(safe-area-inset-top) var(--esp-5) env(safe-area-inset-bottom);
+    background:
+        radial-gradient(circle at 15% 8%, rgb(224 16 58 / 0.38), transparent 60%),
+        #08090A;
+    animation: portada-sale 0.35s ease-in 3s forwards;
+}
+
+.portada__hoja {
+    width: min(46vw, 13rem);
+    animation: hoja-crece 0.7s steps(8) both;
+}
+
+.portada__nombre {
+    margin-top: var(--esp-2);
+    color: var(--texto, #F2F4EC);
+    font-family: "Big Shoulders Display", "Arial Narrow", sans-serif;
+    font-size: clamp(2.75rem, 14vw, 4.5rem);
+    font-weight: 900;
+    line-height: 0.9;
+    text-transform: uppercase;
+    animation: portada-texto 0.4s ease-out 0.5s both;
+}
+
+.portada__lema {
+    color: var(--lima, #B4FF00);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+    text-transform: uppercase;
+    animation: portada-texto 0.4s ease-out 0.7s both;
+}
+
+.portada--sale {
+    animation: portada-sale 0.35s ease-in forwards;
+}
+
+@keyframes hoja-crece {
+    from {
+        clip-path: inset(100% 0 0 0);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@keyframes portada-texto {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem);
+    }
+}
+
+@keyframes portada-sale {
+    to {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portada__hoja,
+    .portada__nombre,
+    .portada__lema {
+        animation: none;
+    }
+}
+
+
 /* ===== AVISOS =====
    "Guardado", "Foto lista"… aparece abajo y se va solo. */
 

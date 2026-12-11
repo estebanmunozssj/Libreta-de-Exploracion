@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>El cuaderno · Libreta de campo</title>
+    <title>Monte Adentro</title>
 
     <!-- Página privada: que Google no la muestre -->
     <meta name="robots" content="noindex, nofollow">
@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Cuaderno">
+    <meta name="apple-mobile-web-app-title" content="Monte Adentro">
     <link rel="manifest" href="manifiesto.webmanifest">
     <link rel="icon" href="img/icono.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="img/icono-180.png">
@@ -49,6 +49,16 @@
 </head>
 <body>
 
+    <!-- ===== PORTADA =====
+         Sale al abrir mientras carga. Si el JS falla, se va sola con el CSS. -->
+    <div class="portada" data-portada aria-hidden="true">
+        <svg class="portada__hoja" viewBox="0 0 512 512" shape-rendering="crispEdges">
+            <rect x="336.6" y="67.8" width="26.9" height="26.9" fill="#243A00"/><rect x="363.5" y="67.8" width="26.9" height="26.9" fill="#243A00"/><rect x="390.4" y="67.8" width="26.9" height="26.9" fill="#243A00"/><rect x="417.3" y="67.8" width="26.9" height="26.9" fill="#243A00"/><rect x="282.9" y="94.7" width="26.9" height="26.9" fill="#243A00"/><rect x="309.8" y="94.7" width="26.9" height="26.9" fill="#243A00"/><rect x="336.6" y="94.7" width="26.9" height="26.9" fill="#B4FF00"/><rect x="363.5" y="94.7" width="26.9" height="26.9" fill="#B4FF00"/><rect x="390.4" y="94.7" width="26.9" height="26.9" fill="#B4FF00"/><rect x="417.3" y="94.7" width="26.9" height="26.9" fill="#243A00"/><rect x="256.0" y="121.6" width="26.9" height="26.9" fill="#243A00"/><rect x="282.9" y="121.6" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="309.8" y="121.6" width="26.9" height="26.9" fill="#B4FF00"/><rect x="336.6" y="121.6" width="26.9" height="26.9" fill="#0E0808"/><rect x="363.5" y="121.6" width="26.9" height="26.9" fill="#B4FF00"/><rect x="390.4" y="121.6" width="26.9" height="26.9" fill="#3C6000"/><rect x="417.3" y="121.6" width="26.9" height="26.9" fill="#243A00"/><rect x="229.1" y="148.5" width="26.9" height="26.9" fill="#243A00"/><rect x="256.0" y="148.5" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="282.9" y="148.5" width="26.9" height="26.9" fill="#B4FF00"/><rect x="309.8" y="148.5" width="26.9" height="26.9" fill="#E0103A"/><rect x="336.6" y="148.5" width="26.9" height="26.9" fill="#E0103A"/><rect x="363.5" y="148.5" width="26.9" height="26.9" fill="#3C6000"/><rect x="390.4" y="148.5" width="26.9" height="26.9" fill="#74B200"/><rect x="417.3" y="148.5" width="26.9" height="26.9" fill="#243A00"/><rect x="229.1" y="175.4" width="26.9" height="26.9" fill="#243A00"/><rect x="256.0" y="175.4" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="282.9" y="175.4" width="26.9" height="26.9" fill="#E0103A"/><rect x="309.8" y="175.4" width="26.9" height="26.9" fill="#E0103A"/><rect x="336.6" y="175.4" width="26.9" height="26.9" fill="#3C6000"/><rect x="363.5" y="175.4" width="26.9" height="26.9" fill="#74B200"/><rect x="390.4" y="175.4" width="26.9" height="26.9" fill="#74B200"/><rect x="417.3" y="175.4" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="202.2" width="26.9" height="26.9" fill="#243A00"/><rect x="202.2" y="202.2" width="26.9" height="26.9" fill="#243A00"/><rect x="229.1" y="202.2" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="256.0" y="202.2" width="26.9" height="26.9" fill="#B4FF00"/><rect x="282.9" y="202.2" width="26.9" height="26.9" fill="#3C6000"/><rect x="309.8" y="202.2" width="26.9" height="26.9" fill="#B4FF00"/><rect x="336.6" y="202.2" width="26.9" height="26.9" fill="#3C6000"/><rect x="363.5" y="202.2" width="26.9" height="26.9" fill="#74B200"/><rect x="390.4" y="202.2" width="26.9" height="26.9" fill="#74B200"/><rect x="417.3" y="202.2" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="229.1" width="26.9" height="26.9" fill="#243A00"/><rect x="202.2" y="229.1" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="229.1" y="229.1" width="26.9" height="26.9" fill="#B4FF00"/><rect x="256.0" y="229.1" width="26.9" height="26.9" fill="#B4FF00"/><rect x="282.9" y="229.1" width="26.9" height="26.9" fill="#3C6000"/><rect x="309.8" y="229.1" width="26.9" height="26.9" fill="#74B200"/><rect x="336.6" y="229.1" width="26.9" height="26.9" fill="#3C6000"/><rect x="363.5" y="229.1" width="26.9" height="26.9" fill="#74B200"/><rect x="390.4" y="229.1" width="26.9" height="26.9" fill="#243A00"/><rect x="148.5" y="256.0" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="256.0" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="202.2" y="256.0" width="26.9" height="26.9" fill="#B4FF00"/><rect x="229.1" y="256.0" width="26.9" height="26.9" fill="#B4FF00"/><rect x="256.0" y="256.0" width="26.9" height="26.9" fill="#3C6000"/><rect x="282.9" y="256.0" width="26.9" height="26.9" fill="#74B200"/><rect x="309.8" y="256.0" width="26.9" height="26.9" fill="#74B200"/><rect x="336.6" y="256.0" width="26.9" height="26.9" fill="#74B200"/><rect x="363.5" y="256.0" width="26.9" height="26.9" fill="#74B200"/><rect x="390.4" y="256.0" width="26.9" height="26.9" fill="#243A00"/><rect x="148.5" y="282.9" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="282.9" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="202.2" y="282.9" width="26.9" height="26.9" fill="#B4FF00"/><rect x="229.1" y="282.9" width="26.9" height="26.9" fill="#3C6000"/><rect x="256.0" y="282.9" width="26.9" height="26.9" fill="#74B200"/><rect x="282.9" y="282.9" width="26.9" height="26.9" fill="#3C6000"/><rect x="309.8" y="282.9" width="26.9" height="26.9" fill="#74B200"/><rect x="336.6" y="282.9" width="26.9" height="26.9" fill="#74B200"/><rect x="363.5" y="282.9" width="26.9" height="26.9" fill="#243A00"/><rect x="148.5" y="309.8" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="309.8" width="26.9" height="26.9" fill="#B4FF00"/><rect x="202.2" y="309.8" width="26.9" height="26.9" fill="#3C6000"/><rect x="229.1" y="309.8" width="26.9" height="26.9" fill="#74B200"/><rect x="256.0" y="309.8" width="26.9" height="26.9" fill="#74B200"/><rect x="282.9" y="309.8" width="26.9" height="26.9" fill="#74B200"/><rect x="309.8" y="309.8" width="26.9" height="26.9" fill="#74B200"/><rect x="336.6" y="309.8" width="26.9" height="26.9" fill="#243A00"/><rect x="148.5" y="336.6" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="336.6" width="26.9" height="26.9" fill="#3C6000"/><rect x="202.2" y="336.6" width="26.9" height="26.9" fill="#74B200"/><rect x="229.1" y="336.6" width="26.9" height="26.9" fill="#74B200"/><rect x="256.0" y="336.6" width="26.9" height="26.9" fill="#74B200"/><rect x="282.9" y="336.6" width="26.9" height="26.9" fill="#74B200"/><rect x="309.8" y="336.6" width="26.9" height="26.9" fill="#243A00"/><rect x="121.6" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="148.5" y="363.5" width="26.9" height="26.9" fill="#3C6000"/><rect x="175.4" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="202.2" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="229.1" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="256.0" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="282.9" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="121.6" y="390.4" width="26.9" height="26.9" fill="#805E34"/><rect x="148.5" y="390.4" width="26.9" height="26.9" fill="#805E34"/><rect x="94.7" y="417.3" width="26.9" height="26.9" fill="#805E34"/><rect x="121.6" y="417.3" width="26.9" height="26.9" fill="#805E34"/><rect x="67.8" y="444.2" width="26.9" height="26.9" fill="#805E34"/><rect x="94.7" y="444.2" width="26.9" height="26.9" fill="#805E34"/>
+        </svg>
+        <p class="portada__nombre">Monte Adentro</p>
+        <p class="portada__lema">Lo que encuentro caminando</p>
+    </div>
+
     <!-- ===== BARRA DE ARRIBA =====
          Volver, el nombre de la pantalla y si hay señal o no. -->
     <header class="barra">
@@ -57,7 +67,7 @@
             <span class="solo-lector">Volver</span>
         </button>
         <div class="barra__centro">
-            <p class="barra__titulo" data-barra-titulo>El cuaderno</p>
+            <p class="barra__titulo" data-barra-titulo>Monte Adentro</p>
             <!-- "Guardando…" / "Guardado ✓": todo se guarda solo al escribir -->
             <p class="barra__guardado" data-guardado aria-live="polite" hidden></p>
         </div>
@@ -627,6 +637,10 @@
             <div class="lamina__estilos" aria-label="Estilo">
                 <button class="lamina__estilo" type="button" data-lamina-estilo="noche" aria-pressed="true">Noche</button>
                 <button class="lamina__estilo" type="button" data-lamina-estilo="papel" aria-pressed="false">Papel</button>
+            </div>
+            <div class="lamina__estilos" aria-label="Para dónde">
+                <button class="lamina__estilo" type="button" data-lamina-formato="tiktok" aria-pressed="true">TikTok</button>
+                <button class="lamina__estilo" type="button" data-lamina-formato="historia" aria-pressed="false">Historia</button>
             </div>
             <div class="pregunta__botones">
                 <button class="boton boton--secundario boton--corto" value="cerrar">Cerrar</button>

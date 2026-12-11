@@ -57,7 +57,7 @@ const LETRA_EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", 
 
 // El usuario de Instagram va en el pie de todas las láminas ('' = sin usuario)
 const USUARIO = '';
-const MARCA = USUARIO ? `@${USUARIO}` : 'Libreta de campo';
+const MARCA = USUARIO ? `@${USUARIO}` : 'Monte Adentro';
 const LUGAR = 'Yotoco';
 
 
@@ -995,6 +995,39 @@ const imagen = ventana.querySelector('[data-lamina-imagen]');
 const cargando = ventana.querySelector('[data-lamina-cargando]');
 const botonCompartir = ventana.querySelector('[data-lamina-compartir]');
 const opcionesEstilo = ventana.querySelectorAll('[data-lamina-estilo]');
+const opcionesFormato = ventana.querySelectorAll('[data-lamina-formato]');
+const LLAVE_FORMATO = 'cuaderno-formato-lamina';
+
+// En TikTok la descripción tapa abajo y los botones tapan la derecha:
+// la lámina se achica a una tarjeta arriba a la izquierda, sobre ella misma borrosa.
+async function paraTikTok(blob) {
+    const original = await createImageBitmap(blob);
+    const { lienzo, pincel } = nuevoLienzo();
+    pincel.filter = 'blur(28px) brightness(0.45)';
+    pincel.drawImage(original, -60, -60, ANCHO + 120, ALTO + 120);
+    pincel.filter = 'none';
+    pincel.fillStyle = 'rgb(8 9 10 / 0.35)';
+    pincel.fillRect(0, 0, ANCHO, ALTO);
+
+    const escala = 0.78;
+    const x = 56;
+    const y = 120;
+    pincel.save();
+    pincel.shadowColor = 'rgb(0 0 0 / 0.55)';
+    pincel.shadowBlur = 40;
+    pincel.shadowOffsetY = 16;
+    redondeado(pincel, x, y, ANCHO * escala, ALTO * escala, 36);
+    pincel.fillStyle = NOCHE.fondo;
+    pincel.fill();
+    pincel.restore();
+    pincel.save();
+    redondeado(pincel, x, y, ANCHO * escala, ALTO * escala, 36);
+    pincel.clip();
+    pincel.drawImage(original, x, y, ANCHO * escala, ALTO * escala);
+    pincel.restore();
+    original.close();
+    return aBlob(lienzo);
+}
 
 let hacerActual = null;
 let datosActuales = [];
@@ -1004,14 +1037,19 @@ let direccionActual = null;
 
 async function pintarLamina() {
     const estilo = localStorage.getItem(LLAVE_ESTILO) || 'noche';
+    const formato = localStorage.getItem(LLAVE_FORMATO) || 'tiktok';
     opcionesEstilo.forEach((opcion) => {
         opcion.setAttribute('aria-pressed', String(opcion.dataset.laminaEstilo === estilo));
+    });
+    opcionesFormato.forEach((opcion) => {
+        opcion.setAttribute('aria-pressed', String(opcion.dataset.laminaFormato === formato));
     });
     cargando.hidden = false;
     botonCompartir.disabled = true;
 
     const hacer = hacerActual;
-    const blob = await hacer(...datosActuales, estilo);
+    const hecha = await hacer(...datosActuales, estilo);
+    const blob = formato === 'tiktok' ? await paraTikTok(hecha) : hecha;
     if (hacer !== hacerActual) {
         return;
     }
@@ -1024,6 +1062,13 @@ async function pintarLamina() {
     cargando.hidden = true;
     botonCompartir.disabled = false;
 }
+
+opcionesFormato.forEach((opcion) => {
+    opcion.addEventListener('click', () => {
+        localStorage.setItem(LLAVE_FORMATO, opcion.dataset.laminaFormato);
+        pintarLamina();
+    });
+});
 
 opcionesEstilo.forEach((opcion) => {
     opcion.addEventListener('click', () => {

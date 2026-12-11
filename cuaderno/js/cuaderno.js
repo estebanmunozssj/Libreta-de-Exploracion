@@ -1246,7 +1246,16 @@ async function borrarDibujosViejos() {
 }
 
 borrarDibujosViejos().catch((error) => console.error(error));
-abrirRuta();
+
+// La portada se va apenas la primera pantalla está lista (y nunca antes de 1 s)
+const portada = document.querySelector('[data-portada]');
+const abierta = Date.now();
+abrirRuta().finally(() => {
+    setTimeout(() => {
+        portada.classList.add('portada--sale');
+        portada.addEventListener('animationend', () => portada.remove(), { once: true });
+    }, Math.max(0, 1000 - (Date.now() - abierta)));
+});
 
 // Lo que quedó esperando señal para reconocerse
 procesarFila();

@@ -1,7 +1,7 @@
 {
-    "name": "El cuaderno · Libreta de campo",
-    "short_name": "Cuaderno",
-    "description": "Para anotar las salidas y los hallazgos de la libreta de campo, aunque no haya señal.",
+    "name": "Monte Adentro",
+    "short_name": "Monte Adentro",
+    "description": "La libreta de campo para registrar lo que se encuentra caminando, aunque no haya señal.",
     "lang": "es-CO",
     "start_url": "./",
     "scope": "./",
