@@ -152,7 +152,7 @@ export async function pintarLibro(rutaActiva) {
     botonAlbum.hidden = hallazgos.length === 0;
     textoCuentaLibro.textContent = hallazgos.length
         ? plural(hallazgos.length, 'registro', 'registros')
-        : 'Toque una tarjeta para registrar lo primero que vea.';
+        : '';  // vacío: la frase de arriba ya explica qué hacer
 
     // Cada tarjeta: cuántos hay y, de fondo, la foto del último
     await Promise.all([...categorias].map(async (tarjeta) => {

@@ -10,7 +10,7 @@
 
 import * as guardado from './guardado.js';
 import { crear } from './avisos.js';
-import { paraLetraJuego, portadaDe } from './especies.js';
+import { portadaDe } from './especies.js';
 
 
 /* ===== QUÉ PREGUNTA CADA UNO =====
@@ -351,8 +351,7 @@ export async function mostrarMenu(hallazgo) {
     }
     const menu = menuDe(actual.tipo);
     bloque.dataset.tipo = actual.tipo;
-    // La letra de píxeles no trae mayúsculas con tilde
-    tituloBloque.textContent = paraLetraJuego(menu.titulo);
+    tituloBloque.textContent = menu.titulo;
     pintarToques();
     await Promise.all([pintarEnCasa(), pintarVecinos()]);
 }
