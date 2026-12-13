@@ -18,6 +18,8 @@ import { guiaSiEsNuevo } from './guia.js';
 import { abrirRepaso, cerrarRepaso, pintarEntradaRepaso } from './repaso.js';
 import { iniciarMenus, menuDe, mostrarMenu, refrescarVecinos } from './menus.js';
 import { ideaPorId } from './ideas.js';
+import { abrirLiga, pintarLiga } from './liga.js';
+import { puntosDe } from './puntos.js';
 
 const pantallas = {};
 document.querySelectorAll('[data-pantalla]').forEach((pantalla) => {
@@ -192,6 +194,9 @@ async function abrirRuta() {
         } else if (ruta === 'logros') {
             mostrar('logros', 'Logros', '#/');
             await abrirLogros();
+        } else if (ruta === 'liga') {
+            mostrar('liga', 'Liga', '#/');
+            await abrirLiga();
         } else if (ruta === 'repaso') {
             mostrar('repaso', 'Repaso', '#/');
             await abrirRepaso();
@@ -227,6 +232,7 @@ async function rutaActiva() {
 async function abrirInicio() {
     mostrar('inicio', 'Bitácora', null);
     pintarEntradaRepaso();
+    pintarLiga();
     await pintarLibro(await rutaActiva());
 
     const salidas = await guardado.todos('salidas');
@@ -743,6 +749,53 @@ async function conseguirClave(fallo = false) {
     return respuesta.clave;
 }
 
+/* ===== DUEÑO O AMIGO =====
+   Con la clave guardada, este celular es el del dueño y ve lo de
+   publicar en el blog. Sin ella es de un amigo: todo lo demás funciona
+   igual y reconoce plantas sin clave (con un tope al día). */
+
+const textoDueno = document.querySelector('[data-dueno-texto]');
+const botonDueno = document.querySelector('[data-accion="conectar-blog"]');
+
+function pintarDueno() {
+    const dueno = blog.esDueno();
+    document.body.dataset.dueno = dueno ? 'si' : 'no';
+    textoDueno.textContent = dueno ? 'Blog conectado en este celular.' : '¿Tiene un blog conectado?';
+    botonDueno.textContent = dueno ? 'Desconectar' : 'Conectar';
+}
+
+botonDueno.addEventListener('click', async () => {
+    if (blog.esDueno()) {
+        const seguro = await confirmar('¿Desconectar el blog de este celular? Sus registros no se borran.', 'Desconectar');
+        if (seguro) {
+            blog.olvidarClave();
+            pintarDueno();
+        }
+        return;
+    }
+    if (!navigator.onLine) {
+        avisar('Necesita señal para conectar el blog');
+        return;
+    }
+    // Se prueba la clave y se guarda aunque no marque "Recordarla":
+    // conectar es justamente dejarla en el celular
+    try {
+        const clave = await conClave(async (posible) => {
+            await blog.probarClave(posible);
+            return posible;
+        });
+        if (clave) {
+            blog.guardarClave(clave);
+            avisar('Blog conectado ✓');
+        }
+    } catch (error) {
+        avisar(error.message);
+    }
+    pintarDueno();
+});
+
+pintarDueno();
+
 // Hace algo con el servidor; si la clave estaba mala, la vuelve a pedir
 async function conClave(accion) {
     let clave = await conseguirClave();
@@ -1005,7 +1058,9 @@ document.querySelector('[data-accion="guardar-hallazgo"]').addEventListener('cli
     await guardarHallazgo.ahora();
     await guardado.guardar('hallazgos', hallazgo);
     await celebrarSiEsNueva(hallazgo);
-    avisar(`«${hallazgo.nombre || 'Registro'}» guardado ✓`);
+    // Lo que sumó este registro, para que se note cada uno
+    const sumo = await puntosDe(await guardado.todos('hallazgos'), hallazgo.id);
+    avisar(`«${hallazgo.nombre || 'Registro'}» guardado ✓${sumo ? ` · +${sumo} PE` : ''}`);
     volver();
 });
 

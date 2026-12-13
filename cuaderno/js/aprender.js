@@ -288,7 +288,12 @@ botonReconocer.addEventListener('click', async () => {
 
     const este = actual;
     try {
-        await conClave((clave) => reconocerHallazgo(este, clave));
+        // El dueño reconoce con su clave; un amigo, sin clave (con tope)
+        if (blog.esDueno()) {
+            await conClave((clave) => reconocerHallazgo(este, clave));
+        } else {
+            await reconocerHallazgo(este, null);
+        }
     } catch (error) {
         // Se cayó la señal a mitad de camino: a la fila
         if (!navigator.onLine) {
@@ -315,14 +320,15 @@ entradaAdivinanza.addEventListener('input', () => {
 
 /* ===== FILA SIN SEÑAL =====
    Cuando vuelve la señal (o al abrir la app) se reconocen los que
-   quedaron esperando. Solo si la clave está guardada en el celular:
-   no se le pide la clave de sorpresa. */
+   quedaron esperando. Con la clave guardada va como dueño; sin ella,
+   como amigo (con tope). Nunca se pide la clave de sorpresa. */
 
 let revisandoFila = false;
 
 export async function procesarFila() {
+    // Sin clave también: los amigos reconocen sin ella
     const clave = blog.claveGuardada();
-    if (revisandoFila || !navigator.onLine || !clave || !blog.hayServidor()) {
+    if (revisandoFila || !navigator.onLine || !blog.hayServidor()) {
         return;
     }
     revisandoFila = true;
@@ -339,7 +345,7 @@ export async function procesarFila() {
                 await reconocerHallazgo(hallazgo, clave);
                 listos++;
             } catch (error) {
-                if (error.claveMala || !navigator.onLine) {
+                if (error.claveMala || error.tope || !navigator.onLine) {
                     break;
                 }
             }
@@ -360,7 +366,7 @@ window.addEventListener('online', procesarFila);
 // Agregó una parte nueva (hoja, flor…): se vuelve a reconocer para afinar
 export function reconocerDeNuevo() {
     if (actual && actual.fotos.length && navigator.onLine && !enCamino.has(actual.id)
-        && blog.hayServidor() && blog.claveGuardada()) {
+        && blog.hayServidor()) {
         botonReconocer.click();
     }
 }
@@ -368,7 +374,7 @@ export function reconocerDeNuevo() {
 // Recién escaneado: si hay foto, señal y clave guardada, se reconoce solo
 export function reconocerSiSePuede() {
     if (actual && actual.fotos.length && !actual.ficha && navigator.onLine
-        && blog.hayServidor() && blog.claveGuardada()) {
+        && blog.hayServidor()) {
         botonReconocer.click();
     }
 }

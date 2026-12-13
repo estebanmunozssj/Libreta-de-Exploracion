@@ -25,7 +25,9 @@ const entorno = {
     CLAVE: 'clave-de-prueba',
     // SIN_CLAUDE=1 prueba el modo de solo Pl@ntNet + Wikipedia
     ANTHROPIC_API_KEY: process.env.SIN_CLAUDE ? '' : 'llave-de-mentiras',
-    PLANTNET_KEY: 'llave-de-mentiras'
+    PLANTNET_KEY: 'llave-de-mentiras',
+    // Modo amigos: AMIGOS_POR_CELULAR=2 para probar el tope rápido
+    AMIGOS_POR_CELULAR: process.env.AMIGOS_POR_CELULAR || ''
 };
 
 
@@ -48,10 +50,17 @@ entorno.FOTOS = {
     },
     async get(nombre) {
         const objeto = r2.get(nombre);
-        return objeto ? { body: objeto.bytes, size: objeto.bytes.length } : null;
+        if (!objeto) {
+            return null;
+        }
+        const texto = () => new TextDecoder().decode(objeto.bytes);
+        return { body: objeto.bytes, size: objeto.bytes.length, text: async () => texto(), json: async () => JSON.parse(texto()) };
     },
     async put(nombre, bytes, opciones = {}) {
-        r2.set(nombre, { bytes: new Uint8Array(bytes), tipo: opciones.httpMetadata?.contentType });
+        // Como el R2 de verdad: acepta texto o bytes
+        const datos = typeof bytes === 'string' ? new TextEncoder().encode(bytes) : new Uint8Array(bytes);
+        r2.set(nombre, { bytes: datos, tipo: opciones.httpMetadata?.contentType });
+        bytes = datos;
         console.log(`R2: guardada ${nombre} (${Math.round(bytes.length / 1024)} KB)`);
     },
     async delete(nombres) {

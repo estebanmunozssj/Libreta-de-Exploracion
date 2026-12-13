@@ -57,6 +57,24 @@ export default {
             return responder({ error: 'Lo que llegó no es JSON' }, 400, cabeceras);
         }
 
+        // La liga de la semana es de todos: no pide clave (ver abajo)
+        if (ruta === '/liga') {
+            try {
+                return responder({ ok: true, ...(await liga(datos, entorno)) }, 200, cabeceras);
+            } catch (error) {
+                return responder({ error: error.message }, error.estado || 500, cabeceras);
+            }
+        }
+
+        // Modo amigos: reconocer sin clave, con límite diario (ver abajo)
+        if (ruta === '/reconocer' && !datos.clave) {
+            try {
+                return responder({ ok: true, ...(await reconocerDeAmigo(datos, entorno)) }, 200, cabeceras);
+            } catch (error) {
+                return responder({ error: error.message }, error.estado || 500, cabeceras);
+            }
+        }
+
         if (!(await claveCorrecta(datos.clave, entorno.CLAVE))) {
             // Un segundo de espera: probar claves al azar se vuelve lento
             await new Promise((resolver) => setTimeout(resolver, 1000));
@@ -91,6 +109,148 @@ export default {
         }
     }
 };
+
+
+/* ===== MODO AMIGOS =====
+   Los amigos usan la app sin la clave: solo pueden reconocer, nunca
+   publicar. Para que no se gasten la cuota de Pl@ntNet (500 al día
+   gratis) ni plata en Claude:
+   - un tope por día para todos juntos y otro por celular
+   - el conteo vive en R2 (uso-amigos/AAAA-MM-DD.json), hora de Colombia
+   - solo plantas, salvo que AMIGOS_CON_CLAUDE = "si" en wrangler.toml
+   Si dos piden al mismo tiempo el conteo puede perder uno: no importa. */
+
+const APARATO_VALIDO = /^[a-z0-9]{8,32}$/;
+
+function hoyEnColombia() {
+    return new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+async function reconocerDeAmigo(datos, entorno) {
+    const aparato = typeof datos.aparato === 'string' ? datos.aparato : '';
+    if (!APARATO_VALIDO.test(aparato)) {
+        throw falla('Actualice la app para reconocer');
+    }
+
+    const conClaude = entorno.AMIGOS_CON_CLAUDE === 'si' && Boolean(entorno.ANTHROPIC_API_KEY);
+    if (!conClaude && datos.tipo !== 'planta') {
+        throw falla('Por ahora la app reconoce plantas. Lo demás, adivínelo y anótelo.', 422);
+    }
+
+    const topeDia = Number(entorno.AMIGOS_POR_DIA) || 150;
+    const topeAparato = Number(entorno.AMIGOS_POR_CELULAR) || 15;
+    const llave = `uso-amigos/${hoyEnColombia()}.json`;
+    const guardado = await entorno.FOTOS.get(llave);
+    const uso = guardado ? await guardado.json() : { total: 0, aparatos: {} };
+
+    if ((uso.aparatos[aparato] || 0) >= topeAparato) {
+        throw falla(`Ya usó sus ${topeAparato} reconocimientos de hoy. Mañana hay más; mientras tanto, adivine.`, 429);
+    }
+    if (uso.total >= topeDia) {
+        throw falla('Por hoy se acabaron los reconocimientos para todos. Mañana hay más.', 429);
+    }
+
+    // Se cuenta antes de preguntar: el pedido a Pl@ntNet gasta igual
+    uso.total += 1;
+    uso.aparatos[aparato] = (uso.aparatos[aparato] || 0) + 1;
+    await entorno.FOTOS.put(llave, JSON.stringify(uso), {
+        httpMetadata: { contentType: 'application/json' }
+    });
+
+    return reconocer(datos, conClaude ? entorno : { ...entorno, ANTHROPIC_API_KEY: '' });
+}
+
+
+/* ===== LIGA DE LA SEMANA =====
+   Un grupo de amigos comparte un código (6 letras). Cada celular manda
+   sus puntos de la semana y recibe la tabla del grupo. Empieza de cero
+   cada lunes, así el que llega tarde también puede ganar.
+   Vive en R2: liga/CODIGO/SEMANA.json. Sin clave, entonces con topes:
+   nadie hace 5.000 puntos en una semana caminando. */
+
+const CODIGO_LIGA = /^[A-HJ-NP-Z2-9]{6}$/;
+const MAX_MIEMBROS = 50;
+const MAX_REGISTROS_SEMANA = 150;
+// Un registro da 90 PE como mucho y las misiones 90 a la semana
+// (cuaderno/js/puntos.js): más que eso es trampa. Si cambian, cambiar aquí.
+const MAX_PE_REGISTRO = 90;
+const PE_MISIONES = 90;
+
+// La misma cuenta del cuaderno (especies.js): semanas que empiezan el lunes
+function semanaEnColombia() {
+    const dia = Math.floor((Date.now() - 5 * 60 * 60 * 1000) / 86400000);
+    return Math.floor((dia + 3) / 7);
+}
+
+function apodoValido(texto) {
+    const limpio = String(texto || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 16);
+    if (limpio.length < 2) {
+        throw falla('Escriba un apodo de 2 letras o más');
+    }
+    return limpio;
+}
+
+function enteroEntre(valor, minimo, maximo) {
+    const numero = Math.floor(Number(valor));
+    return Number.isFinite(numero) ? Math.min(maximo, Math.max(minimo, numero)) : minimo;
+}
+
+async function liga(datos, entorno) {
+    const codigo = String(datos.codigo || '').toUpperCase();
+    if (!CODIGO_LIGA.test(codigo)) {
+        throw falla('Ese código no existe. Son 6 letras y números.');
+    }
+    const aparato = typeof datos.aparato === 'string' ? datos.aparato : '';
+    if (!APARATO_VALIDO.test(aparato)) {
+        throw falla('Actualice la app para jugar la liga');
+    }
+
+    // La semana la manda el celular (hora local), pero solo se acepta
+    // la de ahora o la vecina (por si el lunes llega a medianoche)
+    const semana = enteroEntre(datos.semana, 0, 99999);
+    if (Math.abs(semana - semanaEnColombia()) > 1) {
+        throw falla('Revise la fecha del celular');
+    }
+
+    const llave = `liga/${codigo}/${semana}.json`;
+    const guardada = await entorno.FOTOS.get(llave);
+    const tabla = guardada ? await guardada.json() : { miembros: {} };
+
+    // Unirse a una liga que no existe: solo si es para crearla
+    if (!guardada && !datos.crear && !(await ligaExiste(codigo, entorno))) {
+        throw falla('No hay ninguna liga con ese código. Revíselo con quien se lo pasó.', 404);
+    }
+
+    if (!datos.soloVer) {
+        if (!tabla.miembros[aparato] && Object.keys(tabla.miembros).length >= MAX_MIEMBROS) {
+            throw falla('Esta liga ya está llena', 409);
+        }
+        const registros = enteroEntre(datos.registros, 0, MAX_REGISTROS_SEMANA);
+        tabla.miembros[aparato] = {
+            apodo: apodoValido(datos.apodo),
+            puntos: enteroEntre(datos.puntos, 0, registros * MAX_PE_REGISTRO + PE_MISIONES),
+            registros,
+            nivel: enteroEntre(datos.nivel, 1, 999),
+            cuando: Date.now()
+        };
+        await entorno.FOTOS.put(llave, JSON.stringify(tabla), {
+            httpMetadata: { contentType: 'application/json' }
+        });
+        // Marca de que la liga existe, para las semanas siguientes
+        if (!guardada) {
+            await entorno.FOTOS.put(`liga/${codigo}/existe`, '1');
+        }
+    }
+
+    const filas = Object.entries(tabla.miembros)
+        .map(([id, cada]) => ({ apodo: cada.apodo, puntos: cada.puntos, registros: cada.registros, nivel: cada.nivel, yo: id === aparato }))
+        .sort((a, b) => b.puntos - a.puntos || b.registros - a.registros);
+    return { semana, tabla: filas };
+}
+
+async function ligaExiste(codigo, entorno) {
+    return Boolean(await entorno.FOTOS.get(`liga/${codigo}/existe`));
+}
 
 
 /* ===== AYUDANTES ===== */

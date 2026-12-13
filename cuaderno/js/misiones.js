@@ -139,10 +139,14 @@ export async function misionesCumplidas(hallazgos, salidas) {
     const semanas = await Promise.all(
         [...porSemana(hallazgos, salidas)].map(([numero, grupo]) => contarSemana(numero, grupo))
     );
+    const numeros = [...porSemana(hallazgos, salidas).keys()];
     const cumplidas = semanas.map((misiones) => misiones.filter((cada) => cada.cumplida).length);
+    const actual = numeros.indexOf(semanaDeTiempo(Date.now()));
     return {
         total: cumplidas.reduce((suma, cada) => suma + cada, 0),
-        semanasCompletas: cumplidas.filter((cada) => cada === 3).length
+        semanasCompletas: cumplidas.filter((cada) => cada === 3).length,
+        // Para la liga: solo las de esta semana
+        estaSemana: actual === -1 ? 0 : cumplidas[actual]
     };
 }
 

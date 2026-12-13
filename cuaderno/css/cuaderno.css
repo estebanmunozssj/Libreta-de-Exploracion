@@ -2740,3 +2740,206 @@ select.campo__entrada {
 .idea__detalle[hidden] {
     display: none;
 }
+
+
+/* ===== DUEÑO O AMIGO =====
+   Lo del blog solo se ve en el celular del dueño (js/cuaderno.js). */
+
+[data-dueno="no"] [data-solo-dueno] {
+    display: none !important;
+}
+
+.dueno {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 var(--esp-2);
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+}
+
+.dueno .boton-texto {
+    min-height: 2.25rem;
+    font-size: 0.8125rem;
+}
+
+
+/* ===== LIGA DE LA SEMANA (js/liga.js) ===== */
+
+.liga {
+    margin-top: var(--esp-5);
+    padding: var(--esp-4);
+    border: 2px solid var(--oro);
+    border-radius: 0.75rem;
+    background:
+        radial-gradient(circle at 100% 0, rgb(255 194 26 / 0.12), transparent 60%),
+        var(--tarjeta);
+}
+
+.liga .subtitulo {
+    margin: 0;
+}
+
+.liga__texto {
+    margin-top: var(--esp-3);
+    color: var(--texto-suave);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+}
+
+.liga__botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-3);
+    margin-top: var(--esp-4);
+}
+
+.liga__tabla {
+    display: grid;
+    gap: var(--esp-2);
+    margin-top: var(--esp-3);
+    list-style: none;
+}
+
+.liga__tabla:empty {
+    display: none;
+}
+
+.liga__tabla--grande {
+    margin-top: var(--esp-5);
+}
+
+.liga__fila {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr auto;
+    align-items: center;
+    gap: var(--esp-3);
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--fondo);
+}
+
+.liga__fila--yo {
+    border-color: var(--lima);
+    background-color: rgb(180 255 0 / 0.08);
+}
+
+.liga__puesto {
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+/* Las medallas de emoji se ven más grandes que los números */
+.liga__fila:nth-child(-n + 3) .liga__puesto {
+    font-family: var(--letra-texto);
+    font-size: 1.375rem;
+}
+
+.liga__quien {
+    display: grid;
+    min-width: 0;
+}
+
+.liga__apodo {
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.liga__detalle {
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+}
+
+.liga__puntos {
+    color: var(--oro);
+    font-family: var(--letra-juego);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+}
+
+.liga__aviso {
+    margin-top: var(--esp-3);
+    color: var(--oro);
+    font-size: 0.875rem;
+}
+
+.liga__como {
+    margin-top: var(--esp-5);
+}
+
+.liga__salir {
+    display: flex;
+    margin: var(--esp-5) auto 0;
+    color: var(--texto-suave);
+}
+
+.liga__formulario {
+    display: grid;
+    gap: var(--esp-4);
+}
+
+.liga__codigo {
+    font-family: var(--letra-juego);
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+[data-liga-campo-codigo][hidden] {
+    display: none;
+}
+
+
+/* ===== CÓMO SE GANAN PUNTOS ===== */
+
+.como-puntos {
+    display: grid;
+    gap: var(--esp-2);
+    padding-top: var(--esp-3);
+    list-style: none;
+}
+
+.como-puntos__item {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr auto;
+    align-items: center;
+    gap: var(--esp-2);
+    font-size: 0.875rem;
+}
+
+.como-puntos__icono {
+    text-align: center;
+}
+
+.como-puntos__valor {
+    color: var(--lima);
+    font-family: var(--letra-juego);
+    font-size: 0.625rem;
+}
+
+.como-puntos__nota {
+    margin-top: var(--esp-2);
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+/* Logros: la barra del nivel ya no dice "estrellas" sino PE */
+.pantalla[data-pantalla="logros"] .liga__como {
+    margin: var(--esp-4) 0;
+}
+
+/* Subió de nivel: el número en vez del ícono de medalla */
+.nivel-nuevo__numero {
+    color: var(--oro);
+    font-family: var(--letra-titulo);
+    font-size: 2rem;
+    font-weight: 900;
+}

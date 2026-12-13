@@ -36,6 +36,24 @@ export function claveGuardada() {
     return localStorage.getItem(LLAVE_CLAVE);
 }
 
+// Con la clave guardada este celular es el del dueño: ve lo del blog.
+// Sin ella es un amigo: reconoce gratis (con tope) y no publica.
+export function esDueno() {
+    return Boolean(claveGuardada());
+}
+
+// Un número al azar por celular, para el tope diario de los amigos
+const LLAVE_APARATO = 'cuaderno-aparato';
+
+function aparato() {
+    let id = localStorage.getItem(LLAVE_APARATO);
+    if (!id) {
+        id = crypto.getRandomValues(new Uint32Array(3)).reduce((texto, numero) => texto + numero.toString(36), '').slice(0, 24);
+        localStorage.setItem(LLAVE_APARATO, id);
+    }
+    return id;
+}
+
 export function guardarClave(clave) {
     localStorage.setItem(LLAVE_CLAVE, clave);
 }
@@ -63,6 +81,8 @@ async function llamar(direccion, cuerpo, clave) {
     if (!respuesta.ok) {
         const error = new Error(datos.error || `El servidor respondió ${respuesta.status}`);
         error.claveMala = respuesta.status === 401;
+        // 429: se acabó el tope de hoy (modo amigos)
+        error.tope = respuesta.status === 429;
         throw error;
     }
     return datos;
@@ -83,9 +103,10 @@ function base64De(blob) {
 }
 
 // Manda las fotos (cada una con su parte: hoja, flor…) al servidor
-// y devuelve { ficha, fuente } (js/aprender.js)
+// y devuelve { ficha, fuente } (js/aprender.js). Sin clave = amigo.
 export async function reconocer({ fotos, tipo, adivinanza, nota, fecha }, clave) {
     return llamar('/reconocer', {
+        aparato: aparato(),
         tipo,
         adivinanza,
         nota,
@@ -96,6 +117,12 @@ export async function reconocer({ fotos, tipo, adivinanza, nota, fecha }, clave)
             parte: cada.parte || ''
         })))
     }, clave);
+}
+
+
+// La liga de la semana (js/liga.js): sin clave, con el número del celular
+export async function liga(cuerpo) {
+    return llamar('/liga', { ...cuerpo, aparato: aparato() });
 }
 
 

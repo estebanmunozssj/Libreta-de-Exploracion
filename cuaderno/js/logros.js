@@ -5,9 +5,10 @@
 
 import * as guardado from './guardado.js';
 import {
-    especieDe, especiesDelTipo, acerto, semanaDe, horaEnMinutos, etapaDeSalida, partesDe, diasCompletos, plural
+    especieDe, especiesDelTipo, acerto, semanaDe, semanaDeTiempo, horaEnMinutos, etapaDeSalida, partesDe, diasCompletos, plural
 } from './especies.js';
 import { misionesCumplidas } from './misiones.js';
+import { VALOR, nivelDe, puntosDeRegistros } from './puntos.js';
 
 
 const LOGROS = [
@@ -33,14 +34,6 @@ const LOGROS = [
 
 const NIVELES = ['bronce', 'plata', 'oro'];
 
-const RANGOS = [
-    { nombre: 'Caminante', desde: 0 },
-    { nombre: 'Explorador', desde: 4 },
-    { nombre: 'Rastreador', desde: 10 },
-    { nombre: 'Naturalista', desde: 18 },
-    { nombre: 'Guardabosques', desde: 28 },
-    { nombre: 'Leyenda del monte', desde: 38 }
-];
 
 const LLAVE_VISTOS = 'cuaderno-logros';
 
@@ -86,6 +79,8 @@ async function contar() {
     });
 
     const misiones = await misionesCumplidas(hallazgos, salidas);
+    const porRegistro = await puntosDeRegistros(hallazgos);
+    const semana = semanaDeTiempo(Date.now());
 
     const minutos = hallazgos.map((cada) => horaEnMinutos(cada.hora)).filter((cada) => cada !== null);
 
@@ -105,7 +100,14 @@ async function contar() {
         misionero: misiones.total,
         semanaCompleta: misiones.semanasCompletas,
         cinco: partes.some((cada) => cada >= 5) ? 1 : 0,
-        viejo: [...mesesPorEspecie.values()].some((cada) => cada.size >= 3) ? 1 : 0
+        viejo: [...mesesPorEspecie.values()].some((cada) => cada.size >= 3) ? 1 : 0,
+
+        // Para los puntos (js/puntos.js); no son medallas
+        _puntosRegistros: porRegistro.reduce((suma, cada) => suma + cada.puntos, 0),
+        _puntosSemana: porRegistro.filter((cada) => cada.semana === semana).reduce((suma, cada) => suma + cada.puntos, 0)
+            + misiones.estaSemana * VALOR.mision,
+        _misiones: misiones.total,
+        _registrosSemana: porRegistro.filter((cada) => cada.semana === semana).length
     };
 }
 
@@ -129,13 +131,19 @@ async function calcularDeNuevo() {
     });
 
     const estrellas = logros.reduce((suma, cada) => suma + cada.estrellas, 0);
-    const posicion = RANGOS.filter((rango) => estrellas >= rango.desde).length - 1;
+
+    // Puntos de exploración: registros + misiones + estrellas de medallas
+    const puntos = cuentas._puntosRegistros + cuentas._misiones * VALOR.mision + estrellas * VALOR.medalla;
+    const nivel = nivelDe(puntos);
 
     return {
         logros,
         estrellas,
-        rango: RANGOS[posicion],
-        siguienteRango: RANGOS[posicion + 1] || null
+        puntos,
+        nivel,
+        // "rango" lo siguen usando las láminas y el aviso de subir
+        rango: { nombre: nivel.nombre, numero: nivel.numero },
+        semana: { puntos: cuentas._puntosSemana, registros: cuentas._registrosSemana }
     };
 }
 
@@ -155,7 +163,7 @@ export async function medallasNuevas(resultado) {
         Array.from({ length: logro.nivel }, (_, i) => `${logro.id}:${i + 1}`));
 
     const guardadas = localStorage.getItem(LLAVE_VISTOS);
-    localStorage.setItem(LLAVE_VISTOS, JSON.stringify({ ganadas, rango: resultado.rango.nombre }));
+    localStorage.setItem(LLAVE_VISTOS, JSON.stringify({ ganadas, nivel: resultado.nivel.numero }));
     if (guardadas === null) {
         return { nuevas: [], rangoNuevo: null, resultado };
     }
@@ -167,9 +175,9 @@ export async function medallasNuevas(resultado) {
         .filter((logro) => logro.nivel > 0 && !vistas.has(`${logro.id}:${logro.nivel}`))
         .map((logro) => ({ logro, nivel: logro.nivel }));
 
-    const rangoNuevo = antes.rango && antes.rango !== resultado.rango.nombre
-        && RANGOS.findIndex((cada) => cada.nombre === resultado.rango.nombre) > RANGOS.findIndex((cada) => cada.nombre === antes.rango)
-        ? resultado.rango
+    // Antes se guardaba el rango por nombre: ese celular estrena niveles sin aviso
+    const rangoNuevo = typeof antes.nivel === 'number' && resultado.nivel.numero > antes.nivel
+        ? resultado.nivel
         : null;
 
     return { nuevas, rangoNuevo, resultado };

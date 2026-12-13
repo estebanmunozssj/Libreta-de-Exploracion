@@ -1,8 +1,9 @@
 /* ===== MEDALLERO =====
-   Lo que se ve de los logros: el rango, #/logros y la medalla nueva. */
+   Lo que se ve de los logros: el nivel, #/logros y la medalla nueva. */
 
 import { calcularLogros, medallasNuevas, nombreNivel } from './logros.js';
-import { plural } from './especies.js';
+import { VALOR } from './puntos.js';
+import { paraLetraJuego } from './especies.js';
 import { crear, abrirDialogo } from './avisos.js';
 import { compartir } from './compartir.js';
 
@@ -14,25 +15,46 @@ const entradaRelleno = document.querySelector('[data-rango-relleno]');
 const entradaFalta = document.querySelector('[data-rango-falta]');
 const entradaEstrellas = document.querySelector('[data-rango-estrellas]');
 
-function avanceDe({ estrellas, rango, siguienteRango }) {
-    if (!siguienteRango) {
-        return { porcentaje: 100, texto: 'Llegó al rango más alto' };
-    }
-    const tramo = siguienteRango.desde - rango.desde;
-    const faltan = siguienteRango.desde - estrellas;
+function avanceDe({ nivel }) {
     return {
-        porcentaje: Math.round(((estrellas - rango.desde) / tramo) * 100),
-        texto: `${plural(faltan, 'estrella', 'estrellas')} para ${siguienteRango.nombre}`
+        porcentaje: nivel.porcentaje,
+        texto: `${nivel.faltan} PE para el nivel ${nivel.numero + 1}`
     };
 }
 
 export function pintarRango(resultado) {
     const avance = avanceDe(resultado);
-    entradaNombre.textContent = resultado.rango.nombre;
+    entradaNombre.textContent = resultado.nivel.nombre;
     entradaRelleno.style.width = `${avance.porcentaje}%`;
     entradaFalta.textContent = avance.texto;
-    entradaEstrellas.textContent = `${resultado.estrellas} ★`;
+    entradaEstrellas.textContent = `${resultado.puntos} PE`;
 }
+
+
+/* ===== CÓMO SE GANAN PUNTOS =====
+   Sale en logros y en la liga; los números vienen de js/puntos.js. */
+
+const COMO = [
+    ['📸', 'Cada registro con foto', VALOR.registro],
+    ['✨', 'Especie nueva para su libro', VALOR.especieNueva],
+    ['👁️', 'Adivinar antes de reconocer, y atinarle', VALOR.adivino],
+    ['🏷️', 'Marcar 2 cosas o más del menú', VALOR.completo],
+    ['💡', 'Cumplir una idea de la sección', VALOR.idea],
+    ['🍃', 'Planta con 3 partes o más', VALOR.partes],
+    ['🔍', 'Resolver un misterio', VALOR.resuelto],
+    ['🎯', 'Cada misión de la semana', VALOR.mision],
+    ['★', 'Cada estrella de medalla', VALOR.medalla]
+];
+
+document.querySelectorAll('[data-como-puntos]').forEach((lista) => {
+    lista.replaceChildren(...COMO.map(([icono, texto, valor]) => {
+        const item = crear('li', 'como-puntos__item');
+        item.append(crear('span', 'como-puntos__icono', icono), crear('span', 'como-puntos__texto', texto), crear('strong', 'como-puntos__valor', `+${valor}`));
+        return item;
+    }));
+    const nota = crear('li', 'como-puntos__nota', 'La misma especie más de 2 veces el mismo día no suma. En la liga cuentan solo los puntos de la semana (sin medallas).');
+    lista.append(nota);
+});
 
 
 /* ===== PANTALLA DE LOGROS ===== */
@@ -79,8 +101,8 @@ export async function abrirLogros() {
     const resultado = await calcularLogros();
     const avance = avanceDe(resultado);
 
-    textoEstrellas.textContent = `${resultado.estrellas} estrellas`;
-    textoRango.textContent = resultado.rango.nombre;
+    textoEstrellas.textContent = `${resultado.puntos} PE · ${resultado.estrellas} estrellas`;
+    textoRango.textContent = resultado.nivel.nombre;
     rellenoRango.style.width = `${avance.porcentaje}%`;
     textoFalta.textContent = avance.texto;
 
@@ -123,7 +145,10 @@ export async function revisarMedallas(calculado) {
         dialogo.close();
     }
 
-    rotulo.textContent = nuevas.length > 1 ? `${nuevas.length} medallas nuevas` : 'Medalla nueva';
+    // La letra de píxeles no trae mayúsculas con tilde
+    rotulo.textContent = paraLetraJuego(nuevas.length > 1
+        ? `${nuevas.length} medallas nuevas`
+        : nuevas.length ? 'Medalla nueva' : '¡Subió de nivel!');
     paraCompartir = [...nuevas].sort((a, b) => b.nivel - a.nivel)[0] || null;
     botonCompartir.hidden = !paraCompartir;
     lista.replaceChildren(...nuevas.map(({ logro, nivel }) => {
@@ -137,9 +162,20 @@ export async function revisarMedallas(calculado) {
         return item;
     }));
 
-    textoRangoNuevo.hidden = !rangoNuevo;
+    // Solo subió de nivel: el número grande hace de medalla
+    if (!nuevas.length && rangoNuevo) {
+        const item = crear('li', 'medalla-nueva__item nivel-nuevo');
+        item.append(crear('span', 'medalla-nueva__icono nivel-nuevo__numero', String(rangoNuevo.numero)));
+        const texto = crear('span', 'medalla-nueva__texto');
+        texto.append(crear('strong', 'medalla-nueva__nombre', rangoNuevo.titulo));
+        texto.append(crear('span', 'medalla-nueva__nivel', `Para el nivel ${rangoNuevo.numero + 1}: ${rangoNuevo.faltan} PE más`));
+        item.append(texto);
+        lista.replaceChildren(item);
+    }
+
+    textoRangoNuevo.hidden = !rangoNuevo || !nuevas.length;
     if (rangoNuevo) {
-        textoRangoNuevo.textContent = `Subió de rango: ahora es ${rangoNuevo.nombre}`;
+        textoRangoNuevo.textContent = `¡Nivel ${rangoNuevo.numero}! Ahora es ${rangoNuevo.titulo}`;
     }
 
     navigator.vibrate?.([40, 60, 40]);

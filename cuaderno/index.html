@@ -47,6 +47,8 @@
     <link rel="modulepreload" href="js/guia.js">
     <link rel="modulepreload" href="js/menus.js">
     <link rel="modulepreload" href="js/ideas.js">
+    <link rel="modulepreload" href="js/puntos.js">
+    <link rel="modulepreload" href="js/liga.js">
     <script type="module" src="js/cuaderno.js"></script>
     <script type="module" src="js/instalar.js"></script>
 </head>
@@ -155,6 +157,25 @@
                 <span class="rango__estrellas" data-rango-estrellas>0 ★</span>
             </a>
 
+            <!-- Liga de la semana con los amigos (js/liga.js) -->
+            <section class="liga" data-liga aria-labelledby="titulo-liga">
+                <div class="ideas__cabeza">
+                    <h2 class="subtitulo" id="titulo-liga">Liga de la semana</h2>
+                    <a class="boton-texto" href="#/liga" data-liga-con hidden>Ver tabla</a>
+                </div>
+                <div data-liga-sin>
+                    <p class="liga__texto">Compita con sus amigos: el que más explore esta semana gana. Cada lunes empieza de cero.</p>
+                    <div class="liga__botones">
+                        <button class="boton boton--principal boton--corto" type="button" data-accion="liga-crear">Crear una liga</button>
+                        <button class="boton boton--secundario boton--corto" type="button" data-accion="liga-unirse">Tengo un código</button>
+                    </div>
+                </div>
+                <div data-liga-con hidden>
+                    <ol class="liga__tabla" data-liga-podio></ol>
+                    <p class="liga__texto" data-liga-puesto hidden></p>
+                </div>
+            </section>
+
             <!-- Aviso para instalarlo (js/instalar.js decide si se muestra) -->
             <div class="instalar" data-instalar hidden>
                 <p class="instalar__titulo">Instálelo en la pantalla de inicio</p>
@@ -224,7 +245,14 @@
                 <p class="copia__espacio" data-espacio></p>
             </details>
 
-            <button class="boton-texto inicio__guia" type="button" data-accion="abrir-guia">¿Cómo funciona el cuaderno?</button>
+            <button class="boton-texto inicio__guia" type="button" data-accion="abrir-guia">¿Cómo funciona la Bitácora?</button>
+
+            <!-- Solo para el dueño del blog: con la clave guardada aparece
+                 lo de publicar. Los amigos no lo necesitan (js/cuaderno.js). -->
+            <p class="dueno">
+                <span class="dueno__texto" data-dueno-texto>¿Tiene un blog conectado?</span>
+                <button class="boton-texto" type="button" data-accion="conectar-blog">Conectar</button>
+            </p>
         </section>
 
 
@@ -384,7 +412,7 @@
             <button class="boton boton--secundario boton--ancho salida__lamina" type="button" data-solo="terminada" data-accion="lamina-ruta">Lámina de la ruta para redes</button>
 
             <!-- Publicar: manda la salida al blog (js/publicar.js) -->
-            <section class="grupo publicacion" data-solo="terminada" aria-labelledby="titulo-publicacion">
+            <section class="grupo publicacion" data-solo="terminada" data-solo-dueno aria-labelledby="titulo-publicacion">
                 <h2 class="grupo__titulo" id="titulo-publicacion">En el blog</h2>
                 <p class="publicacion__estado" data-publicacion-estado>Sin publicar</p>
                 <p class="publicacion__progreso" data-publicacion-progreso aria-live="polite"></p>
@@ -609,7 +637,33 @@
             <div class="rango__barra rango__barra--grande"><span class="rango__relleno" data-logros-relleno></span></div>
             <p class="libro__cuenta" data-logros-falta></p>
 
+            <details class="grupo detalles liga__como">
+                <summary class="detalles__resumen">¿Cómo se ganan puntos?</summary>
+                <ul class="como-puntos" data-como-puntos></ul>
+            </details>
+
             <ul class="medallas" data-medallas></ul>
+        </section>
+
+        <!-- ===== LIGA DE LA SEMANA (js/liga.js) ===== -->
+        <section class="pantalla" data-pantalla="liga" aria-labelledby="titulo-pantalla-liga" hidden>
+            <p class="rotulo rotulo--naturaleza" data-liga-codigo></p>
+            <h1 class="titulo-seccion" id="titulo-pantalla-liga">Liga de la semana</h1>
+            <p class="tipo__ayuda" data-liga-quedan></p>
+            <p class="liga__aviso" data-liga-sin-senal hidden>Sin señal: esta es la última tabla que se bajó.</p>
+
+            <ol class="liga__tabla liga__tabla--grande" data-liga-tabla></ol>
+
+            <details class="grupo detalles liga__como">
+                <summary class="detalles__resumen">¿Cómo se ganan puntos?</summary>
+                <ul class="como-puntos" data-como-puntos></ul>
+            </details>
+
+            <button class="boton-texto liga__salir" type="button" data-accion="liga-salir">Salir de la liga</button>
+
+            <div class="pie-fijo">
+                <button class="boton boton--principal" type="button" data-accion="liga-invitar">Invitar amigos</button>
+            </div>
         </section>
 
         <section class="pantalla" data-pantalla="repaso" aria-labelledby="titulo-repaso" hidden>
@@ -653,6 +707,26 @@
             <div class="pregunta__botones">
                 <button class="boton boton--secundario boton--corto" value="no">Cancelar</button>
                 <button class="boton boton--principal boton--corto" value="si" data-pregunta-si>Borrar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Crear una liga o unirse con código (js/liga.js) -->
+    <dialog class="pregunta" data-liga-dialogo>
+        <form method="dialog" class="pregunta__caja liga__formulario">
+            <p class="pregunta__texto" data-liga-dialogo-titulo>Crear una liga</p>
+            <label class="campo">
+                <span class="campo__nombre">Su apodo en la tabla</span>
+                <input class="campo__entrada" type="text" name="apodo" minlength="2" maxlength="16" required autocomplete="nickname" placeholder="Ej.: Toche">
+            </label>
+            <label class="campo" data-liga-campo-codigo>
+                <span class="campo__nombre">Código que le pasaron</span>
+                <input class="campo__entrada liga__codigo" type="text" name="codigo" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC234">
+            </label>
+            <p class="pregunta__error" data-liga-error hidden></p>
+            <div class="pregunta__botones">
+                <button class="boton boton--secundario boton--corto" value="no" formnovalidate>Cancelar</button>
+                <button class="boton boton--principal boton--corto" value="si">Listo</button>
             </div>
         </form>
     </dialog>

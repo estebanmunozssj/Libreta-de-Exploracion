@@ -119,3 +119,35 @@ npx wrangler deploy
 sus fotos grandes y deja solo la miniatura; la grande se ve desde la nube. Sin señal
 se ve la miniatura. Si quita la salida del blog, primero trae las grandes de vuelta
 al celular y después las borra de la nube.
+
+## 8. Modo amigos
+Sus amigos instalan la Bitácora con el mismo enlace y la usan sin clave:
+registran, juegan las misiones y **reconocen plantas** con un tope al día.
+No ven nada del blog y no pueden publicar.
+
+- Tope: **15 reconocimientos al día por celular** y **150 entre todos**
+  (Pl@ntNet regala 500 al día). El conteo queda en R2, en `uso-amigos/`.
+- Para cambiar los topes, en `wrangler.toml`, debajo de `[vars]`:
+  `AMIGOS_POR_CELULAR = "20"` y `AMIGOS_POR_DIA = "200"`.
+- Los amigos solo reconocen plantas. Cuando ponga la llave de Claude, si
+  quiere que ellos también reconozcan animales (eso sí cuesta), agregue
+  `AMIGOS_CON_CLAUDE = "si"`.
+- En **su** celular, abajo del inicio: **Conectar** (pide su clave una vez).
+  Así le aparece lo de publicar. **Nunca** le dé su clave a un amigo.
+
+Para que el servidor aprenda esto, una vez:
+```bash
+cd ~/Desktop/Proyectos/"Libreta de Exploracion"/servidor
+```
+```bash
+npx wrangler deploy
+```
+
+## 9. Liga de la semana
+
+No hay que configurar nada: sale con el mismo `npx wrangler deploy`.
+Las tablas quedan en R2, en `liga/CODIGO/SEMANA.json` (pesan casi nada).
+Para que nadie haga trampa a lo bruto, el servidor no acepta más de
+90 PE por registro (más 90 de misiones) ni más de 150 registros a la semana.
+Si cambian los valores de `cuaderno/js/puntos.js`, cambiar también
+`MAX_PE_REGISTRO` en `servidor/publicar.js`.

@@ -368,7 +368,7 @@ function pie(pincel, estilo, resultado, extra) {
     const colorFuerte = estilo === 'papel' ? PAPEL.tinta : NOCHE.oro;
     const colorSuave = estilo === 'papel' ? PAPEL.suave : NOCHE.suave;
     // La ★ va en letra normal: la letra de juego no la tiene
-    const rango = paraLetraJuego(`${resultado.rango.nombre} · ${resultado.estrellas}`);
+    const rango = paraLetraJuego(`${resultado.nivel.nombre} · ${resultado.puntos} PE`);
     pincel.font = `22px ${LETRA_JUEGO}`;
     const anchoRango = pincel.measureText(rango).width;
     pincel.font = `600 34px ${LETRA_TEXTO}`;

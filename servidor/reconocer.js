@@ -79,7 +79,7 @@ const FORMA_FICHA = {
         },
         sobreSuAdivinanza: {
             type: 'string',
-            description: 'Comentario a lo que él creía: si acertó, si estuvo cerca y por qué. Vacío si no adivinó.'
+            description: 'Comentario a lo que la persona creía: si acertó, si estuvo cerca y por qué. Vacío si no adivinó.'
         }
     },
     required: [
@@ -89,7 +89,7 @@ const FORMA_FICHA = {
     additionalProperties: false
 };
 
-const INSTRUCCIONES = `Usted ayuda a Esteban a aprender a reconocer lo que se encuentra caminando por Yotoco, en el Valle del Cauca, Colombia (bosque seco y bosque andino bajo, unos 1.000 a 1.700 m).
+const INSTRUCCIONES = `Usted ayuda a una persona a aprender a reconocer lo que se encuentra caminando por Yotoco, en el Valle del Cauca, Colombia (bosque seco y bosque andino bajo, unos 1.000 a 1.700 m).
 
 Mire la foto y diga qué es. Escriba en español de Colombia, tratándolo de "usted", corto y claro, como un amigo que sabe de naturaleza.
 
@@ -97,7 +97,7 @@ Mire la foto y diga qué es. Escriba en español de Colombia, tratándolo de "us
 - Prefiera especies que sí se dan en esa zona. Si no está seguro, baje la "seguridad" y diga en "porQue" qué foto ayudaría (la hoja de cerca, la flor, el tronco).
 - Las pistas son para que la próxima vez la reconozca solo: forma de la hoja, color, olor, dónde crece, cómo se mueve, el canto.
 - El dato curioso tiene que ser cierto. Si no sabe uno seguro, cuente para qué la usa la gente de la región o qué animales la visitan.
-- Si él dijo qué creía que era, en "sobreSuAdivinanza" dígale si acertó o qué tan cerca estuvo, con ánimo y sin regañar.
+- Si la persona dijo qué creía que era, en "sobreSuAdivinanza" dígale si acertó o qué tan cerca estuvo, con ánimo y sin regañar.
 - Si en la foto no se alcanza a ver qué es, ponga encontrado=false y en "porQue" diga qué foto tomar.`;
 
 
@@ -309,8 +309,8 @@ async function preguntarAClaude(pedido, candidatos, llave) {
     const contexto = [
         `Tipo de hallazgo: ${pedido.tipo}.`,
         pedido.fecha ? `Fecha: ${pedido.fecha}.` : '',
-        pedido.nota ? `Lo que él anotó: "${pedido.nota}".` : '',
-        pedido.adivinanza ? `Él cree que es: "${pedido.adivinanza}".` : 'Él no adivinó qué es.',
+        pedido.nota ? `Lo que anotó: "${pedido.nota}".` : '',
+        pedido.adivinanza ? `Cree que es: "${pedido.adivinanza}".` : 'No adivinó qué es.',
         candidatos.length
             ? `Candidatos de Pl@ntNet: ${candidatos.map((cada) => `${cada.cientifico} (${cada.comunes.join(', ') || 'sin nombre común'}) ${cada.parecido} %`).join('; ')}.`
             : ''
