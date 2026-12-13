@@ -17,6 +17,7 @@ import { etapaDeSalida, fotosDe, portadaDe, plural } from './especies.js';
 import { guiaSiEsNuevo } from './guia.js';
 import { abrirRepaso, cerrarRepaso, pintarEntradaRepaso } from './repaso.js';
 import { iniciarMenus, menuDe, mostrarMenu, refrescarVecinos } from './menus.js';
+import { ideaPorId } from './ideas.js';
 
 const pantallas = {};
 document.querySelectorAll('[data-pantalla]').forEach((pantalla) => {
@@ -224,7 +225,7 @@ async function rutaActiva() {
 }
 
 async function abrirInicio() {
-    mostrar('inicio', 'Monte Adentro', null);
+    mostrar('inicio', 'Bitácora', null);
     pintarEntradaRepaso();
     await pintarLibro(await rutaActiva());
 
@@ -906,42 +907,51 @@ function registroNuevo(tipo, salidaId) {
     };
 }
 
-document.querySelectorAll('[data-registrar-foto]').forEach((entrada) => {
-    entrada.addEventListener('change', async () => {
-        const archivo = entrada.files[0];
-        entrada.value = '';
-        if (!archivo) {
-            return;
-        }
+// Escucho en todo el documento: las tarjetas de ideas se crean después.
+// Una idea trae su tipo y deja el menú ya marcado.
+document.addEventListener('change', async (evento) => {
+    const entrada = evento.target;
+    if (!entrada.matches('[data-registrar-foto]')) {
+        return;
+    }
+    const archivo = entrada.files[0];
+    entrada.value = '';
+    if (!archivo) {
+        return;
+    }
 
-        const tipo = tipoActual();
-        const ruta = await rutaActiva();
-        const nuevo = registroNuevo(tipo, ruta ? ruta.id : null);
-        avisar('Guardando la foto…');
+    const tipo = entrada.dataset.tipo || tipoActual();
+    const idea = ideaPorId(entrada.dataset.idea);
+    const ruta = await rutaActiva();
+    const nuevo = registroNuevo(tipo, ruta ? ruta.id : null);
+    if (idea) {
+        nuevo.idea = idea.id;
+        nuevo.detalles = { ...nuevo.detalles, ...structuredClone(idea.detalles) };
+    }
+    avisar('Guardando la foto…');
 
-        try {
-            const reducida = await reducirFoto(archivo);
-            const foto = await guardado.guardar('fotos', {
-                id: guardado.nuevoId(),
-                hallazgoId: nuevo.id,
-                ...reducida
-            });
-            nuevo.fotos.push(foto.id);
-            nuevo.portada = foto.id;
-        } catch (error) {
-            avisar('Esa foto no se pudo abrir');
-            return;
-        }
+    try {
+        const reducida = await reducirFoto(archivo);
+        const foto = await guardado.guardar('fotos', {
+            id: guardado.nuevoId(),
+            hallazgoId: nuevo.id,
+            ...reducida
+        });
+        nuevo.fotos.push(foto.id);
+        nuevo.portada = foto.id;
+    } catch (error) {
+        avisar('Esa foto no se pudo abrir');
+        return;
+    }
 
-        await guardado.guardar('hallazgos', nuevo);
-        guardado.pedirQueNoSeBorre();
+    await guardado.guardar('hallazgos', nuevo);
+    guardado.pedirQueNoSeBorre();
 
-        if (tipo === 'planta') {
-            reconocerAlAbrir = nuevo.id;
-        }
-        location.hash = `#/hallazgo/${nuevo.id}`;
-        tomarUbicacionDe(nuevo);
-    });
+    if (tipo === 'planta') {
+        reconocerAlAbrir = nuevo.id;
+    }
+    location.hash = `#/hallazgo/${nuevo.id}`;
+    tomarUbicacionDe(nuevo);
 });
 
 // "Usar este nombre" de la ficha: llena nombre y científico,

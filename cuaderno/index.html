@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>Monte Adentro</title>
+    <title>Bitácora</title>
 
     <!-- Página privada: que Google no la muestre -->
     <meta name="robots" content="noindex, nofollow">
@@ -13,7 +13,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Monte Adentro">
+    <meta name="apple-mobile-web-app-title" content="Bitácora">
     <link rel="manifest" href="manifiesto.webmanifest">
     <link rel="icon" href="img/icono.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="img/icono-180.png">
@@ -46,6 +46,7 @@
     <link rel="modulepreload" href="js/premios.js">
     <link rel="modulepreload" href="js/guia.js">
     <link rel="modulepreload" href="js/menus.js">
+    <link rel="modulepreload" href="js/ideas.js">
     <script type="module" src="js/cuaderno.js"></script>
     <script type="module" src="js/instalar.js"></script>
 </head>
@@ -57,8 +58,8 @@
         <svg class="portada__hoja" viewBox="0 0 512 512" shape-rendering="crispEdges">
             <rect x="336.6" y="67.8" width="26.9" height="26.9" fill="#243A00"/><rect x="363.5" y="67.8" width="26.9" height="26.9" fill="#243A00"/><rect x="390.4" y="67.8" width="26.9" height="26.9" fill="#243A00"/><rect x="417.3" y="67.8" width="26.9" height="26.9" fill="#243A00"/><rect x="282.9" y="94.7" width="26.9" height="26.9" fill="#243A00"/><rect x="309.8" y="94.7" width="26.9" height="26.9" fill="#243A00"/><rect x="336.6" y="94.7" width="26.9" height="26.9" fill="#B4FF00"/><rect x="363.5" y="94.7" width="26.9" height="26.9" fill="#B4FF00"/><rect x="390.4" y="94.7" width="26.9" height="26.9" fill="#B4FF00"/><rect x="417.3" y="94.7" width="26.9" height="26.9" fill="#243A00"/><rect x="256.0" y="121.6" width="26.9" height="26.9" fill="#243A00"/><rect x="282.9" y="121.6" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="309.8" y="121.6" width="26.9" height="26.9" fill="#B4FF00"/><rect x="336.6" y="121.6" width="26.9" height="26.9" fill="#0E0808"/><rect x="363.5" y="121.6" width="26.9" height="26.9" fill="#B4FF00"/><rect x="390.4" y="121.6" width="26.9" height="26.9" fill="#3C6000"/><rect x="417.3" y="121.6" width="26.9" height="26.9" fill="#243A00"/><rect x="229.1" y="148.5" width="26.9" height="26.9" fill="#243A00"/><rect x="256.0" y="148.5" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="282.9" y="148.5" width="26.9" height="26.9" fill="#B4FF00"/><rect x="309.8" y="148.5" width="26.9" height="26.9" fill="#E0103A"/><rect x="336.6" y="148.5" width="26.9" height="26.9" fill="#E0103A"/><rect x="363.5" y="148.5" width="26.9" height="26.9" fill="#3C6000"/><rect x="390.4" y="148.5" width="26.9" height="26.9" fill="#74B200"/><rect x="417.3" y="148.5" width="26.9" height="26.9" fill="#243A00"/><rect x="229.1" y="175.4" width="26.9" height="26.9" fill="#243A00"/><rect x="256.0" y="175.4" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="282.9" y="175.4" width="26.9" height="26.9" fill="#E0103A"/><rect x="309.8" y="175.4" width="26.9" height="26.9" fill="#E0103A"/><rect x="336.6" y="175.4" width="26.9" height="26.9" fill="#3C6000"/><rect x="363.5" y="175.4" width="26.9" height="26.9" fill="#74B200"/><rect x="390.4" y="175.4" width="26.9" height="26.9" fill="#74B200"/><rect x="417.3" y="175.4" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="202.2" width="26.9" height="26.9" fill="#243A00"/><rect x="202.2" y="202.2" width="26.9" height="26.9" fill="#243A00"/><rect x="229.1" y="202.2" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="256.0" y="202.2" width="26.9" height="26.9" fill="#B4FF00"/><rect x="282.9" y="202.2" width="26.9" height="26.9" fill="#3C6000"/><rect x="309.8" y="202.2" width="26.9" height="26.9" fill="#B4FF00"/><rect x="336.6" y="202.2" width="26.9" height="26.9" fill="#3C6000"/><rect x="363.5" y="202.2" width="26.9" height="26.9" fill="#74B200"/><rect x="390.4" y="202.2" width="26.9" height="26.9" fill="#74B200"/><rect x="417.3" y="202.2" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="229.1" width="26.9" height="26.9" fill="#243A00"/><rect x="202.2" y="229.1" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="229.1" y="229.1" width="26.9" height="26.9" fill="#B4FF00"/><rect x="256.0" y="229.1" width="26.9" height="26.9" fill="#B4FF00"/><rect x="282.9" y="229.1" width="26.9" height="26.9" fill="#3C6000"/><rect x="309.8" y="229.1" width="26.9" height="26.9" fill="#74B200"/><rect x="336.6" y="229.1" width="26.9" height="26.9" fill="#3C6000"/><rect x="363.5" y="229.1" width="26.9" height="26.9" fill="#74B200"/><rect x="390.4" y="229.1" width="26.9" height="26.9" fill="#243A00"/><rect x="148.5" y="256.0" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="256.0" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="202.2" y="256.0" width="26.9" height="26.9" fill="#B4FF00"/><rect x="229.1" y="256.0" width="26.9" height="26.9" fill="#B4FF00"/><rect x="256.0" y="256.0" width="26.9" height="26.9" fill="#3C6000"/><rect x="282.9" y="256.0" width="26.9" height="26.9" fill="#74B200"/><rect x="309.8" y="256.0" width="26.9" height="26.9" fill="#74B200"/><rect x="336.6" y="256.0" width="26.9" height="26.9" fill="#74B200"/><rect x="363.5" y="256.0" width="26.9" height="26.9" fill="#74B200"/><rect x="390.4" y="256.0" width="26.9" height="26.9" fill="#243A00"/><rect x="148.5" y="282.9" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="282.9" width="26.9" height="26.9" fill="#E6FFA0"/><rect x="202.2" y="282.9" width="26.9" height="26.9" fill="#B4FF00"/><rect x="229.1" y="282.9" width="26.9" height="26.9" fill="#3C6000"/><rect x="256.0" y="282.9" width="26.9" height="26.9" fill="#74B200"/><rect x="282.9" y="282.9" width="26.9" height="26.9" fill="#3C6000"/><rect x="309.8" y="282.9" width="26.9" height="26.9" fill="#74B200"/><rect x="336.6" y="282.9" width="26.9" height="26.9" fill="#74B200"/><rect x="363.5" y="282.9" width="26.9" height="26.9" fill="#243A00"/><rect x="148.5" y="309.8" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="309.8" width="26.9" height="26.9" fill="#B4FF00"/><rect x="202.2" y="309.8" width="26.9" height="26.9" fill="#3C6000"/><rect x="229.1" y="309.8" width="26.9" height="26.9" fill="#74B200"/><rect x="256.0" y="309.8" width="26.9" height="26.9" fill="#74B200"/><rect x="282.9" y="309.8" width="26.9" height="26.9" fill="#74B200"/><rect x="309.8" y="309.8" width="26.9" height="26.9" fill="#74B200"/><rect x="336.6" y="309.8" width="26.9" height="26.9" fill="#243A00"/><rect x="148.5" y="336.6" width="26.9" height="26.9" fill="#243A00"/><rect x="175.4" y="336.6" width="26.9" height="26.9" fill="#3C6000"/><rect x="202.2" y="336.6" width="26.9" height="26.9" fill="#74B200"/><rect x="229.1" y="336.6" width="26.9" height="26.9" fill="#74B200"/><rect x="256.0" y="336.6" width="26.9" height="26.9" fill="#74B200"/><rect x="282.9" y="336.6" width="26.9" height="26.9" fill="#74B200"/><rect x="309.8" y="336.6" width="26.9" height="26.9" fill="#243A00"/><rect x="121.6" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="148.5" y="363.5" width="26.9" height="26.9" fill="#3C6000"/><rect x="175.4" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="202.2" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="229.1" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="256.0" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="282.9" y="363.5" width="26.9" height="26.9" fill="#243A00"/><rect x="121.6" y="390.4" width="26.9" height="26.9" fill="#805E34"/><rect x="148.5" y="390.4" width="26.9" height="26.9" fill="#805E34"/><rect x="94.7" y="417.3" width="26.9" height="26.9" fill="#805E34"/><rect x="121.6" y="417.3" width="26.9" height="26.9" fill="#805E34"/><rect x="67.8" y="444.2" width="26.9" height="26.9" fill="#805E34"/><rect x="94.7" y="444.2" width="26.9" height="26.9" fill="#805E34"/>
         </svg>
-        <p class="portada__nombre">Monte Adentro</p>
-        <p class="portada__lema">Lo que encuentro caminando</p>
+        <p class="portada__nombre">Bitácora</p>
+        <p class="portada__lema">La libreta de sus aventuras</p>
     </div>
 
     <!-- ===== BARRA DE ARRIBA =====
@@ -69,7 +70,7 @@
             <span class="solo-lector">Volver</span>
         </button>
         <div class="barra__centro">
-            <p class="barra__titulo" data-barra-titulo>Monte Adentro</p>
+            <p class="barra__titulo" data-barra-titulo>Bitácora</p>
             <!-- "Guardando…" / "Guardado ✓": todo se guarda solo al escribir -->
             <p class="barra__guardado" data-guardado aria-live="polite" hidden></p>
         </div>
@@ -85,7 +86,7 @@
              Cuatro tarjetas grandes, una por tipo. Tocar una abre su
              sección para tomar la foto. Las rutas van más abajo. -->
         <section class="pantalla" data-pantalla="inicio" aria-labelledby="titulo-inicio">
-            <p class="rotulo rotulo--naturaleza">Su libreta del monte</p>
+            <p class="rotulo rotulo--naturaleza">La libreta de sus aventuras</p>
             <h1 class="titulo-seccion" id="titulo-inicio">¿Qué se encontró hoy?</h1>
             <p class="inicio__lema">Tómele foto a lo que vea caminando. La app le ayuda a saber qué es y lo guarda en su álbum.</p>
             <div class="libro__resumen">
@@ -132,6 +133,15 @@
                     <span class="categoria__cuenta" data-categoria-cuenta>0</span>
                 </a>
             </nav>
+
+            <!-- Una idea para salir hoy (js/ideas.js) -->
+            <section class="idea-hoy" data-idea-hoy hidden aria-labelledby="titulo-idea-hoy">
+                <div class="ideas__cabeza">
+                    <h2 class="subtitulo" id="titulo-idea-hoy">Idea para hoy</h2>
+                    <button class="boton-texto" type="button" data-idea-otra>Otra idea</button>
+                </div>
+                <div data-idea-hoy-tarjeta></div>
+            </section>
 
             <!-- Rango y estrellas; lleva a los logros (js/medallero.js) -->
             <a class="rango" href="#/logros" data-rango-entrada>
@@ -226,6 +236,17 @@
             <h1 class="titulo-seccion" id="titulo-tipo" data-tipo-titulo>Plantas</h1>
             <p class="tipo__ayuda" data-tipo-ayuda></p>
 
+            <!-- Qué salir a buscar en esta sección (js/ideas.js) -->
+            <section class="ideas" data-ideas aria-labelledby="titulo-ideas">
+                <div class="ideas__cabeza">
+                    <h2 class="subtitulo" id="titulo-ideas">Ideas para buscar</h2>
+                    <span class="ideas__cuenta" data-ideas-cuenta></span>
+                </div>
+                <div class="ideas__lista" data-ideas-lista></div>
+                <button class="boton-texto" type="button" data-ideas-mas>Ver todas</button>
+            </section>
+
+            <h2 class="subtitulo">Lo que tengo</h2>
             <ul class="coleccion" data-coleccion></ul>
             <div class="coleccion__vacia" data-coleccion-vacia hidden>
                 <span class="coleccion__carta" aria-hidden="true">?</span>
@@ -457,6 +478,7 @@
                      Cada tipo pregunta lo suyo. -->
                 <fieldset class="grupo menu" data-menu>
                     <legend class="grupo__titulo" data-menu-titulo>Cómo es</legend>
+                    <p class="menu__idea" data-menu-idea hidden></p>
                     <div class="menu__toques" data-menu-toques></div>
                 </fieldset>
 

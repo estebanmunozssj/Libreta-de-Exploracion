@@ -57,7 +57,7 @@ const LETRA_EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", 
 
 // El usuario de Instagram va en el pie de todas las láminas ('' = sin usuario)
 const USUARIO = '';
-const MARCA = USUARIO ? `@${USUARIO}` : 'Monte Adentro';
+const MARCA = USUARIO ? `@${USUARIO}` : 'Bitácora';
 const LUGAR = 'Yotoco';
 
 

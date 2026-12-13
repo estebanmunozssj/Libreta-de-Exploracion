@@ -4,6 +4,7 @@
 import * as guardado from './guardado.js';
 import { portadaDe, plural } from './especies.js';
 import { ESTADO_MISTERIO } from './menus.js';
+import { pintarIdeas, pintarIdeaDeHoy } from './ideas.js';
 
 
 /* ===== LOS CUATRO TIPOS =====
@@ -150,6 +151,7 @@ export async function pintarLibro(rutaActiva) {
     hallazgos.sort(masNuevo);
 
     botonAlbum.hidden = hallazgos.length === 0;
+    pintarIdeaDeHoy(hallazgos);
     textoCuentaLibro.textContent = hallazgos.length
         ? plural(hallazgos.length, 'registro', 'registros')
         : '';  // vacío: la frase de arriba ya explica qué hacer
@@ -190,7 +192,9 @@ export async function abrirTipo(tipo) {
     textoBotonRegistrar.textContent = datos.boton;
     coleccionVaciaTexto.textContent = datos.vacio;
 
-    const delTipo = (await guardado.todos('hallazgos')).filter((cada) => cada.tipo === tipoAbierto);
+    const todos = await guardado.todos('hallazgos');
+    pintarIdeas(tipoAbierto, todos);
+    const delTipo = todos.filter((cada) => cada.tipo === tipoAbierto);
     delTipo.sort(masNuevo);
 
     textoCuentaTipo.textContent = delTipo.length

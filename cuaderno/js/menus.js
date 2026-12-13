@@ -11,6 +11,7 @@
 import * as guardado from './guardado.js';
 import { crear } from './avisos.js';
 import { portadaDe } from './especies.js';
+import { ideaPorId } from './ideas.js';
 
 
 /* ===== QUÉ PREGUNTA CADA UNO =====
@@ -137,6 +138,7 @@ export function menuDe(tipo) {
 
 const bloque = document.querySelector('[data-menu]');
 const tituloBloque = bloque.querySelector('[data-menu-titulo]');
+const textoIdea = bloque.querySelector('[data-menu-idea]');
 const cajaToques = bloque.querySelector('[data-menu-toques]');
 const enCasa = document.querySelector('[data-en-casa]');
 const cajaEnCasa = enCasa.querySelector('[data-en-casa-campos]');
@@ -352,6 +354,13 @@ export async function mostrarMenu(hallazgo) {
     const menu = menuDe(actual.tipo);
     bloque.dataset.tipo = actual.tipo;
     tituloBloque.textContent = menu.titulo;
+
+    // Si nació de una idea, le recuerdo cómo grabarlo
+    const idea = ideaPorId(actual.idea);
+    textoIdea.hidden = !idea;
+    if (idea) {
+        textoIdea.replaceChildren(crear('strong', '', `${idea.icono} ${idea.titulo}. `), `Para el video: ${idea.toma}`);
+    }
     pintarToques();
     await Promise.all([pintarEnCasa(), pintarVecinos()]);
 }

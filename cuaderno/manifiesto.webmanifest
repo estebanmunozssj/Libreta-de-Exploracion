@@ -1,7 +1,7 @@
 {
-    "name": "Monte Adentro",
-    "short_name": "Monte Adentro",
-    "description": "La libreta de campo para registrar lo que se encuentra caminando, aunque no haya señal.",
+    "name": "Bitácora · La libreta de sus aventuras",
+    "short_name": "Bitácora",
+    "description": "Salga, tómele foto a lo que encuentre y llene su bitácora: plantas, animales, lugares y misterios. Funciona sin señal.",
     "lang": "es-CO",
     "start_url": "./",
     "scope": "./",
