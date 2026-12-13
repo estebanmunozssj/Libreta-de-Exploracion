@@ -19,7 +19,7 @@ const RETOS = {
         { id: 'plantas2', icono: '🌿', texto: 'Registre 2 plantas', meta: 2, contar: delTipo('planta') },
         { id: 'animal1', icono: '🦜', texto: 'Registre un animal', meta: 1, contar: delTipo('animal') },
         { id: 'lugar1', icono: '🏞️', texto: 'Registre un lugar que le guste', meta: 1, contar: delTipo('lugar') },
-        { id: 'cosa1', icono: '🪶', texto: 'Encuentre una cosa curiosa', meta: 1, contar: delTipo('curiosa') },
+        { id: 'cosa1', icono: '🪶', texto: 'Encuentre un misterio', meta: 1, contar: delTipo('curiosa') },
         { id: 'registros4', icono: '📸', texto: 'Haga 4 registros', meta: 4, contar: (semana) => semana.hallazgos.length }
     ],
     medio: [
@@ -33,7 +33,7 @@ const RETOS = {
     dificil: [
         { id: 'ruta', icono: '🥾', texto: 'Termine una ruta', meta: 1, contar: (semana) => semana.terminadas.length },
         { id: 'partes3', icono: '🍃', texto: 'Una planta con 3 partes (hoja, flor, fruto…)', meta: 1, contar: (semana) => semana.partes.filter((cada) => cada.size >= 3).length },
-        { id: 'cuatro', icono: '🧭', texto: 'Un día con planta, animal, lugar y cosa', meta: 1, contar: (semana) => semana.diasCompletos },
+        { id: 'cuatro', icono: '🧭', texto: 'Un día con planta, animal, lugar y misterio', meta: 1, contar: (semana) => semana.diasCompletos },
         { id: 'ruta5', icono: '🗺️', texto: 'Una ruta con 5 registros o más', meta: 1, contar: (semana) => semana.terminadas.filter((cada) => cada.registros >= 5).length },
         { id: 'nuevas4', icono: '🌟', texto: '4 especies nuevas para su libro', meta: 4, contar: (semana) => semana.nuevas }
     ]

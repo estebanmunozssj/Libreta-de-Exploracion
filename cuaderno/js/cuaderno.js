@@ -16,6 +16,7 @@ import { compartir } from './compartir.js';
 import { etapaDeSalida, fotosDe, portadaDe, plural } from './especies.js';
 import { guiaSiEsNuevo } from './guia.js';
 import { abrirRepaso, cerrarRepaso, pintarEntradaRepaso } from './repaso.js';
+import { iniciarMenus, menuDe, mostrarMenu, refrescarVecinos } from './menus.js';
 
 const pantallas = {};
 document.querySelectorAll('[data-pantalla]').forEach((pantalla) => {
@@ -223,7 +224,7 @@ async function rutaActiva() {
 }
 
 async function abrirInicio() {
-    mostrar('inicio', 'Registros', null);
+    mostrar('inicio', 'Monte Adentro', null);
     pintarEntradaRepaso();
     await pintarLibro(await rutaActiva());
 
@@ -847,6 +848,7 @@ async function abrirHallazgo(id) {
     });
     formHallazgo.elements.tipo.value = hallazgo.tipo;
     formHallazgo.elements.esconderUbicacion.checked = hallazgo.esconderUbicacion;
+    aplicarTipo();
 
     pintarPunto(bloqueUbicacion, hallazgo.ubicacion, ubicacionesBuscando.has(hallazgo.id));
     await pintarFotos();
@@ -856,6 +858,19 @@ async function abrirHallazgo(id) {
         reconocerAlAbrir = null;
         reconocerSiSePuede();
     }
+}
+
+// Lo que cambia con la sección: el menú, la pista del nombre, si lleva
+// nombre científico y si se puede reconocer (un lugar no)
+const campoCientifico = formHallazgo.querySelector('[data-campo-cientifico]');
+const bloqueAprender = formHallazgo.querySelector('[data-aprender]');
+
+function aplicarTipo() {
+    const menu = menuDe(hallazgo.tipo);
+    formHallazgo.elements.nombre.placeholder = menu.nombre;
+    campoCientifico.hidden = !menu.cientifico;
+    bloqueAprender.hidden = !menu.aprender;
+    mostrarMenu(hallazgo);
 }
 
 // A dónde vuelve un registro: a su ruta o a la sección de su tipo
@@ -885,7 +900,9 @@ function registroNuevo(tipo, salidaId) {
         esconderUbicacion: false,
         dibujo: null,
         dato: '',
-        nota: ''
+        nota: '',
+        // Lo del menú de la sección; un misterio empieza sin resolver
+        detalles: tipo === 'curiosa' ? { estado: 'misterio' } : {}
     };
 }
 
@@ -953,7 +970,8 @@ const guardarHallazgo = guardarLuego(async () => {
 });
 
 formHallazgo.addEventListener('input', (evento) => {
-    if (evento.target.matches('[data-fotos]')) {
+    // Los campos del menú se guardan solos (js/menus.js)
+    if (evento.target.matches('[data-fotos], [data-detalle]')) {
         return;
     }
 
@@ -965,9 +983,12 @@ formHallazgo.addEventListener('input', (evento) => {
     hallazgo.esconderUbicacion = formHallazgo.elements.esconderUbicacion.checked;
     if (hallazgo.tipo !== tipoAntes) {
         pintarPartes();
+        aplicarTipo();
     }
     guardarHallazgo();
 });
+
+iniciarMenus({ alCambiar: () => guardarHallazgo() });
 
 
 document.querySelector('[data-accion="guardar-hallazgo"]').addEventListener('click', async () => {
@@ -1022,12 +1043,14 @@ async function tomarUbicacionDe(objeto) {
         ubicacionesBuscando.delete(objeto.id);
         if (hallazgo && hallazgo.id === objeto.id) {
             pintarPunto(bloqueUbicacion, hallazgo.ubicacion);
+            refrescarVecinos();
         }
     }
 }
 
-bloqueUbicacion.querySelector('[data-accion="marcar-punto"]').addEventListener('click', () => {
-    marcarPunto(bloqueUbicacion, hallazgo, 'ubicacion', 'hallazgos');
+bloqueUbicacion.querySelector('[data-accion="marcar-punto"]').addEventListener('click', async () => {
+    await marcarPunto(bloqueUbicacion, hallazgo, 'ubicacion', 'hallazgos');
+    refrescarVecinos();
 });
 
 

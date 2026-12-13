@@ -40,7 +40,7 @@ const TIPOS = {
     planta: { nombre: 'Planta', noche: NOCHE.lima, papel: '#3F7D20' },
     animal: { nombre: 'Animal', noche: NOCHE.cereza, papel: '#B0102F' },
     lugar: { nombre: 'Lugar', noche: NOCHE.texto, papel: '#34281E' },
-    curiosa: { nombre: 'Cosa', noche: NOCHE.oro, papel: '#A06A00' }
+    curiosa: { nombre: 'Misterio', noche: NOCHE.oro, papel: '#A06A00' }
 };
 
 const NIVELES = {

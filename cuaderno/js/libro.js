@@ -3,30 +3,37 @@
 
 import * as guardado from './guardado.js';
 import { portadaDe, plural } from './especies.js';
+import { ESTADO_MISTERIO } from './menus.js';
 
 
-/* ===== LOS CUATRO TIPOS ===== */
+/* ===== LOS CUATRO TIPOS =====
+   "curiosa" se sigue llamando así por dentro (los registros viejos),
+   pero en pantalla ahora es Misterios. */
 
 export const TIPOS = {
     planta: {
         plural: 'Plantas',
         boton: 'Escanear planta',
+        ayuda: 'Árboles, flores, hojas, hongos. La app le dice qué es.',
         vacio: 'Todavía no hay plantas. Escanee la primera: la hoja o la flor de cerca.'
     },
     animal: {
         plural: 'Animales',
         boton: 'Fotografiar animal',
+        ayuda: 'Aves, bichos, ranas… y qué estaban haciendo.',
         vacio: 'Todavía no hay animales. Cuando vea uno, tómele la foto.'
     },
     lugar: {
         plural: 'Lugares',
         boton: 'Fotografiar lugar',
+        ayuda: 'Quebradas, miradores, rincones. Cada uno junta lo que vive cerca.',
         vacio: 'Todavía no hay lugares. Un rincón bonito, un mirador, un charco…'
     },
     curiosa: {
-        plural: 'Cosas',
-        boton: 'Fotografiar cosa',
-        vacio: 'Todavía no hay cosas. Una piedra rara, una pluma, una huella…'
+        plural: 'Misterios',
+        boton: 'Fotografiar misterio',
+        ayuda: 'Plumas, huesos, huellas, piedras raras. ¿Qué será?',
+        vacio: 'Todavía no hay misterios. Una pluma, un hueso, una huella, algo que no sepa qué es…'
     }
 };
 
@@ -43,6 +50,7 @@ const listaUltimos = document.querySelector('[data-ultimos]');
 
 const textoCuentaTipo = document.querySelector('[data-tipo-cuenta]');
 const tituloTipo = document.querySelector('[data-tipo-titulo]');
+const textoAyudaTipo = document.querySelector('[data-tipo-ayuda]');
 const coleccion = document.querySelector('[data-coleccion]');
 const coleccionVacia = document.querySelector('[data-coleccion-vacia]');
 const coleccionVaciaTexto = document.querySelector('[data-coleccion-vacia-texto]');
@@ -107,16 +115,23 @@ async function tarjetaDe(hallazgo) {
     enlace.append(imagen, nombre);
 
     // Marca: ficha lista sin ver, o esperando señal
+    // o, en un misterio, cómo va (misterio, pistas, resuelto)
     let marca = '';
+    const estado = hallazgo.tipo === 'curiosa' ? hallazgo.detalles?.estado : '';
     if (hallazgo.ficha && !hallazgo.fichaVista) {
         marca = 'Lista';
     } else if (hallazgo.reconocer === 'pendiente') {
         marca = 'En fila';
+    } else if (ESTADO_MISTERIO[estado]) {
+        marca = ESTADO_MISTERIO[estado];
     }
     if (marca) {
         const sello = document.createElement('span');
         sello.className = 'tarjeta__marca';
         sello.textContent = marca;
+        if (ESTADO_MISTERIO[estado] === marca) {
+            sello.dataset.estado = estado;
+        }
         enlace.append(sello);
     }
 
@@ -171,6 +186,7 @@ export async function abrirTipo(tipo) {
 
     pantallaTipo.dataset.tipo = tipoAbierto;
     tituloTipo.textContent = datos.plural;
+    textoAyudaTipo.textContent = datos.ayuda;
     textoBotonRegistrar.textContent = datos.boton;
     coleccionVaciaTexto.textContent = datos.vacio;
 

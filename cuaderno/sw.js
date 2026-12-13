@@ -5,7 +5,7 @@
    Guarda una copia del cuaderno en el celular y siempre abre desde ahí.
    Subir VERSION hace que se baje todo de nuevo (hacerlo en cada cambio). */
 
-const VERSION = 'cuaderno-v18';
+const VERSION = 'cuaderno-v19';
 
 const ARCHIVOS = [
     './',
@@ -31,6 +31,7 @@ const ARCHIVOS = [
     'js/compartir.js',
     'js/premios.js',
     'js/guia.js',
+    'js/menus.js',
     'js/instalar.js',
     'img/icono.svg',
     'img/icono-180.png',

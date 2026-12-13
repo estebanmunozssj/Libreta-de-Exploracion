@@ -45,6 +45,7 @@
     <link rel="modulepreload" href="js/compartir.js">
     <link rel="modulepreload" href="js/premios.js">
     <link rel="modulepreload" href="js/guia.js">
+    <link rel="modulepreload" href="js/menus.js">
     <script type="module" src="js/cuaderno.js"></script>
     <script type="module" src="js/instalar.js"></script>
 </head>
@@ -84,12 +85,53 @@
              Cuatro tarjetas grandes, una por tipo. Tocar una abre su
              sección para tomar la foto. Las rutas van más abajo. -->
         <section class="pantalla" data-pantalla="inicio" aria-labelledby="titulo-inicio">
-            <p class="rotulo rotulo--naturaleza">Libro de registros</p>
-            <h1 class="titulo-seccion" id="titulo-inicio">Mis registros</h1>
+            <p class="rotulo rotulo--naturaleza">Su libreta del monte</p>
+            <h1 class="titulo-seccion" id="titulo-inicio">¿Qué se encontró hoy?</h1>
+            <p class="inicio__lema">Tómele foto a lo que vea caminando. La app le ayuda a saber qué es y lo guarda en su álbum.</p>
             <div class="libro__resumen">
                 <p class="libro__cuenta" data-libro-cuenta></p>
                 <button class="boton-texto" type="button" data-accion="lamina-album" data-album hidden>Compartir mi álbum</button>
             </div>
+
+            <!-- Las cuatro tarjetas; js/libro.js pone la cuenta y la última foto -->
+            <nav class="categorias" aria-label="Registrar">
+                <a class="categoria" href="#/tipo/planta" data-tipo="planta">
+                    <span class="categoria__foto" data-categoria-foto></span>
+                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42V22"/><path d="M24 26c-9 0-14-6-14-14 9 0 14 6 14 14z"/><path d="M24 22c0-8 5-13 14-13 0 8-5 13-14 13z"/></svg>
+                    <span class="categoria__texto">
+                        <span class="categoria__nombre">Plantas</span>
+                        <span class="categoria__ayuda">Hojas, flores, árboles</span>
+                    </span>
+                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
+                </a>
+                <a class="categoria" href="#/tipo/animal" data-tipo="animal">
+                    <span class="categoria__foto" data-categoria-foto></span>
+                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 26c4-8 12-11 20-9l8-7 2 9c4 3 4 9 0 12-6 5-20 5-27 0"/><circle cx="33" cy="19" r="1.5"/><path d="M20 35l-2 7M28 35l2 7"/></svg>
+                    <span class="categoria__texto">
+                        <span class="categoria__nombre">Animales</span>
+                        <span class="categoria__ayuda">Aves, bichos, ranas</span>
+                    </span>
+                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
+                </a>
+                <a class="categoria" href="#/tipo/lugar" data-tipo="lugar">
+                    <span class="categoria__foto" data-categoria-foto></span>
+                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 40l13-20 9 12 6-8 12 16z"/><circle cx="35" cy="11" r="4"/></svg>
+                    <span class="categoria__texto">
+                        <span class="categoria__nombre">Lugares</span>
+                        <span class="categoria__ayuda">Quebradas, miradores</span>
+                    </span>
+                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
+                </a>
+                <a class="categoria" href="#/tipo/curiosa" data-tipo="curiosa">
+                    <span class="categoria__foto" data-categoria-foto></span>
+                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="11"/><path d="M28 28l12 12"/><path d="M16 17a5 5 0 0 1 6-3"/></svg>
+                    <span class="categoria__texto">
+                        <span class="categoria__nombre">Misterios</span>
+                        <span class="categoria__ayuda">Plumas, huesos, huellas</span>
+                    </span>
+                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
+                </a>
+            </nav>
 
             <!-- Rango y estrellas; lleva a los logros (js/medallero.js) -->
             <a class="rango" href="#/logros" data-rango-entrada>
@@ -123,33 +165,6 @@
                 <span class="ruta-activa__flecha" aria-hidden="true">→</span>
             </a>
 
-            <!-- Las cuatro tarjetas; js/libro.js pone la cuenta y la última foto -->
-            <nav class="categorias" aria-label="Registrar">
-                <a class="categoria" href="#/tipo/planta" data-tipo="planta">
-                    <span class="categoria__foto" data-categoria-foto></span>
-                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42V22"/><path d="M24 26c-9 0-14-6-14-14 9 0 14 6 14 14z"/><path d="M24 22c0-8 5-13 14-13 0 8-5 13-14 13z"/></svg>
-                    <span class="categoria__nombre">Plantas</span>
-                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
-                </a>
-                <a class="categoria" href="#/tipo/animal" data-tipo="animal">
-                    <span class="categoria__foto" data-categoria-foto></span>
-                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 26c4-8 12-11 20-9l8-7 2 9c4 3 4 9 0 12-6 5-20 5-27 0"/><circle cx="33" cy="19" r="1.5"/><path d="M20 35l-2 7M28 35l2 7"/></svg>
-                    <span class="categoria__nombre">Animales</span>
-                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
-                </a>
-                <a class="categoria" href="#/tipo/lugar" data-tipo="lugar">
-                    <span class="categoria__foto" data-categoria-foto></span>
-                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 40l13-20 9 12 6-8 12 16z"/><circle cx="35" cy="11" r="4"/></svg>
-                    <span class="categoria__nombre">Lugares</span>
-                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
-                </a>
-                <a class="categoria" href="#/tipo/curiosa" data-tipo="curiosa">
-                    <span class="categoria__foto" data-categoria-foto></span>
-                    <svg class="categoria__icono" viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="20" r="11"/><path d="M28 28l12 12"/><path d="M16 17a5 5 0 0 1 6-3"/></svg>
-                    <span class="categoria__nombre">Cosas</span>
-                    <span class="categoria__cuenta" data-categoria-cuenta>0</span>
-                </a>
-            </nav>
 
             <!-- Misiones de la semana: tres retos que cambian cada lunes (js/premios.js) -->
             <section class="misiones" aria-labelledby="titulo-misiones">
@@ -209,6 +224,7 @@
         <section class="pantalla" data-pantalla="tipo" aria-labelledby="titulo-tipo" hidden>
             <p class="rotulo rotulo--naturaleza" data-tipo-cuenta></p>
             <h1 class="titulo-seccion" id="titulo-tipo" data-tipo-titulo>Plantas</h1>
+            <p class="tipo__ayuda" data-tipo-ayuda></p>
 
             <ul class="coleccion" data-coleccion></ul>
             <div class="coleccion__vacia" data-coleccion-vacia hidden>
@@ -437,6 +453,13 @@
                     </div>
                 </section>
 
+                <!-- El menú de la sección: chips de un toque (js/menus.js).
+                     Cada tipo pregunta lo suyo. -->
+                <fieldset class="grupo menu" data-menu>
+                    <legend class="grupo__titulo" data-menu-titulo>Cómo es</legend>
+                    <div class="menu__toques" data-menu-toques></div>
+                </fieldset>
+
                 <!-- ¿Qué es? Adivinar primero y después reconocer con la foto
                      (js/aprender.js). Sin señal queda en fila. -->
                 <fieldset class="grupo aprender" data-aprender>
@@ -455,17 +478,54 @@
                     <button class="boton-texto aprender__otra" type="button" data-accion="reconocer-otra" hidden>¿No es esa? Reconocer otra vez</button>
                 </fieldset>
 
-                <!-- Su carta de colección, para historias (js/laminas.js) -->
+                <fieldset class="grupo">
+                    <legend class="grupo__titulo" id="titulo-hallazgo">Nombre</legend>
+
+                    <label class="campo">
+                        <span class="solo-lector">Nombre</span>
+                        <input class="campo__entrada campo__entrada--grande" type="text" name="nombre" maxlength="60" placeholder="¿Cómo se llama?">
+                    </label>
+                    <label class="campo" data-campo-cientifico>
+                        <span class="solo-lector">Nombre científico</span>
+                        <input class="campo__entrada campo__entrada--cientifico" type="text" name="cientifico" maxlength="80" lang="la" placeholder="Nombre científico (si lo sabe)">
+                    </label>
+                </fieldset>
+
+                <fieldset class="grupo">
+                    <legend class="grupo__titulo">Nota</legend>
+                    <label class="campo">
+                        <span class="solo-lector">Nota</span>
+                        <textarea class="campo__entrada" name="nota" rows="3" placeholder="Lo que vio, cómo lo encontró… (esto lo escribe usted)"></textarea>
+                    </label>
+                </fieldset>
+
+                <!-- Solo lugares: lo registrado cerca, por GPS (js/menus.js) -->
+                <section class="grupo vecinos" data-vecinos hidden>
+                    <h2 class="grupo__titulo">Lo que vive cerca</h2>
+                    <p class="vecinos__texto" data-vecinos-texto></p>
+                    <ul class="vecinos__lista" data-vecinos-lista></ul>
+                </section>
+
+                <!-- Lo que se escribe con calma (js/menus.js) -->
+                <details class="grupo detalles" data-en-casa>
+                    <summary class="detalles__resumen">Completar en casa</summary>
+                    <div class="en-casa" data-en-casa-campos></div>
+                </details>
+
                 <!-- Para historias: la foto sin nombre (encuesta) y después la respuesta -->
                 <div class="registro__laminas" data-laminas-registro>
+                    <p class="registro__laminas-titulo">Para compartir</p>
                     <button class="boton boton--secundario" type="button" data-accion="lamina-que-sera">¿Qué será?</button>
                     <button class="boton boton--secundario" type="button" data-accion="lamina-registro">Respuesta</button>
                 </div>
 
-                <fieldset class="grupo">
-                    <legend class="grupo__titulo" id="titulo-hallazgo">Nombre</legend>
+                <!-- Se llenan solos; aquí se corrigen. Aquí también se cambia
+                     la sección si la foto quedó en la que no era. -->
+                <details class="grupo detalles" data-lugar="hallazgo">
+                    <summary class="detalles__resumen">Dónde, cuándo y sección</summary>
 
-                    <div class="tipos" role="radiogroup" aria-label="Tipo de registro">
+                    <p class="campo__nombre">¿En qué sección va?</p>
+                    <div class="tipos" role="radiogroup" aria-label="Sección del registro">
                         <label class="tipos__opcion">
                             <input class="solo-lector" type="radio" name="tipo" value="planta">
                             <span class="tipo tipo--planta">Planta</span>
@@ -480,31 +540,10 @@
                         </label>
                         <label class="tipos__opcion">
                             <input class="solo-lector" type="radio" name="tipo" value="curiosa">
-                            <span class="tipo tipo--curiosa">Cosa</span>
+                            <span class="tipo tipo--curiosa">Misterio</span>
                         </label>
                     </div>
 
-                    <label class="campo">
-                        <span class="solo-lector">Nombre</span>
-                        <input class="campo__entrada campo__entrada--grande" type="text" name="nombre" maxlength="60" placeholder="¿Cómo se llama?">
-                    </label>
-                    <label class="campo">
-                        <span class="solo-lector">Nombre científico</span>
-                        <input class="campo__entrada campo__entrada--cientifico" type="text" name="cientifico" maxlength="80" lang="la" placeholder="Nombre científico (si lo sabe)">
-                    </label>
-                </fieldset>
-
-                <fieldset class="grupo">
-                    <legend class="grupo__titulo">Nota</legend>
-                    <label class="campo">
-                        <span class="solo-lector">Nota</span>
-                        <textarea class="campo__entrada" name="nota" rows="3" placeholder="Lo que vio, cómo lo encontró… (esto lo escribe usted)"></textarea>
-                    </label>
-                </fieldset>
-
-                <!-- Se llenan solos; aquí se corrigen -->
-                <details class="grupo detalles" data-lugar="hallazgo">
-                    <summary class="detalles__resumen">Dónde y cuándo</summary>
 
                     <div class="detalles__punto">
                         <div class="punto">
@@ -658,13 +697,13 @@
                     <span class="guia__numero">1</span>
                     <span class="guia__icono" aria-hidden="true">📸</span>
                     <p class="guia__titulo">Salga y tome la foto</p>
-                    <p class="guia__texto">Toque <strong>Plantas</strong>, <strong>Animales</strong>, <strong>Lugares</strong> o <strong>Cosas</strong> y tome la foto. Se guarda sola, con la hora y el lugar. Funciona sin señal.</p>
+                    <p class="guia__texto">Escoja <strong>Plantas</strong>, <strong>Animales</strong>, <strong>Lugares</strong> o <strong>Misterios</strong> (lo que no sabe qué es) y tome la foto. Se guarda sola, con la hora y el sitio. Funciona sin señal.</p>
                 </li>
                 <li class="guia__paso" data-guia-paso hidden>
                     <span class="guia__numero">2</span>
                     <span class="guia__icono" aria-hidden="true">🔎</span>
                     <p class="guia__titulo">Adivine y aprenda</p>
-                    <p class="guia__texto">Escriba qué cree que es y después toque <strong>Reconocer</strong>. Si atina, suma. Con <strong>Repasar</strong> se le queda en la memoria.</p>
+                    <p class="guia__texto">Marque con un toque cómo era (con flor, cantando, cascada…). Después escriba qué cree que es y toque <strong>Reconocer</strong>. Si atina, suma. Con <strong>Repasar</strong> se le queda en la memoria.</p>
                 </li>
                 <li class="guia__paso" data-guia-paso hidden>
                     <span class="guia__numero">3</span>
