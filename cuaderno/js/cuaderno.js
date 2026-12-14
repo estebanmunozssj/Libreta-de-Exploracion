@@ -13,13 +13,14 @@ import { abrirTipo, pintarLibro, soltarLibro, tipoActual } from './libro.js';
 import { abrirLogros } from './medallero.js';
 import { revisarPremios, pintarMisiones, celebrarSiEsNueva, celebrarRuta } from './premios.js';
 import { compartir } from './compartir.js';
-import { etapaDeSalida, fotosDe, portadaDe, plural } from './especies.js';
+import { etapaDeSalida, fotosDe, imagenDeDibujo, portadaDe, plural } from './especies.js';
 import { guiaSiEsNuevo } from './guia.js';
 import { abrirRepaso, cerrarRepaso, pintarEntradaRepaso } from './repaso.js';
 import { iniciarMenus, menuDe, mostrarMenu, refrescarVecinos } from './menus.js';
 import { ideaPorId } from './ideas.js';
 import { abrirLiga, pintarLiga } from './liga.js';
 import { puntosDe } from './puntos.js';
+import { festejar } from './fiesta.js';
 
 const pantallas = {};
 document.querySelectorAll('[data-pantalla]').forEach((pantalla) => {
@@ -147,9 +148,29 @@ function mostrar(nombre, titulo, volverA) {
 // Para saber si "volver" puede usar el atrás del navegador
 let pasos = 0;
 
-window.addEventListener('hashchange', () => {
+// Con el atrás del celular (o el gesto de deslizar) no pasa por el botón
+// de volver: lo que estaba escrito hace menos de medio segundo se perdía.
+// Se guarda antes de cambiar de pantalla.
+async function guardarPendiente() {
+    try {
+        await guardarSalida.ahora();
+        await guardarHallazgo.ahora();
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+window.addEventListener('hashchange', async () => {
     pasos += 1;
+    await guardarPendiente();
     abrirRuta();
+});
+
+// Si cierran la app o cambian a otra justo después de escribir
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+        guardarPendiente();
+    }
 });
 
 // Cambia de pantalla sin dejar la anterior en el historial
@@ -631,7 +652,7 @@ async function pintarHallazgos() {
             foto.alt = '';
             imagen.append(foto);
         } else if (cada.dibujo) {
-            imagen.innerHTML = cada.dibujo.svg;
+            imagen.append(imagenDeDibujo(cada.dibujo.svg));
         } else {
             imagen.textContent = '?';
         }
@@ -1054,13 +1075,18 @@ formHallazgo.addEventListener('input', (evento) => {
 iniciarMenus({ alCambiar: () => guardarHallazgo() });
 
 
-document.querySelector('[data-accion="guardar-hallazgo"]').addEventListener('click', async () => {
+const botonListo = document.querySelector('[data-accion="guardar-hallazgo"]');
+botonListo.addEventListener('click', async () => {
     await guardarHallazgo.ahora();
     await guardado.guardar('hallazgos', hallazgo);
     await celebrarSiEsNueva(hallazgo);
     // Lo que sumó este registro, para que se note cada uno
     const sumo = await puntosDe(await guardado.todos('hallazgos'), hallazgo.id);
-    avisar(`«${hallazgo.nombre || 'Registro'}» guardado ✓${sumo ? ` · +${sumo} PE` : ''}`);
+    if (sumo) {
+        festejar(sumo, botonListo);
+    }
+    // Los puntos ya salen en la fiesta: el aviso solo confirma
+    avisar(`«${hallazgo.nombre || 'Registro'}» guardado ✓`);
     volver();
 });
 

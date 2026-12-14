@@ -171,3 +171,12 @@ export function horaEnMinutos(hora) {
     const [h, m] = (hora || '').split(':').map(Number);
     return Number.isFinite(h) ? h * 60 + (m || 0) : null;
 }
+
+// El dibujo viejo (SVG hecho a mano) va como imagen y no pegado en la
+// página: así, si una copia trae algo raro adentro, no se ejecuta nada.
+export function imagenDeDibujo(svg) {
+    const imagen = document.createElement('img');
+    imagen.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(String(svg || ''))}`;
+    imagen.alt = '';
+    return imagen;
+}

@@ -20,12 +20,22 @@ const MEDALLAS = ['🥇', '🥈', '🥉'];
 
 /* ===== LO GUARDADO ===== */
 
+// Si lo guardado se dañó, se hace como si no hubiera nada (no se cae el inicio)
+function leerGuardado(llave) {
+    try {
+        return JSON.parse(localStorage.getItem(llave) || 'null');
+    } catch (error) {
+        localStorage.removeItem(llave);
+        return null;
+    }
+}
+
 function miLiga() {
-    return JSON.parse(localStorage.getItem(LLAVE_LIGA) || 'null');
+    return leerGuardado(LLAVE_LIGA);
 }
 
 function tablaGuardada() {
-    const tabla = JSON.parse(localStorage.getItem(LLAVE_TABLA) || 'null');
+    const tabla = leerGuardado(LLAVE_TABLA);
     // La de la semana pasada ya no sirve
     return tabla && tabla.semana === semanaDeTiempo(Date.now()) ? tabla : null;
 }

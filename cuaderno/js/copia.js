@@ -15,9 +15,51 @@ function blobATexto(blob) {
     });
 }
 
+// Solo fotos metidas en el mismo archivo (data:image/…). Una copia
+// alterada no puede hacer que la app pida cosas a otras páginas.
 async function textoABlob(texto) {
+    if (typeof texto !== 'string' || !/^data:image\/(jpeg|png|webp|gif);base64,/.test(texto)) {
+        throw new Error('Foto dañada en la copia');
+    }
     const respuesta = await fetch(texto);
     return respuesta.blob();
+}
+
+// Que cada cosa de la copia tenga la forma que espera el cuaderno
+const ID_VALIDO = /^[\w-]{1,64}$/;
+
+function esObjeto(cosa) {
+    return cosa !== null && typeof cosa === 'object' && !Array.isArray(cosa);
+}
+
+function revisarCopia(copia) {
+    if (!esObjeto(copia) || copia.cuaderno !== 'libreta-de-campo') {
+        throw new Error('No es una copia del cuaderno');
+    }
+    ['salidas', 'hallazgos', 'fotos'].forEach((lista) => {
+        if (!Array.isArray(copia[lista])) {
+            throw new Error('Copia incompleta');
+        }
+        copia[lista].forEach((cada) => {
+            if (!esObjeto(cada) || !ID_VALIDO.test(String(cada.id))) {
+                throw new Error('Copia dañada');
+            }
+        });
+    });
+    copia.hallazgos.forEach((cada) => {
+        if (!Array.isArray(cada.fotos)) {
+            cada.fotos = [];
+        }
+        if (typeof cada.tipo !== 'string') {
+            cada.tipo = 'curiosa';
+        }
+    });
+    // La foto en la nube solo puede venir de una dirección segura
+    copia.fotos.forEach((cada) => {
+        if (cada.nube && !/^https:\/\//.test(String(cada.nube))) {
+            delete cada.nube;
+        }
+    });
 }
 
 
@@ -65,10 +107,15 @@ export async function guardarCopia() {
 
 export async function recuperarCopia(archivo) {
     const copia = JSON.parse(await archivo.text());
+    revisarCopia(copia);
 
-    if (copia.cuaderno !== 'libreta-de-campo') {
-        throw new Error('No es una copia del cuaderno');
-    }
+    // Las fotos se convierten primero: si una viene dañada no queda
+    // nada a medias guardado
+    const fotos = await Promise.all(copia.fotos.map(async (foto) => ({
+        ...foto,
+        foto: foto.foto ? await textoABlob(foto.foto) : null,
+        miniatura: await textoABlob(foto.miniatura)
+    })));
 
     for (const salida of copia.salidas) {
         await guardado.guardar('salidas', salida);
@@ -76,12 +123,8 @@ export async function recuperarCopia(archivo) {
     for (const hallazgo of copia.hallazgos) {
         await guardado.guardar('hallazgos', hallazgo);
     }
-    for (const foto of copia.fotos) {
-        await guardado.guardar('fotos', {
-            ...foto,
-            foto: foto.foto ? await textoABlob(foto.foto) : null,
-            miniatura: await textoABlob(foto.miniatura)
-        });
+    for (const foto of fotos) {
+        await guardado.guardar('fotos', foto);
     }
 
     return copia.salidas.length;

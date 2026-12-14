@@ -2,8 +2,14 @@
 <html lang="es-CO">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>Bitácora</title>
+
+    <!-- Seguridad: solo corre el código del cuaderno y solo habla con
+         mi servidor y el del clima. Si alguien logra meter texto raro
+         (en una copia o en un apodo de la liga), no se ejecuta. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data: https:; connect-src 'self' blob: data: https://libreta-cuaderno.estebandev.workers.dev https://api.open-meteo.com http://localhost:8787; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="no-referrer">
 
     <!-- Página privada: que Google no la muestre -->
     <meta name="robots" content="noindex, nofollow">
@@ -49,6 +55,7 @@
     <link rel="modulepreload" href="js/ideas.js">
     <link rel="modulepreload" href="js/puntos.js">
     <link rel="modulepreload" href="js/liga.js">
+    <link rel="modulepreload" href="js/fiesta.js">
     <script type="module" src="js/cuaderno.js"></script>
     <script type="module" src="js/instalar.js"></script>
 </head>
@@ -721,7 +728,7 @@
             </label>
             <label class="campo" data-liga-campo-codigo>
                 <span class="campo__nombre">Código que le pasaron</span>
-                <input class="campo__entrada liga__codigo" type="text" name="codigo" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC234">
+                <input class="campo__entrada liga__codigo" type="text" name="codigo" maxlength="6" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ABC234">
             </label>
             <p class="pregunta__error" data-liga-error hidden></p>
             <div class="pregunta__botones">

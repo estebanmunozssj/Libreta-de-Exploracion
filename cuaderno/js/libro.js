@@ -2,7 +2,7 @@
    Las cuatro tarjetas del inicio y la colección de cada tipo. */
 
 import * as guardado from './guardado.js';
-import { portadaDe, plural } from './especies.js';
+import { imagenDeDibujo, portadaDe, plural } from './especies.js';
 import { ESTADO_MISTERIO } from './menus.js';
 import { pintarIdeas, pintarIdeaDeHoy } from './ideas.js';
 
@@ -104,7 +104,7 @@ async function tarjetaDe(hallazgo) {
         foto.loading = 'lazy';
         imagen.append(foto);
     } else if (hallazgo.dibujo) {
-        imagen.innerHTML = hallazgo.dibujo.svg;
+        imagen.append(imagenDeDibujo(hallazgo.dibujo.svg));
     } else {
         imagen.textContent = '?';
     }

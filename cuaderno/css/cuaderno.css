@@ -2943,3 +2943,178 @@ select.campo__entrada {
     font-size: 2rem;
     font-weight: 900;
 }
+
+
+/* ===== SENTIRSE COMO APP =====
+   Lo que hace que no parezca una página web en el celular. */
+
+/* Arrastrar más allá del borde no recarga ni mueve toda la app */
+html {
+    overscroll-behavior-y: none;
+}
+
+/* El inicio no tiene botón fijo abajo: no necesita tanto espacio */
+.pantalla[data-pantalla="inicio"] {
+    padding-bottom: calc(var(--esp-7) + env(safe-area-inset-bottom));
+}
+
+/* Mantener el dedo encima no selecciona el texto de las tarjetas */
+.categoria,
+.renglon,
+.tarjeta,
+.rango,
+.parte,
+.chip {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+
+/* ===== MOVIMIENTO =====
+   Curva fuerte de salida para todo lo que entra. Corto: la app se usa
+   caminando y no puede hacer esperar. */
+
+:root {
+    --curva-salida: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Cada pantalla aparece suave (al quitarle el hidden la animación
+   arranca sola). Solo opacidad: mover la pantalla entera también
+   movería los botones fijos de abajo. */
+.pantalla:not([hidden]) {
+    animation: aparecer 200ms var(--curva-salida) backwards;
+}
+
+/* El título de cada pantalla sí sube un poquito */
+.pantalla:not([hidden]) > .titulo-seccion,
+.pantalla:not([hidden]) > .recorrido {
+    animation: titulo-entra 260ms var(--curva-salida) backwards;
+}
+
+@keyframes titulo-entra {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}
+
+/* Las cuatro tarjetas del inicio llegan una detrás de otra */
+.pantalla[data-pantalla="inicio"]:not([hidden]) .categoria {
+    animation: tarjeta-entra 320ms var(--curva-salida) backwards;
+}
+
+.categoria:nth-child(2) {
+    animation-delay: 50ms;
+}
+
+.categoria:nth-child(3) {
+    animation-delay: 100ms;
+}
+
+.categoria:nth-child(4) {
+    animation-delay: 150ms;
+}
+
+@keyframes tarjeta-entra {
+    from {
+        opacity: 0;
+        transform: translateY(0.75rem) scale(0.97);
+    }
+}
+
+/* Al tocar una tarjeta el ícono da un saltico (respuesta inmediata) */
+.categoria__icono {
+    transition: transform 160ms var(--curva-salida);
+}
+
+.categoria:active .categoria__icono {
+    transform: scale(0.9) rotate(-8deg);
+}
+
+/* Solo con mouse: la tarjeta se levanta y el ícono se mueve */
+@media (hover: hover) and (pointer: fine) {
+    .categoria:hover {
+        transform: translate(-0.125rem, -0.125rem);
+        box-shadow: 0.375rem 0.375rem 0 var(--color-tipo);
+    }
+
+    .categoria:hover .categoria__icono {
+        transform: rotate(-6deg) scale(1.06);
+    }
+
+    /* Al hacer clic se hunde igual que con el dedo */
+    .categoria:hover:active {
+        transform: translate(0.25rem, 0.25rem);
+        box-shadow: none;
+    }
+}
+
+
+/* ===== FIESTA =====
+   Cuadritos y "+N PE" al guardar un registro (js/fiesta.js). */
+
+.fiesta {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.fiesta__cuadrito {
+    position: absolute;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 1px;
+}
+
+.fiesta__puntos {
+    position: absolute;
+    padding: var(--esp-2) var(--esp-3);
+    border: 2px solid var(--fondo);
+    border-radius: 0.375rem;
+    background-color: var(--lima);
+    box-shadow: 0.1875rem 0.1875rem 0 var(--fondo);
+    color: var(--fondo);
+    font-family: var(--letra-juego);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    opacity: 0;
+}
+
+
+/* Movimiento reducido: solo aparecen, sin desplazarse */
+@media (prefers-reduced-motion: reduce) {
+    .pantalla:not([hidden]) > .titulo-seccion,
+    .pantalla:not([hidden]) > .recorrido,
+    .pantalla[data-pantalla="inicio"]:not([hidden]) .categoria {
+        animation-name: aparecer;
+    }
+
+    .categoria:active .categoria__icono {
+        transform: none;
+    }
+}
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+    }
+}
+
+
+/* Computador: las cuatro secciones en una sola fila y más aire */
+@media (min-width: 64rem) {
+    .cuaderno {
+        max-width: 52rem;
+    }
+
+    .categorias {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .categoria {
+        min-height: 11rem;
+    }
+}
