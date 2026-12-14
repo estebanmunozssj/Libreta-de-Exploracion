@@ -17,6 +17,17 @@ const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // sin 0/O ni 1/I
 const ESPERA_ENTRE_ENVIOS = 60 * 1000;
 const MEDALLAS = ['🥇', '🥈', '🥉'];
 
+// Ligas públicas: las del canal. Mismo código en servidor/publicar.js.
+export const LIGA_PUBLICA = 'YOTOCO';
+const NOMBRES_PUBLICAS = { YOTOCO: 'Liga de Yotoco' };
+// Un código que llega en un enlace (?liga=…) o desde la página de unirse
+const CODIGO_EN_ENLACE = /^[A-Z0-9]{6}$/;
+const LLAVE_PENDIENTE = 'cuaderno-liga-pendiente';
+
+export function nombreDeLiga(codigo) {
+    return NOMBRES_PUBLICAS[codigo] || `Liga ${codigo}`;
+}
+
 
 /* ===== LO GUARDADO ===== */
 
@@ -60,7 +71,13 @@ async function enviar(liga, crearla = false) {
         registros: resultado.semana.registros,
         nivel: resultado.nivel.numero
     });
-    localStorage.setItem(LLAVE_TABLA, JSON.stringify({ semana: semanaDeTiempo(Date.now()), filas: respuesta.tabla }));
+    // Las filas traen su puesto; en una liga grande no vienen todas
+    const filas = respuesta.tabla.map((fila, posicion) => ({ ...fila, puesto: fila.puesto || posicion + 1 }));
+    localStorage.setItem(LLAVE_TABLA, JSON.stringify({
+        semana: semanaDeTiempo(Date.now()),
+        total: respuesta.total || filas.length,
+        filas
+    }));
     ultimoEnvio = Date.now();
     return respuesta.tabla;
 }
@@ -84,10 +101,10 @@ async function ponerseAlDia(forzar = false) {
 
 /* ===== UNA FILA ===== */
 
-function filaDe(fila, posicion) {
+function filaDe(fila) {
     const item = crear('li', 'liga__fila');
     item.classList.toggle('liga__fila--yo', fila.yo);
-    item.append(crear('span', 'liga__puesto', MEDALLAS[posicion] || `${posicion + 1}`));
+    item.append(crear('span', 'liga__puesto', MEDALLAS[fila.puesto - 1] || `${fila.puesto}`));
     const quien = crear('span', 'liga__quien');
     quien.append(crear('span', 'liga__apodo', fila.yo ? `${fila.apodo} (usted)` : fila.apodo));
     quien.append(crear('span', 'liga__detalle', `Nivel ${fila.nivel} · ${plural(fila.registros, 'registro', 'registros')}`));
@@ -97,8 +114,14 @@ function filaDe(fila, posicion) {
 }
 
 function puestoMio(filas) {
-    const posicion = filas.findIndex((cada) => cada.yo);
-    return posicion === -1 ? null : posicion + 1;
+    const mia = filas.find((cada) => cada.yo);
+    return mia ? mia.puesto : null;
+}
+
+// Tablas guardadas antes de que las filas trajeran su puesto
+function conPuestos(tabla) {
+    const filas = tabla ? tabla.filas.map((fila, posicion) => ({ ...fila, puesto: fila.puesto || posicion + 1 })) : [];
+    return { filas, total: (tabla && tabla.total) || filas.length };
 }
 
 
@@ -110,24 +133,30 @@ const cajaSin = tarjeta.querySelector('[data-liga-sin]');
 const cajasCon = tarjeta.querySelectorAll('[data-liga-con]');
 const listaCorta = tarjeta.querySelector('[data-liga-podio]');
 const textoPuesto = tarjeta.querySelector('[data-liga-puesto]');
+const tituloTarjeta = tarjeta.querySelector('#titulo-liga');
 
 // Lo que le falta para subir un puesto: eso es lo que hace salir a buscar
-function textoDelPuesto(filas, puesto) {
+function textoDelPuesto(filas, puesto, total) {
     const dias = diasQuedanEnLaSemana();
     const quedan = dias === 1 ? 'Hoy es el último día.' : `Quedan ${dias} días.`;
     if (!filas.length || !puesto) {
         return 'Todavía no ha sumado esta semana. ¡Arranque usted!';
     }
-    if (filas.length === 1) {
+    if (total === 1) {
         return 'Está solo en la liga: invite amigos desde «Ver tabla».';
     }
+    const mia = filas.find((fila) => fila.puesto === puesto);
     if (puesto === 1) {
-        const ventaja = filas[0].puntos - filas[1].puntos;
+        const segundo = filas.find((fila) => fila.puesto === 2);
+        const ventaja = segundo ? mia.puntos - segundo.puntos : 0;
         return `¡Va de primero por ${ventaja} PE! ${quedan}`;
     }
-    const adelante = filas[puesto - 2];
-    const faltan = adelante.puntos - filas[puesto - 1].puntos + 1;
-    return `Va de ${puesto} entre ${filas.length}. Con ${faltan} PE pasa a ${adelante.apodo}. ${quedan}`;
+    const adelante = filas.find((fila) => fila.puesto === puesto - 1);
+    if (!adelante) {
+        return `Va de ${puesto} entre ${total}. ${quedan}`;
+    }
+    const faltan = adelante.puntos - mia.puntos + 1;
+    return `Va de ${puesto} entre ${total}. Con ${faltan} PE pasa a ${adelante.apodo}. ${quedan}`;
 }
 
 function pintarTarjeta() {
@@ -137,13 +166,14 @@ function pintarTarjeta() {
         caja.hidden = !liga;
     });
     if (!liga) {
+        tituloTarjeta.textContent = 'Liga de la semana';
         return;
     }
-    const tabla = tablaGuardada();
-    const filas = tabla ? tabla.filas : [];
+    const { filas, total } = conPuestos(tablaGuardada());
+    tituloTarjeta.textContent = liga.codigo in NOMBRES_PUBLICAS ? nombreDeLiga(liga.codigo) : 'Liga de la semana';
     listaCorta.replaceChildren(...filas.slice(0, 3).map(filaDe));
     const puesto = puestoMio(filas);
-    textoPuesto.textContent = textoDelPuesto(filas, puesto);
+    textoPuesto.textContent = textoDelPuesto(filas, puesto, total);
     textoPuesto.hidden = !textoPuesto.textContent;
 }
 
@@ -162,7 +192,8 @@ const tituloDialogo = dialogo.querySelector('[data-liga-dialogo-titulo]');
 const campoCodigo = dialogo.querySelector('[data-liga-campo-codigo]');
 const errorDialogo = dialogo.querySelector('[data-liga-error]');
 
-async function entrar(crearla) {
+// codigoFijo: la liga pública o el código que vino en un enlace
+async function entrar(crearla, codigoFijo = '') {
     if (!navigator.onLine) {
         avisar('Necesita señal para entrar a una liga');
         return;
@@ -170,9 +201,11 @@ async function entrar(crearla) {
     formulario.reset();
     const anterior = JSON.parse(localStorage.getItem(LLAVE_LIGA + '-apodo') || '""');
     formulario.elements.apodo.value = anterior;
-    tituloDialogo.textContent = crearla ? 'Crear una liga' : 'Unirse a una liga';
-    campoCodigo.hidden = crearla;
-    formulario.elements.codigo.required = !crearla;
+    tituloDialogo.textContent = crearla ? 'Crear una liga'
+        : codigoFijo ? `Entrar a la ${nombreDeLiga(codigoFijo)}` : 'Unirse a una liga';
+    campoCodigo.hidden = crearla || Boolean(codigoFijo);
+    formulario.elements.codigo.required = !crearla && !codigoFijo;
+    formulario.elements.codigo.value = codigoFijo;
     errorDialogo.hidden = true;
 
     while (true) {
@@ -187,7 +220,7 @@ async function entrar(crearla) {
             await enviar(liga, crearla);
             localStorage.setItem(LLAVE_LIGA, JSON.stringify(liga));
             localStorage.setItem(LLAVE_LIGA + '-apodo', JSON.stringify(liga.apodo));
-            avisar(crearla ? `Liga creada: ${liga.codigo}` : '¡Ya está en la liga!');
+            avisar(crearla ? `Liga creada: ${liga.codigo}` : `¡Ya está en la ${nombreDeLiga(liga.codigo)}!`);
             location.hash = '#/liga';
             return;
         } catch (error) {
@@ -200,6 +233,36 @@ async function entrar(crearla) {
 
 tarjeta.querySelector('[data-accion="liga-crear"]').addEventListener('click', () => entrar(true));
 tarjeta.querySelector('[data-accion="liga-unirse"]').addEventListener('click', () => entrar(false));
+tarjeta.querySelector('[data-accion="liga-publica"]').addEventListener('click', () => entrar(false, LIGA_PUBLICA));
+
+
+/* ===== ENTRAR CON UN ENLACE =====
+   bitacora/?liga=YOTOCO abre la ventana con el código puesto. En Android
+   la página de unirse lo deja guardado por si la instalan primero. */
+
+export function revisarInvitacion() {
+    const direccion = new URL(location.href);
+    const delEnlace = (direccion.searchParams.get('liga') || '').trim().toUpperCase();
+    const pendiente = localStorage.getItem(LLAVE_PENDIENTE) || '';
+    localStorage.removeItem(LLAVE_PENDIENTE);
+
+    // Se limpia la dirección: si no, cada vez que abra volvería a preguntar
+    if (direccion.searchParams.has('liga')) {
+        direccion.searchParams.delete('liga');
+        history.replaceState(null, '', direccion.pathname + direccion.search + direccion.hash);
+    }
+
+    const codigo = CODIGO_EN_ENLACE.test(delEnlace) ? delEnlace : (CODIGO_EN_ENLACE.test(pendiente) ? pendiente : '');
+    if (!codigo) {
+        return;
+    }
+    const actual = miLiga();
+    if (actual && actual.codigo === codigo) {
+        location.hash = '#/liga';
+        return;
+    }
+    entrar(false, codigo);
+}
 
 
 /* ===== PANTALLA DE LA TABLA (#/liga) ===== */
@@ -208,15 +271,29 @@ const textoCodigo = document.querySelector('[data-liga-codigo]');
 const listaTabla = document.querySelector('[data-liga-tabla]');
 const textoQuedan = document.querySelector('[data-liga-quedan]');
 const textoSinSenal = document.querySelector('[data-liga-sin-senal]');
+const tituloPantalla = document.querySelector('#titulo-pantalla-liga');
 
 function pintarTabla() {
     const liga = miLiga();
     const tabla = tablaGuardada();
     textoCodigo.textContent = paraLetraJuego(`Código ${liga.codigo}`);
+    tituloPantalla.textContent = liga.codigo in NOMBRES_PUBLICAS ? nombreDeLiga(liga.codigo) : 'Liga de la semana';
     textoQuedan.textContent = diasQuedanEnLaSemana() === 1
         ? 'Hoy es el último día: el lunes empieza de cero.'
         : `Quedan ${diasQuedanEnLaSemana()} días. El lunes empieza de cero.`;
-    listaTabla.replaceChildren(...(tabla ? tabla.filas : []).map(filaDe));
+    // Si entre dos filas falta gente (liga grande), va una fila de "…"
+    const { filas, total } = conPuestos(tabla);
+    const items = [];
+    filas.forEach((fila, posicion) => {
+        if (posicion > 0 && fila.puesto > filas[posicion - 1].puesto + 1) {
+            items.push(crear('li', 'liga__salto', '…'));
+        }
+        items.push(filaDe(fila));
+    });
+    if (total > filas.length) {
+        items.push(crear('li', 'liga__total', `${total} exploradores esta semana`));
+    }
+    listaTabla.replaceChildren(...items);
 }
 
 export async function abrirLiga() {
@@ -232,8 +309,9 @@ export async function abrirLiga() {
 
 document.querySelector('[data-accion="liga-invitar"]').addEventListener('click', async () => {
     const liga = miLiga();
-    const enlace = new URL('./', location.href).href;
-    const texto = `Compita conmigo en Bitácora 🌿 Instale la app (${enlace}), toque «Tengo un código» en la Liga de la semana y escriba ${liga.codigo}`;
+    // El enlace lleva a la página de unirse con el código ya puesto
+    const enlace = new URL(`unirse.html?liga=${liga.codigo}`, location.href).href;
+    const texto = `Compita conmigo en la ${nombreDeLiga(liga.codigo)} de Bitácora 🌿 Entre aquí: ${enlace}`;
     if (navigator.share) {
         try {
             await navigator.share({ text: texto });

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Liga de Yotoco · Bitácora</title>
+    <meta name="description" content="Salga, encuentre plantas, animales y misterios y sume puntos. Cada lunes empieza de cero y el ganador de la semana sale en el video.">
+
+    <!-- Lo mismo que el cuaderno: solo su propio código -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#08090A">
+
+    <!-- Al compartir el enlace en WhatsApp sale así -->
+    <meta property="og:title" content="Liga de Yotoco · Bitácora">
+    <meta property="og:description" content="Salga a explorar, sume puntos y gane la semana. El ganador sale en el video del lunes.">
+    <meta property="og:image" content="https://estebanmunozssj.github.io/Libreta-de-Exploracion/cuaderno/img/icono-512.png">
+
+    <!-- Con el manifiesto, Android ofrece instalar desde aquí mismo -->
+    <link rel="manifest" href="manifiesto.webmanifest">
+    <link rel="icon" href="img/icono.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="img/icono-180.png">
+
+    <link rel="preload" href="fuentes/big-shoulders-900.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="stylesheet" href="css/unirse.css">
+    <script type="module" src="js/unirse.js"></script>
+</head>
+<body>
+
+    <main class="unirse">
+
+        <!-- ===== PORTADA ===== -->
+        <header class="unirse__portada">
+            <img class="unirse__icono" src="img/icono.svg" alt="" width="88" height="88">
+            <p class="unirse__rotulo">// Bitácora presenta</p>
+            <h1 class="unirse__titulo" data-unirse-titulo>Liga de <span class="unirse__resalte">Yotoco</span></h1>
+            <p class="unirse__lema" data-unirse-lema>
+                Salga, tómele foto a plantas, animales y misterios, y sume puntos.
+                Cada lunes empieza de cero. <strong>El ganador de la semana sale en el video.</strong>
+            </p>
+            <p class="unirse__codigo">
+                <span class="unirse__codigo-rotulo">Código</span>
+                <span class="unirse__codigo-valor" data-unirse-codigo>YOTOCO</span>
+            </p>
+        </header>
+
+
+        <!-- ===== PASOS ===== -->
+        <ol class="pasos">
+            <li class="paso">
+                <span class="paso__numero">1</span>
+                <div class="paso__cuerpo">
+                    <h2 class="paso__titulo">Instale Bitácora</h2>
+
+                    <!-- Solo sale una de estas, según el celular (js/unirse.js) -->
+                    <div data-caso="dentro-de-app" hidden>
+                        <p class="paso__texto">Está viendo esto dentro de <strong data-app-nombre>otra app</strong>. Desde aquí no se puede instalar.</p>
+                        <p class="paso__texto">Toque <strong>···</strong> arriba y elija <strong>Abrir en el navegador</strong>. O copie el enlace y péguelo en Safari o Chrome.</p>
+                        <button class="boton boton--secundario boton--ancho" type="button" data-copiar>Copiar el enlace</button>
+                    </div>
+
+                    <div data-caso="iphone" hidden>
+                        <p class="paso__texto">En Safari toque <strong>Compartir</strong> <span class="paso__simbolo" aria-hidden="true">⬆︎</span> abajo y después <strong>Agregar a inicio</strong>.</p>
+                        <p class="paso__texto">Después abra <strong>Bitácora</strong> desde la pantalla de inicio.</p>
+                    </div>
+
+                    <div data-caso="android" hidden>
+                        <p class="paso__texto">Un toque y queda en su pantalla de inicio, como cualquier app.</p>
+                        <button class="boton boton--principal boton--ancho" type="button" data-instalar>Instalar Bitácora</button>
+                    </div>
+
+                    <div data-caso="otro" hidden>
+                        <p class="paso__texto">Ábrala en el navegador del celular. En el menú del navegador elija <strong>Instalar app</strong> o <strong>Agregar a inicio</strong>.</p>
+                    </div>
+
+                    <p class="paso__listo" data-caso="instalada" hidden>✓ Ya la tiene instalada.</p>
+                </div>
+            </li>
+
+            <li class="paso">
+                <span class="paso__numero">2</span>
+                <div class="paso__cuerpo">
+                    <h2 class="paso__titulo">Entre a la liga</h2>
+                    <p class="paso__texto" data-paso-entrar>En el inicio toque <strong>Liga de Yotoco</strong> y escriba su apodo. Nada más: no pide correo ni contraseña.</p>
+                </div>
+            </li>
+
+            <li class="paso">
+                <span class="paso__numero">3</span>
+                <div class="paso__cuerpo">
+                    <h2 class="paso__titulo">Salga a explorar</h2>
+                    <p class="paso__texto">Cada foto suma puntos. Una especie nueva suma más, y adivinar qué es antes de que la app le diga, también. Mire la tabla y pase al de adelante.</p>
+                </div>
+            </li>
+        </ol>
+
+
+        <!-- ===== CÓMO SE GANAN PUNTOS ===== -->
+        <section class="puntos" aria-labelledby="titulo-puntos">
+            <h2 class="puntos__titulo" id="titulo-puntos">Así se suma</h2>
+            <ul class="puntos__lista">
+                <li class="puntos__item"><span aria-hidden="true">📸</span> Registro con foto <b>10 PE</b></li>
+                <li class="puntos__item"><span aria-hidden="true">🌱</span> Especie nueva <b>+25 PE</b></li>
+                <li class="puntos__item"><span aria-hidden="true">🎯</span> Adivinó qué era <b>+15 PE</b></li>
+                <li class="puntos__item"><span aria-hidden="true">🏁</span> Misión de la semana <b>30 PE</b></li>
+            </ul>
+        </section>
+
+
+        <!-- ===== BOTÓN Y LETRA MENUDA ===== -->
+        <a class="boton boton--principal boton--ancho unirse__abrir" href="./?liga=YOTOCO" data-abrir>Abrir Bitácora y entrar</a>
+
+        <p class="unirse__nota">
+            Gratis y sin anuncios. Sus registros se guardan en su celular.
+            Si es menor de edad, salga siempre con un adulto y no comparta dónde vive.
+        </p>
+    </main>
+
+    <p class="aviso-unirse" data-aviso role="status" aria-live="polite"></p>
+
+</body>
+</html>

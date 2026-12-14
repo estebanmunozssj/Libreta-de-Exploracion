@@ -18,7 +18,7 @@ import { guiaSiEsNuevo } from './guia.js';
 import { abrirRepaso, cerrarRepaso, pintarEntradaRepaso } from './repaso.js';
 import { iniciarMenus, menuDe, mostrarMenu, refrescarVecinos } from './menus.js';
 import { ideaPorId } from './ideas.js';
-import { abrirLiga, pintarLiga } from './liga.js';
+import { abrirLiga, pintarLiga, revisarInvitacion } from './liga.js';
 import { puntosDe } from './puntos.js';
 import { festejar } from './fiesta.js';
 
@@ -1376,7 +1376,10 @@ function despedirPortada() {
 
 portada.addEventListener('click', despedirPortada);
 abrirRuta().finally(() => {
-    setTimeout(despedirPortada, Math.max(0, DURA_PORTADA - performance.now()));
+    const espera = Math.max(0, DURA_PORTADA - performance.now());
+    setTimeout(despedirPortada, espera);
+    // Si llegó con un enlace de liga, la ventana sale cuando ya se ve la app
+    setTimeout(revisarInvitacion, espera + 400);
 });
 
 // Lo que quedó esperando señal para reconocerse

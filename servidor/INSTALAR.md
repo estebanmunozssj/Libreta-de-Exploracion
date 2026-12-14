@@ -151,3 +151,24 @@ Para que nadie haga trampa a lo bruto, el servidor no acepta más de
 90 PE por registro (más 90 de misiones) ni más de 150 registros a la semana.
 Si cambian los valores de `cuaderno/js/puntos.js`, cambiar también
 `MAX_PE_REGISTRO` en `servidor/publicar.js`.
+
+## 10. Liga de Yotoco (la del canal)
+
+Una liga abierta a todos con el código fijo **YOTOCO**: existe siempre,
+caben 3.000 personas y la tabla manda solo el top 25 más la fila de cada
+uno. Sale con el mismo `npx wrangler deploy` (hágalo antes de anunciarla).
+
+- Enlace para la bio y los videos:
+  `https://estebanmunozssj.github.io/Libreta-de-Exploracion/cuaderno/unirse.html`
+- Esa página mira el celular: en TikTok o Instagram le dice que la abra en
+  el navegador, en iPhone explica «Agregar a inicio» y en Android da el
+  botón de instalar.
+- Las ligas de amigos usan la misma página: `unirse.html?liga=ABC234`.
+  El botón «Invitar amigos» de la app ya manda ese enlace.
+- Para otra liga pública (por ejemplo de un colegio), agregarla en
+  `LIGAS_PUBLICAS` de `servidor/publicar.js` y en `NOMBRES_PUBLICAS` de
+  `cuaderno/js/liga.js` y `cuaderno/js/unirse.js`.
+- Ojo: si dos personas suman en el mismo segundo, una de las dos puede
+  no quedar en la tabla hasta su próximo envío (la app vuelve a mandar
+  sus puntos cada vez que se abre). Con cientos de jugadores a la vez
+  habría que pasar la tabla a una base de datos de Cloudflare.

@@ -170,6 +170,15 @@ async function reconocerDeAmigo(datos, entorno) {
 
 const CODIGO_LIGA = /^[A-HJ-NP-Z2-9]{6}$/;
 const MAX_MIEMBROS = 50;
+
+// Ligas abiertas a todo el que vea los videos: código fijo con nombre
+// (por eso puede llevar O), existen siempre y caben muchos más.
+// Si se agrega una aquí, agregarla también en cuaderno/js/liga.js.
+const LIGAS_PUBLICAS = {
+    YOTOCO: { miembros: 3000 }
+};
+// En una liga grande se manda el top y la fila de cada uno, no las 3.000
+const FILAS_ARRIBA = 25;
 const MAX_REGISTROS_SEMANA = 150;
 // Un registro da 90 PE como mucho y las misiones 90 a la semana
 // (cuaderno/js/puntos.js): más que eso es trampa. Si cambian, cambiar aquí.
@@ -196,8 +205,9 @@ function enteroEntre(valor, minimo, maximo) {
 }
 
 async function liga(datos, entorno) {
-    const codigo = String(datos.codigo || '').toUpperCase();
-    if (!CODIGO_LIGA.test(codigo)) {
+    const codigo = String(datos.codigo || '').trim().toUpperCase();
+    const publica = Object.hasOwn(LIGAS_PUBLICAS, codigo) ? LIGAS_PUBLICAS[codigo] : null;
+    if (!publica && !CODIGO_LIGA.test(codigo)) {
         throw falla('Ese código no existe. Son 6 letras y números.');
     }
     const aparato = typeof datos.aparato === 'string' ? datos.aparato : '';
@@ -217,12 +227,17 @@ async function liga(datos, entorno) {
     const tabla = guardada ? await guardada.json() : { miembros: {} };
 
     // Unirse a una liga que no existe: solo si es para crearla
-    if (!guardada && !datos.crear && !(await ligaExiste(codigo, entorno))) {
+    // (las públicas existen siempre; con su código no se crea una privada)
+    if (publica && datos.crear) {
+        throw falla('Ese código ya es de una liga pública', 409);
+    }
+    if (!publica && !guardada && !datos.crear && !(await ligaExiste(codigo, entorno))) {
         throw falla('No hay ninguna liga con ese código. Revíselo con quien se lo pasó.', 404);
     }
 
     if (!datos.soloVer) {
-        if (!tabla.miembros[aparato] && Object.keys(tabla.miembros).length >= MAX_MIEMBROS) {
+        const cupo = publica ? publica.miembros : MAX_MIEMBROS;
+        if (!tabla.miembros[aparato] && Object.keys(tabla.miembros).length >= cupo) {
             throw falla('Esta liga ya está llena', 409);
         }
         const registros = enteroEntre(datos.registros, 0, MAX_REGISTROS_SEMANA);
@@ -237,15 +252,21 @@ async function liga(datos, entorno) {
             httpMetadata: { contentType: 'application/json' }
         });
         // Marca de que la liga existe, para las semanas siguientes
-        if (!guardada) {
+        if (!guardada && !publica) {
             await entorno.FOTOS.put(`liga/${codigo}/existe`, '1');
         }
     }
 
     const filas = Object.entries(tabla.miembros)
         .map(([id, cada]) => ({ apodo: cada.apodo, puntos: cada.puntos, registros: cada.registros, nivel: cada.nivel, yo: id === aparato }))
-        .sort((a, b) => b.puntos - a.puntos || b.registros - a.registros);
-    return { semana, tabla: filas };
+        .sort((a, b) => b.puntos - a.puntos || b.registros - a.registros)
+        .map((fila, posicion) => ({ ...fila, puesto: posicion + 1 }));
+
+    // El top, más el que va justo adelante de uno (al que hay que pasar) y uno
+    const mia = filas.findIndex((fila) => fila.yo);
+    const recortada = filas.filter((fila, posicion) =>
+        posicion < FILAS_ARRIBA || (mia !== -1 && (posicion === mia || posicion === mia - 1)));
+    return { semana, total: filas.length, publica: Boolean(publica), tabla: recortada };
 }
 
 async function ligaExiste(codigo, entorno) {

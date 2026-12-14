@@ -2796,6 +2796,62 @@ select.campo__entrada {
     margin-top: var(--esp-4);
 }
 
+/* La liga del canal: un botón grande dorado, lo primero que se ve */
+.liga-publica {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--esp-3);
+    width: 100%;
+    margin-top: var(--esp-3);
+    padding: var(--esp-3) var(--esp-4);
+    border: 2px solid var(--fondo);
+    border-radius: var(--radio);
+    background-color: var(--oro);
+    box-shadow: 0.25rem 0.25rem 0 var(--fondo);
+    color: var(--fondo);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: transform 120ms var(--curva-salida), box-shadow 120ms var(--curva-salida);
+}
+
+.liga-publica:active {
+    transform: translate(0.25rem, 0.25rem);
+    box-shadow: none;
+}
+
+.liga-publica__trofeo {
+    font-size: 1.75rem;
+}
+
+.liga-publica__texto {
+    display: grid;
+    gap: 0.125rem;
+}
+
+.liga-publica__nombre {
+    font-family: var(--letra-titulo);
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1.05;
+    text-transform: uppercase;
+}
+
+.liga-publica__ayuda {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.liga-publica__flecha {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
 .liga__tabla {
     display: grid;
     gap: var(--esp-2);
@@ -2809,6 +2865,18 @@ select.campo__entrada {
 
 .liga__tabla--grande {
     margin-top: var(--esp-5);
+}
+
+/* En una liga grande: "…" donde faltan puestos y el total al final */
+.liga__salto,
+.liga__total {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.liga__total {
+    margin-top: var(--esp-2);
 }
 
 .liga__fila {

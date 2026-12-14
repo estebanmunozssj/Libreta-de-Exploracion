@@ -171,9 +171,18 @@
                     <a class="boton-texto" href="#/liga" data-liga-con hidden>Ver tabla</a>
                 </div>
                 <div data-liga-sin>
-                    <p class="liga__texto">Compita con sus amigos: el que más explore esta semana gana. Cada lunes empieza de cero.</p>
+                    <!-- La liga del canal: abierta a todos, un toque y adentro -->
+                    <button class="liga-publica" type="button" data-accion="liga-publica">
+                        <span class="liga-publica__trofeo" aria-hidden="true">🏆</span>
+                        <span class="liga-publica__texto">
+                            <span class="liga-publica__nombre">Liga de Yotoco</span>
+                            <span class="liga-publica__ayuda">Abierta a todos. El ganador de la semana sale en el video del lunes.</span>
+                        </span>
+                        <span class="liga-publica__flecha" aria-hidden="true">→</span>
+                    </button>
+                    <p class="liga__texto">O compita solo con sus amigos: cada lunes empieza de cero.</p>
                     <div class="liga__botones">
-                        <button class="boton boton--principal boton--corto" type="button" data-accion="liga-crear">Crear una liga</button>
+                        <button class="boton boton--secundario boton--corto" type="button" data-accion="liga-crear">Crear una liga</button>
                         <button class="boton boton--secundario boton--corto" type="button" data-accion="liga-unirse">Tengo un código</button>
                     </div>
                 </div>
