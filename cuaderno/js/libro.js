@@ -5,6 +5,7 @@ import * as guardado from './guardado.js';
 import { imagenDeDibujo, portadaDe, plural } from './especies.js';
 import { ESTADO_MISTERIO } from './menus.js';
 import { pintarIdeas, pintarIdeaDeHoy } from './ideas.js';
+import { minutosDe, textoMinutos } from './rutas.js';
 
 
 /* ===== LOS CUATRO TIPOS =====
@@ -171,7 +172,11 @@ export async function pintarLibro(rutaActiva) {
     rutaActivaEnlace.hidden = !rutaActiva;
     if (rutaActiva) {
         rutaActivaEnlace.href = `#/salida/${rutaActiva.id}`;
-        rutaActivaNombre.textContent = rutaActiva.nombre;
+        // "Salida 3 · 42 min": para acordarse de que el reloj sigue andando
+        const minutos = minutosDe(rutaActiva);
+        rutaActivaNombre.textContent = minutos >= 1
+            ? `${rutaActiva.nombre} · ${textoMinutos(minutos)}`
+            : rutaActiva.nombre;
     }
 
     const ultimos = hallazgos.slice(0, 6);

@@ -1,9 +1,10 @@
 /* ===== GUARDADO EN EL CELULAR =====
-   IndexedDB, con tres cajones: salidas, hallazgos (cada uno con su
-   salidaId) y fotos (cada una con su hallazgoId). */
+   IndexedDB, con cuatro cajones: salidas, hallazgos (cada uno con su
+   salidaId), fotos (cada una con su hallazgoId) y caminos (los puntos
+   del GPS de cada ruta, con el mismo id de su salida). */
 
 const NOMBRE = 'libreta-cuaderno';
-const VERSION = 1;
+const VERSION = 2;   // 2: llegaron los caminos
 
 let conexion = null;
 let cambios = 0;
@@ -38,9 +39,20 @@ function abrir() {
                 const fotos = base.createObjectStore('fotos', { keyPath: 'id' });
                 fotos.createIndex('hallazgoId', 'hallazgoId');
             }
+            if (!base.objectStoreNames.contains('caminos')) {
+                base.createObjectStore('caminos', { keyPath: 'id' });
+            }
         };
 
-        pedido.onsuccess = () => resolver(pedido.result);
+        pedido.onsuccess = () => {
+            const base = pedido.result;
+            // Si otra pestaña trae una versión nueva, esta suelta la base
+            base.onversionchange = () => {
+                base.close();
+                conexion = null;
+            };
+            resolver(base);
+        };
         pedido.onerror = () => rechazar(pedido.error);
     });
 

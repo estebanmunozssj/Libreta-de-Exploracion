@@ -82,6 +82,10 @@ async function contar() {
     const porRegistro = await puntosDeRegistros(hallazgos);
     const semana = semanaDeTiempo(Date.now());
 
+    // Retos de ruta cumplidos: solo cuentan si la ruta trajo algo
+    const conRegistros = new Set(hallazgos.map((cada) => cada.salidaId).filter(Boolean));
+    const retos = salidas.filter((cada) => cada.retoCumplido && conRegistros.has(cada.id));
+
     const minutos = hallazgos.map((cada) => horaEnMinutos(cada.hora)).filter((cada) => cada !== null);
 
     return {
@@ -105,7 +109,9 @@ async function contar() {
         // Para los puntos (js/puntos.js); no son medallas
         _puntosRegistros: porRegistro.reduce((suma, cada) => suma + cada.puntos, 0),
         _puntosSemana: porRegistro.filter((cada) => cada.semana === semana).reduce((suma, cada) => suma + cada.puntos, 0)
-            + misiones.estaSemana * VALOR.mision,
+            + misiones.estaSemana * VALOR.mision
+            + retos.filter((cada) => semanaDeTiempo(cada.termino || cada.empezo || cada.creada || 0) === semana).length * VALOR.reto,
+        _retos: retos.length,
         _misiones: misiones.total,
         _registrosSemana: porRegistro.filter((cada) => cada.semana === semana).length
     };
@@ -133,7 +139,8 @@ async function calcularDeNuevo() {
     const estrellas = logros.reduce((suma, cada) => suma + cada.estrellas, 0);
 
     // Puntos de exploración: registros + misiones + estrellas de medallas
-    const puntos = cuentas._puntosRegistros + cuentas._misiones * VALOR.mision + estrellas * VALOR.medalla;
+    const puntos = cuentas._puntosRegistros + cuentas._misiones * VALOR.mision
+        + cuentas._retos * VALOR.reto + estrellas * VALOR.medalla;
     const nivel = nivelDe(puntos);
 
     return {

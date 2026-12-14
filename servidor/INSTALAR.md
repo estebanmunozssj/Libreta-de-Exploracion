@@ -148,7 +148,7 @@ npx wrangler deploy
 No hay que configurar nada: sale con el mismo `npx wrangler deploy`.
 Las tablas quedan en R2, en `liga/CODIGO/SEMANA.json` (pesan casi nada).
 Para que nadie haga trampa a lo bruto, el servidor no acepta más de
-90 PE por registro (más 90 de misiones) ni más de 150 registros a la semana.
+110 PE por registro (90 del registro + 20 del reto de ruta, más 90 de misiones) ni más de 150 registros a la semana.
 Si cambian los valores de `cuaderno/js/puntos.js`, cambiar también
 `MAX_PE_REGISTRO` en `servidor/publicar.js`.
 

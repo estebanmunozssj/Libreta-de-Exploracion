@@ -180,9 +180,10 @@ const LIGAS_PUBLICAS = {
 // En una liga grande se manda el top y la fila de cada uno, no las 3.000
 const FILAS_ARRIBA = 25;
 const MAX_REGISTROS_SEMANA = 150;
-// Un registro da 90 PE como mucho y las misiones 90 a la semana
-// (cuaderno/js/puntos.js): más que eso es trampa. Si cambian, cambiar aquí.
-const MAX_PE_REGISTRO = 90;
+// Un registro da 90 PE como mucho, más 20 si su ruta cumplió el reto, y
+// las misiones 90 a la semana (cuaderno/js/puntos.js): más que eso es
+// trampa. Si cambian, cambiar aquí.
+const MAX_PE_REGISTRO = 110;
 const PE_MISIONES = 90;
 
 // La misma cuenta del cuaderno (especies.js): semanas que empiezan el lunes

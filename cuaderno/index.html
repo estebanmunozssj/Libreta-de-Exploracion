@@ -56,6 +56,10 @@
     <link rel="modulepreload" href="js/puntos.js">
     <link rel="modulepreload" href="js/liga.js">
     <link rel="modulepreload" href="js/fiesta.js">
+    <link rel="modulepreload" href="js/camino.js">
+    <link rel="modulepreload" href="js/mapa-ruta.js">
+    <link rel="modulepreload" href="js/retos-ruta.js">
+    <link rel="modulepreload" href="js/rutas.js">
     <script type="module" src="js/cuaderno.js"></script>
     <script type="module" src="js/instalar.js"></script>
 </head>
@@ -240,10 +244,28 @@
                 <ul class="coleccion" data-ultimos></ul>
             </section>
 
-            <section>
-                <h2 class="subtitulo">Rutas</h2>
-                <ul class="lista" data-lista-salidas></ul>
-                <button class="boton boton--secundario boton--ancho" type="button" data-accion="nueva-salida">Empezar una ruta</button>
+            <!-- Rutas: los números, el reto de la próxima y cada ruta con
+                 el dibujo de su camino (js/rutas.js) -->
+            <section class="rutas" aria-labelledby="titulo-rutas">
+                <div class="ideas__cabeza">
+                    <h2 class="subtitulo" id="titulo-rutas">Rutas</h2>
+                    <span class="rutas__numeros" data-rutas-numeros></span>
+                </div>
+
+                <div class="proxima" data-proxima>
+                    <p class="proxima__hora" data-proxima-hora></p>
+                    <div class="proxima__reto">
+                        <span class="proxima__icono" data-proxima-icono aria-hidden="true"></span>
+                        <span class="proxima__textos">
+                            <span class="proxima__rotulo">Reto para la siguiente ruta</span>
+                            <span class="proxima__texto" data-proxima-texto></span>
+                        </span>
+                        <button class="boton-texto proxima__otro" type="button" data-accion="proximo-reto-otro">Otro</button>
+                    </div>
+                    <button class="boton boton--principal boton--ancho" type="button" data-accion="nueva-salida">Empezar una ruta</button>
+                </div>
+
+                <ul class="lista rutas__lista" data-lista-salidas></ul>
             </section>
 
             <details class="copia">
@@ -328,7 +350,7 @@
                 <div data-solo="antes">
                     <p class="recorrido__texto">
                         Cuando arranque a caminar, toque <strong>Empezar caminata</strong>:
-                        se guardan solos la hora, el punto de partida y el clima.
+                        la app cuenta el tiempo, dibuja su camino y va llenando el reto.
                     </p>
                 </div>
 
@@ -338,6 +360,45 @@
                     <button class="boton-texto" type="button" data-accion="buscar-clima" hidden>Buscar el clima</button>
                 </div>
             </div>
+
+            <!-- Tablero en vivo: el camino dibujándose y los números (js/rutas.js) -->
+            <section class="tablero" data-tablero data-solo="caminando terminada" aria-label="Tablero de la ruta">
+                <div class="tablero__mapa">
+                    <svg class="ruta-dibujo tablero__dibujo" data-ruta-dibujo role="img" aria-label="Dibujo del camino"></svg>
+                    <p class="tablero__nota" data-ruta-nota hidden></p>
+                </div>
+                <dl class="tablero__numeros">
+                    <div class="tablero__numero">
+                        <dt>Tiempo</dt>
+                        <dd data-tablero-tiempo>0:00:00</dd>
+                    </div>
+                    <div class="tablero__numero">
+                        <dt>Camino</dt>
+                        <dd data-tablero-distancia>0 m</dd>
+                    </div>
+                    <div class="tablero__numero">
+                        <dt>Registros</dt>
+                        <dd data-tablero-registros>0</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <!-- El reto de esta ruta: se escoge antes de salir y se llena solo -->
+            <section class="reto" data-reto hidden aria-labelledby="titulo-reto">
+                <div class="reto__cabeza">
+                    <h2 class="reto__rotulo" id="titulo-reto">Reto de esta ruta</h2>
+                    <span class="reto__premio" data-reto-premio></span>
+                </div>
+                <div class="reto__cuerpo">
+                    <span class="reto__icono" data-reto-icono aria-hidden="true"></span>
+                    <p class="reto__texto" data-reto-texto></p>
+                </div>
+                <div class="reto__avance" data-reto-avance hidden>
+                    <span class="rango__barra"><span class="rango__relleno" data-reto-relleno></span></span>
+                    <span class="reto__cuenta" data-reto-cuenta aria-live="polite"></span>
+                </div>
+                <button class="boton-texto" type="button" data-accion="otro-reto" data-solo="antes">Cambiar el reto</button>
+            </section>
 
             <div data-solo="caminando terminada">
                 <h2 class="subtitulo">

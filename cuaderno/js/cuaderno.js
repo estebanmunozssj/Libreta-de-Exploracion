@@ -21,6 +21,8 @@ import { ideaPorId } from './ideas.js';
 import { abrirLiga, pintarLiga, revisarInvitacion } from './liga.js';
 import { puntosDe } from './puntos.js';
 import { festejar } from './fiesta.js';
+import { abrirTablero, pintarRutas, soltarTablero, tomarProximoReto } from './rutas.js';
+import { borrarCamino, pararCamino, seguirCamino } from './camino.js';
 
 const pantallas = {};
 document.querySelectorAll('[data-pantalla]').forEach((pantalla) => {
@@ -48,17 +50,6 @@ function hoy() {
 
 function horaActual() {
     return new Date().toTimeString().slice(0, 5);
-}
-
-// "2026-12-09" → "mié 9 dic"
-function fechaCorta(texto) {
-    if (!texto) {
-        return 'Sin fecha';
-    }
-    const [anio, mes, dia] = texto.split('-').map(Number);
-    return new Date(anio, mes - 1, dia)
-        .toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' })
-        .replace(/\./g, '');
 }
 
 // "2026-12-10" → "jueves 10 de diciembre"
@@ -201,6 +192,7 @@ async function abrirRuta() {
     soltarDirecciones();
     soltarLibro();
     cerrarRepaso();
+    soltarTablero();
     const [ruta, id] = location.hash.replace(/^#\/?/, '').split('/');
 
     try {
@@ -242,7 +234,6 @@ async function abrirRuta() {
 
 /* ===== INICIO ===== */
 
-const listaSalidas = document.querySelector('[data-lista-salidas]');
 
 // La ruta que va "caminando" ahora (o null): los registros nuevos quedan en ella
 async function rutaActiva() {
@@ -255,43 +246,7 @@ async function abrirInicio() {
     pintarEntradaRepaso();
     pintarLiga();
     await pintarLibro(await rutaActiva());
-
-    const salidas = await guardado.todos('salidas');
-    const hallazgos = await guardado.todos('hallazgos');
-
-    salidas.sort((a, b) => (b.fecha + b.creada).localeCompare(a.fecha + a.creada));
-
-    listaSalidas.replaceChildren(...salidas.map((cada) => {
-        const cuantos = hallazgos.filter((h) => h.salidaId === cada.id).length;
-
-        const item = document.createElement('li');
-        const enlace = document.createElement('a');
-        enlace.className = 'renglon';
-        enlace.href = `#/salida/${cada.id}`;
-
-        const texto = document.createElement('span');
-        texto.className = 'renglon__texto';
-
-        const nombre = document.createElement('span');
-        nombre.className = 'renglon__nombre';
-        nombre.textContent = cada.nombre || 'Salida sin nombre';
-
-        const detalle = document.createElement('span');
-        detalle.className = 'renglon__detalle';
-        const enCurso = etapaDeSalida(cada) === 'caminando' ? ' · caminando' : '';
-        detalle.textContent = `${fechaCorta(cada.fecha)} · ${plural(cuantos, 'registro', 'registros')}${enCurso}`;
-
-        const flecha = document.createElement('span');
-        flecha.className = 'renglon__flecha';
-        flecha.setAttribute('aria-hidden', 'true');
-        flecha.textContent = '→';
-
-        texto.append(nombre, detalle);
-        enlace.append(texto, flecha);
-        item.append(enlace);
-        return item;
-    }));
-
+    await pintarRutas();
     mostrarEspacio();
 }
 
@@ -314,6 +269,9 @@ document.querySelector('[data-accion="nueva-salida"]').addEventListener('click',
         nombreDestino: '',
         clima: null,
         diario: '',
+        // El reto que se veía en el inicio se va con esta ruta
+        reto: tomarProximoReto(),
+        retoCumplido: false,
         creada: Date.now()
     });
 
@@ -437,6 +395,7 @@ async function abrirSalida(id) {
     pintarClima();
     pintarEtapa();
     await pintarHallazgos();
+    await abrirTablero(salida);
     pintarPublicacion();
 
     // Si hay señal y punto pero falta el clima, se busca solo
@@ -528,8 +487,11 @@ async function cambiarEtapa(etapa) {
 // Empezar: hora, punto de partida y clima, de un solo toque
 document.querySelector('[data-accion="empezar"]').addEventListener('click', async () => {
     salida.horaSalida = horaActual();
+    salida.empezo = Date.now();
     formSalida.elements.horaSalida.value = salida.horaSalida;
     await cambiarEtapa('caminando');
+    // Arranca el reloj y el GPS empieza a dibujar el camino
+    abrirTablero(salida);
     avisar('¡A caminar! Buscando dónde está…');
 
     const listo = await marcarPunto(bloquePartida, salida, 'partida', 'salidas');
@@ -547,8 +509,11 @@ document.querySelector('[data-accion="terminar-recorrido"]').addEventListener('c
     }
 
     salida.horaRegreso = horaActual();
+    salida.termino = Date.now();
     formSalida.elements.horaRegreso.value = salida.horaRegreso;
+    pararCamino();
     await cambiarEtapa('terminada');
+    abrirTablero(salida);
 
     // La llegada se marca mientras se celebra lo que trajo
     const llegada = marcarPunto(bloqueDestino, salida, 'destino', 'salidas');
@@ -562,8 +527,10 @@ document.querySelector('[data-accion="terminar-recorrido"]').addEventListener('c
 
 document.querySelector('[data-accion="seguir-caminando"]').addEventListener('click', async () => {
     salida.horaRegreso = '';
+    salida.termino = null;
     formSalida.elements.horaRegreso.value = '';
     await cambiarEtapa('caminando');
+    abrirTablero(salida);
     avisar('Siga caminando: la llegada se marca otra vez al terminar');
 });
 
@@ -710,6 +677,7 @@ document.querySelector('[data-accion="borrar-salida"]').addEventListener('click'
     for (const cada of hallazgos) {
         await borrarHallazgoCompleto(cada);
     }
+    await borrarCamino(salida.id);
     await guardado.borrar('salidas', salida.id);
     avisar('Salida borrada');
     reemplazar('#/');
@@ -1384,3 +1352,10 @@ abrirRuta().finally(() => {
 
 // Lo que quedó esperando señal para reconocerse
 procesarFila();
+
+// Si quedó una ruta caminando (cerré la app andando), el GPS sigue
+rutaActiva().then((activa) => {
+    if (activa) {
+        seguirCamino(activa, null);
+    }
+}).catch((error) => console.error(error));

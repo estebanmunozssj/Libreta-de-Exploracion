@@ -12,8 +12,9 @@ import { acerto, especieDe, partesDe, semanaDeTiempo } from './especies.js';
 
 /* ===== CUÁNTO VALE CADA COSA =====
    Si se cambia, cambian los niveles de todos: mejor no tocar mucho.
-   El servidor (servidor/publicar.js, liga) no deja pasar más de 90 PE
-   por registro ni 90 de misiones: si sube algo, subir allá también. */
+   El servidor (servidor/publicar.js, liga) no deja pasar más de 110 PE
+   por registro (90 + reto de ruta) ni 90 de misiones: si sube algo,
+   subir allá también. */
 
 export const VALOR = {
     registro: 10,        // un registro con foto
@@ -24,6 +25,7 @@ export const VALOR = {
     partes: 10,          // planta con 3 partes o más
     resuelto: 15,        // misterio resuelto
     mision: 30,          // cada misión de la semana cumplida
+    reto: 20,            // reto de ruta cumplido (ruta con 1 registro o más)
     medalla: 20          // cada estrella de medalla (bronce, plata, oro)
 };
 

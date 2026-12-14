@@ -3013,6 +3013,416 @@ select.campo__entrada {
 }
 
 
+/* ===== RUTAS =====
+   Inicio: los números, la tarjeta de la próxima ruta (consejo de la hora
+   y reto) y cada ruta con el dibujo de su camino. En la ruta: el tablero
+   en vivo y el reto. (js/rutas.js, js/mapa-ruta.js) */
+
+.rutas__numeros {
+    color: var(--texto-suave);
+    font-family: var(--letra-juego);
+    font-size: 0.5625rem;
+    text-align: right;
+}
+
+/* Próxima ruta: la invitación a salir */
+.proxima {
+    display: grid;
+    gap: var(--esp-3);
+    padding: var(--esp-4);
+    border: 2px solid var(--lima);
+    border-radius: 0.75rem;
+    background:
+        radial-gradient(circle at 0 0, rgb(180 255 0 / 0.14), transparent 65%),
+        var(--tarjeta);
+    box-shadow: 0.25rem 0.25rem 0 var(--lima);
+}
+
+.proxima__hora {
+    color: var(--texto);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+}
+
+.proxima__reto {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--esp-3);
+    padding: var(--esp-3);
+    border: 1px dashed var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--fondo);
+}
+
+.proxima__icono {
+    font-size: 1.75rem;
+    line-height: 1;
+}
+
+.proxima__textos {
+    display: grid;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.proxima__rotulo {
+    color: var(--lima);
+    font-family: var(--letra-juego);
+    font-size: 0.5rem;
+    text-transform: uppercase;
+}
+
+.proxima__texto {
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.proxima__otro {
+    font-size: 0.875rem;
+}
+
+.rutas__lista {
+    margin-top: var(--esp-4);
+}
+
+/* Cada ruta: el dibujo del camino a la izquierda */
+.ruta-tarjeta {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    padding: var(--esp-3);
+    border: 2px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--tarjeta);
+    box-shadow: 0.1875rem 0.1875rem 0 var(--linea-fuerte);
+    color: var(--texto);
+    text-decoration: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 120ms var(--curva-salida), box-shadow 120ms var(--curva-salida);
+}
+
+.ruta-tarjeta[data-etapa="caminando"] {
+    border-color: var(--lima);
+    box-shadow: 0.1875rem 0.1875rem 0 var(--lima);
+}
+
+.ruta-tarjeta:active {
+    transform: translate(0.1875rem, 0.1875rem);
+    box-shadow: none;
+}
+
+.ruta-tarjeta__dibujo {
+    flex-shrink: 0;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 0.375rem;
+}
+
+.ruta-tarjeta__texto {
+    display: grid;
+    flex: 1;
+    gap: var(--esp-1);
+    min-width: 0;
+}
+
+.ruta-tarjeta__nombre {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ruta-tarjeta__detalle {
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+.ruta-tarjeta__sello {
+    justify-self: start;
+    padding: 0.125rem var(--esp-2);
+    border-radius: 999px;
+    background-color: rgb(255 194 26 / 0.15);
+    color: var(--oro);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ruta-tarjeta__sello--vivo {
+    background-color: rgb(180 255 0 / 0.15);
+    color: var(--lima);
+}
+
+.ruta-tarjeta__sello--apagado {
+    background-color: var(--linea);
+    color: var(--texto-suave);
+}
+
+/* El dibujo: papel oscuro con cuadrícula, línea lima */
+.ruta-dibujo {
+    display: block;
+    background-color: var(--fondo);
+    overflow: visible;
+}
+
+.ruta-dibujo__rejilla line {
+    stroke: var(--linea);
+    stroke-width: 0.5;
+}
+
+.ruta-dibujo__sombra {
+    fill: none;
+    stroke: rgb(180 255 0 / 0.18);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 6;
+}
+
+.ruta-dibujo__linea {
+    fill: none;
+    stroke: var(--lima);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.2;
+}
+
+.ruta-dibujo__salida {
+    fill: var(--fondo);
+    stroke: var(--lima);
+    stroke-width: 1.6;
+}
+
+.ruta-dibujo__llegada {
+    fill: var(--oro);
+    stroke: var(--fondo);
+    stroke-width: 1.2;
+}
+
+/* Donde va ahora: late como la franja de ruta en curso */
+.ruta-dibujo__aqui {
+    fill: var(--lima);
+    stroke: var(--fondo);
+    stroke-width: 1.2;
+    animation: latir 1.4s ease-in-out infinite;
+}
+
+.ruta-dibujo__marca {
+    stroke: var(--fondo);
+    stroke-width: 1;
+}
+
+.ruta-dibujo__marca--planta {
+    fill: var(--lima);
+}
+
+.ruta-dibujo__marca--animal {
+    fill: var(--cereza);
+}
+
+.ruta-dibujo__marca--lugar {
+    fill: var(--texto);
+}
+
+.ruta-dibujo__marca--curiosa {
+    fill: var(--oro);
+}
+
+/* Sin camino: brújula esperando */
+.ruta-dibujo__espera {
+    fill: none;
+    stroke: var(--linea-fuerte);
+    stroke-dasharray: 3 4;
+    stroke-width: 1.5;
+}
+
+.ruta-dibujo__aguja {
+    fill: var(--linea-fuerte);
+}
+
+/* En las tarjetas del inicio el camino se traza al llegar */
+.ruta-tarjeta__dibujo .ruta-dibujo__linea {
+    stroke-dasharray: 1;
+    animation: trazar 700ms var(--curva-salida) 120ms backwards;
+}
+
+@keyframes trazar {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+/* Tablero de la ruta: el dibujo grande y tres números */
+.tablero {
+    display: grid;
+    gap: var(--esp-3);
+    margin-top: var(--esp-5);
+}
+
+.tablero__mapa {
+    position: relative;
+    overflow: hidden;
+    border: 2px solid var(--lima);
+    border-radius: 0.75rem;
+    background-color: var(--fondo);
+}
+
+.tablero__dibujo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    max-height: 22rem;
+}
+
+.tablero__nota {
+    position: absolute;
+    right: var(--esp-3);
+    bottom: var(--esp-3);
+    left: var(--esp-3);
+    color: var(--texto-suave);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.tablero__numeros {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--esp-2);
+    margin: 0;
+}
+
+.tablero__numero {
+    display: grid;
+    gap: var(--esp-1);
+    padding: var(--esp-3) var(--esp-2);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio);
+    background-color: var(--tarjeta);
+    text-align: center;
+}
+
+.tablero__numero dt {
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.tablero__numero dd {
+    margin: 0;
+    color: var(--lima);
+    font-family: var(--letra-juego);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* El reto: tarjeta dorada; al cumplirse se llena y brilla */
+.reto {
+    display: grid;
+    gap: var(--esp-3);
+    margin-top: var(--esp-4);
+    padding: var(--esp-4);
+    border: 2px solid var(--oro);
+    border-radius: 0.75rem;
+    background:
+        radial-gradient(circle at 100% 0, rgb(255 194 26 / 0.14), transparent 60%),
+        var(--tarjeta);
+}
+
+.reto__cabeza {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-2);
+}
+
+.reto__rotulo {
+    color: var(--oro);
+    font-family: var(--letra-juego);
+    font-size: 0.5625rem;
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+.reto__premio {
+    color: var(--texto-suave);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.reto__cuerpo {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+}
+
+.reto__icono {
+    font-size: 2.25rem;
+    line-height: 1;
+}
+
+.reto__texto {
+    font-family: var(--letra-titulo);
+    font-size: 1.625rem;
+    font-weight: 900;
+    line-height: 1.1;
+    text-transform: uppercase;
+    text-wrap: balance;
+}
+
+.reto__avance {
+    display: grid;
+    gap: var(--esp-1);
+}
+
+.reto__avance .rango__relleno {
+    background-color: var(--oro);
+    transition: width 400ms var(--curva-salida);
+}
+
+.reto__cuenta {
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.reto[data-estado="cumplido"] {
+    background:
+        radial-gradient(circle at 100% 0, rgb(255 194 26 / 0.3), transparent 70%),
+        var(--tarjeta);
+    box-shadow: 0.25rem 0.25rem 0 var(--oro);
+}
+
+.reto[data-estado="cumplido"] .reto__cuenta {
+    color: var(--oro);
+}
+
+.reto .boton-texto {
+    justify-self: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ruta-tarjeta__dibujo .ruta-dibujo__linea {
+        animation: none;
+    }
+
+    .ruta-dibujo__aqui {
+        animation: none;
+    }
+}
+
+/* Celular angosto: el reloj no cabe con la letra de juego grande */
+@media (max-width: 22rem) {
+    .tablero__numero dd {
+        font-size: 0.6875rem;
+    }
+}
+
+
 /* ===== SENTIRSE COMO APP =====
    Lo que hace que no parezca una página web en el celular. */
 

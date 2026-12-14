@@ -54,6 +54,16 @@ function revisarCopia(copia) {
             cada.tipo = 'curiosa';
         }
     });
+    // Los caminos llegaron después: las copias viejas no los traen.
+    // Cada punto tiene que ser [lat, lon, segundos] con números.
+    if (!Array.isArray(copia.caminos)) {
+        copia.caminos = [];
+    }
+    copia.caminos = copia.caminos.filter((cada) => esObjeto(cada)
+        && ID_VALIDO.test(String(cada.id))
+        && Array.isArray(cada.puntos)
+        && cada.puntos.every((punto) => Array.isArray(punto) && punto.length === 3 && punto.every(Number.isFinite)));
+
     // La foto en la nube solo puede venir de una dirección segura
     copia.fotos.forEach((cada) => {
         if (cada.nube && !/^https:\/\//.test(String(cada.nube))) {
@@ -74,6 +84,7 @@ export async function guardarCopia() {
         hecha: new Date().toISOString(),
         salidas: await guardado.todos('salidas'),
         hallazgos: await guardado.todos('hallazgos'),
+        caminos: await guardado.todos('caminos'),
         fotos: await Promise.all(fotos.map(async (foto) => ({
             ...foto,
             foto: foto.foto ? await blobATexto(foto.foto) : null,
@@ -125,6 +136,9 @@ export async function recuperarCopia(archivo) {
     }
     for (const foto of fotos) {
         await guardado.guardar('fotos', foto);
+    }
+    for (const camino of copia.caminos) {
+        await guardado.guardar('caminos', camino);
     }
 
     return copia.salidas.length;

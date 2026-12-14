@@ -43,6 +43,7 @@ const COMO = [
     ['🍃', 'Planta con 3 partes o más', VALOR.partes],
     ['🔍', 'Resolver un misterio', VALOR.resuelto],
     ['🎯', 'Cada misión de la semana', VALOR.mision],
+    ['🥾', 'Cumplir el reto de una ruta', VALOR.reto],
     ['★', 'Cada estrella de medalla', VALOR.medalla]
 ];
 
